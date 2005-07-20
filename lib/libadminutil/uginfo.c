@@ -1,0 +1,640 @@
+/** BEGIN COPYRIGHT BLOCK
+ * Copyright (C) 2001 Sun Microsystems, Inc.  Used by permission.
+ * Copyright (C) 2005 Red Hat, Inc.
+ * All rights reserved.
+ * 
+ * This library is free software; you can redistribute it and/or
+ * modify it under the terms of the GNU Lesser General Public
+ * License as published by the Free Software Foundation version
+ * 2.1 of the License.
+ *                                                                                  
+ * This library is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ * Lesser General Public License for more details.
+ *                                                                                  
+ * You should have received a copy of the GNU Lesser General Public
+ * License along with this library; if not, write to the Free Software
+ * Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
+ * END COPYRIGHT BLOCK **/
+#include <stdio.h>
+#include <time.h>
+#include <string.h>
+#include <stdlib.h>
+#include <ctype.h>
+#include <ldap.h>
+#include "admutil_pvt.h"
+
+#ifdef XP_WIN32
+#define strcasecmp stricmp
+#define strncasecmp _strnicmp
+#endif
+
+static char*
+admldapCreateLDAPHndl(AdmldapInfo info, char *targetDN, int *error_code)
+{
+  char            *ldapHost = NULL;
+  int             ldapPort = 0;
+  char            *sieDN = NULL;
+  char            *siePassword = NULL;
+  char            targetDNBuf[1024], *resultDN = NULL;
+  AdmldapHdnlPtr  hndl = (AdmldapHdnlPtr)info;
+
+  if (!hndl) { *error_code = UG_EMPTY_LDAPINFO; return NULL; }
+  if (!(hndl->ldapHndl)) { *error_code = UG_NULL_LDAP; return NULL; }
+  *error_code = UG_OP_OK;
+
+  if (targetDN) resultDN = PL_strdup(targetDN);
+  else {
+    /* No target DN given, try to figure it out */
+    if (!sieDN) sieDN = admldapGetSIEDN(info);
+    if (sieDN) {
+      PR_snprintf(targetDNBuf, sizeof(targetDNBuf), "cn=configuration, %s",
+                  sieDN);
+      resultDN = PL_strdup(targetDNBuf);
+    }
+    else { 
+      *error_code = UG_NO_TARGETDN; 
+    }
+  }
+
+  return resultDN;
+}
+
+static int
+admldapGetUserDirectoryInfo(LDAP *ld, char* targetDN, char** directoryURL,
+                        char** bindDN, char** bindPassword,
+                        char** directoryInfoRef, int* error_code)
+{
+  int         ldaperror;
+  LDAPMessage *e, *result;
+  char        **directoryURLVals = NULL, 
+              **bindDNVals = NULL,
+              **bindPasswordVals = NULL,
+              **directoryInfoRefVals = NULL;
+
+  *error_code = UG_OP_OK;
+  *directoryURL = NULL;
+  *bindDN = NULL;
+  *bindPassword = NULL;
+  *directoryInfoRef = NULL;
+
+  if (!ld) { *error_code = UG_NULL_LDAP; return 0; }
+  if (!targetDN)  { *error_code = UG_NULL_DN; return 0; }
+
+  if ((ldaperror = ldap_search_s(ld, 
+                                 targetDN, 
+                                 LDAP_SCOPE_BASE,
+                                 "(objectclass=nsDirectoryInfo)", 
+                                 NULL, 
+                                 0, 
+                                 &result)) 
+      != LDAP_SUCCESS ) {
+#ifdef LDAP_DEBUG
+    ldap_perror(ld, "ldap_search_s");
+#endif
+    if (ldaperror == LDAP_INSUFFICIENT_ACCESS ||
+        ldaperror == LDAP_INAPPROPRIATE_AUTH) {
+      *error_code = UG_ACCESS_FAIL;
+      return 0;
+    }
+    if (ldaperror == LDAP_NO_SUCH_OBJECT) {
+      *error_code = UG_ENTRY_NOT_EXIST;
+      return 0;
+    }
+    *error_code = UG_LDAP_SYSTEM_ERR;
+    return 0;
+  }
+  
+  if (ldap_count_entries(ld, result) == 0) {
+    /* error return : entry does not exist */
+    *error_code =  UG_ENTRY_NOT_EXIST;
+    return 0;
+  }
+
+  e = ldap_first_entry(ld, result);
+  directoryURLVals = ldap_get_values(ld, e, "nsDirectoryURL");
+  bindDNVals = ldap_get_values(ld, e, "nsBindDN");
+  bindPasswordVals = ldap_get_values(ld, e, "nsBindPassword");
+  directoryInfoRefVals = ldap_get_values(ld, e, "nsDirectoryInfoRef");
+
+  if (directoryURLVals) {
+    char **s;
+    char buffer[1024];
+    
+    s = ldap_get_values(ld, e, "nsDirectoryFailoverList");
+    if (s && strcmp(s[0], "")) {
+      char *temp = strrchr(directoryURLVals[0], '/');
+      /* append failover list to url */
+	  if (NULL != temp) {
+        *temp = '\0';
+        PR_snprintf(buffer, sizeof(buffer), "%s %s/%s",
+                    directoryURLVals[0], s[0], temp + 1);
+      } else {
+        PR_snprintf(buffer, sizeof(buffer), "%s %s", directoryURLVals[0], s[0]);
+      }
+      ldap_value_free(s);
+    } else {
+      PR_snprintf(buffer, sizeof(buffer), "%s", directoryURLVals[0]);
+    }
+    
+    *directoryURL = PL_strdup(buffer);
+    ldap_value_free(directoryURLVals);
+  }
+  if (bindDNVals) {
+    *bindDN = PL_strdup(bindDNVals[0]);
+    ldap_value_free(bindDNVals);
+  }
+  if (bindPasswordVals) {
+    *bindPassword = PL_strdup(bindPasswordVals[0]);
+    ldap_value_free(bindPasswordVals);
+  }
+  if (directoryInfoRefVals) {
+    *directoryInfoRef = PL_strdup(directoryInfoRefVals[0]);
+    ldap_value_free(directoryInfoRefVals);
+  }
+  
+  return 1;
+  
+}
+
+static char*
+admldapGetAdmGroupUGDN(char* sieDN)
+{
+  char**  dnList;
+  int    dnLen = 0;
+  char   dnbuf[1024];
+
+  dnList = ldap_explode_dn(sieDN, 0);
+  while (dnList[dnLen]) dnLen++;
+
+  if (dnLen <5) return NULL;
+  PR_snprintf(dnbuf, sizeof(dnbuf),
+              "%s,%s,%s,%s", 
+              dnList[dnLen-4],
+              dnList[dnLen-3],
+              dnList[dnLen-2],
+              dnList[dnLen-1]);
+
+  return PL_strdup(dnbuf);
+}
+
+static char*
+admldapGetDomainUGDN(char* sieDN)
+{
+  char**  dnList;
+  int    dnLen = 0;
+  char   dnbuf[1024];
+
+  dnList = ldap_explode_dn(sieDN, 0);
+  while (dnList[dnLen]) dnLen++;
+
+  if (dnLen < 3) return NULL;
+  PR_snprintf(dnbuf, sizeof(dnbuf),
+              "cn=UserDirectory, ou=Global Preferences,%s,%s", 
+              dnList[dnLen-2],
+              dnList[dnLen-1]);
+
+  return PL_strdup(dnbuf);
+}
+
+
+PR_IMPLEMENT(int)
+admldapGetUserDirectoryReal(LDAP *ld, char* targetDN, char** directoryURL,
+                            char** bindDN, char** bindPassword,
+                            char** directoryInfoRef, int* error_code)
+{
+
+  int         errorCode = UG_OP_OK, status;
+  char        *dummyDirectoryInfoRef = NULL;
+
+  if (!admldapGetUserDirectoryInfo(ld, targetDN, directoryURL, bindDN,
+                                   bindPassword, directoryInfoRef, 
+                                   error_code)) {
+    return 0;
+  }
+
+  /* traverse... */
+  if (!(*directoryURL)) {
+    if (*directoryInfoRef) {
+      /* reference is used here  */
+      status = admldapGetUserDirectoryReal(ld, 
+                                           *directoryInfoRef, 
+                                           directoryURL,
+                                           bindDN,
+                                           bindPassword,
+                                           &dummyDirectoryInfoRef, 
+                                           error_code);
+      if (!status) {
+        if(*error_code == UG_ENTRY_NOT_EXIST)
+          *error_code = UG_REF_ENTRY_NOT_EXIST;
+        return 0;
+      }
+      *error_code = UG_OP_OK;
+      return 1;
+    }
+    else {
+      /* Both directoryURL and directoryInfoRef are empty */
+      *error_code = UG_NO_DATA;
+      return 0;
+    }
+  }
+  else {
+    return 1;
+  }
+}
+
+PR_IMPLEMENT(int)
+admldapSetUserDirectoryReal(LDAP *ld, char* targetDN, char* directoryURL,
+                            char* bindDN, char* bindPassword,
+                            char* directoryInfoRef, int* error_code)
+{
+  char       *oldDirectoryURL;
+  char       *oldBindDN;
+  char       *oldBindPassword;
+  char       *oldDirectoryInfoRef;
+  int        i, ldaperror;
+  LDAPMod    **mods;
+
+  char url_buffer[1024], failover_buffer[1024];
+  int url_buflen = sizeof(url_buffer);
+  char *temp;
+
+  if (!ld) { *error_code = UG_NULL_LDAP; return 0; }
+  if (!targetDN)  { *error_code = UG_NULL_DN; return 0; }
+
+  if ((directoryURL || bindDN || bindPassword) && 
+      directoryInfoRef) {
+    *error_code = UG_SET_CONFLICT;
+    return 0;
+  }
+
+  /* verify the existence of reference entry  */
+  if (directoryInfoRef) {
+    if (!(admldapGetUserDirectoryInfo(ld,
+                                      directoryInfoRef,
+                                      &oldDirectoryURL,
+                                      &oldBindDN,
+                                      &oldBindPassword,
+                                      &oldDirectoryInfoRef,
+                                      error_code))) {
+      *error_code = UG_REF_ENTRY_NOT_EXIST;
+      return 0;
+    }
+    if (oldDirectoryURL) PR_Free(oldDirectoryURL);
+    if (oldBindDN) PR_Free(oldBindDN);
+    if (oldBindPassword) PR_Free(oldBindPassword);
+    if (oldDirectoryInfoRef) PR_Free(oldDirectoryInfoRef);
+  }
+
+
+  *error_code = UG_OP_OK;
+  if (!(admldapGetUserDirectoryInfo(ld,
+                                    targetDN,
+                                    &oldDirectoryURL,
+                                    &oldBindDN,
+                                    &oldBindPassword,
+                                    &oldDirectoryInfoRef,
+                                    error_code))) {
+    return 0;
+  }
+
+  mods = (LDAPMod**)PR_Malloc(6*sizeof(LDAPMod*));
+  i = 0;
+  if (directoryInfoRef) {
+    if (oldDirectoryURL) {
+      mods[i++] = createSingleValMod("nsDirectoryFailoverList",
+                                     NULL,
+                                     LDAP_MOD_DELETE);
+      mods[i++] = createSingleValMod("nsDirectoryURL",
+                                     NULL,
+                                     LDAP_MOD_DELETE);
+    }
+    if (oldBindDN)
+      mods[i++] = createSingleValMod("nsBindDN",
+                                     NULL,
+                                     LDAP_MOD_DELETE);
+    if (oldBindPassword)
+      mods[i++] = createSingleValMod("nsBindPassword",
+                                     NULL,
+                                     LDAP_MOD_DELETE);
+    if (oldDirectoryInfoRef)
+      mods[i++] = createSingleValMod("nsDirectoryInfoRef",
+                                     directoryInfoRef,
+                                     LDAP_MOD_REPLACE);
+    else
+      mods[i++] = createSingleValMod("nsDirectoryInfoRef",
+                                     directoryInfoRef,
+                                     LDAP_MOD_ADD);
+    mods[i] = NULL;
+  }
+  else {
+    if(directoryURL) {
+
+      char * cColonSlashSlash = strstr(directoryURL,"://"); 
+      char * cSpace = strchr(cColonSlashSlash+3,' '); 
+      char * cSlash = strchr(cColonSlashSlash+3,'/'); 
+   
+      if ((cSpace!=NULL) && 
+          (cSlash!=NULL) && 
+          (strcspn(&(cColonSlashSlash[3]), " ") < strcspn(&(cColonSlashSlash[3]), "/"))) {
+        /* 
+         * failover URL - get first host and port for "nsDirectoryURL", 
+         * the rest is for "nsDirectoryFailoverList" 
+         */
+
+        PL_strncpy(url_buffer, directoryURL, url_buflen);
+        url_buflen -= PL_strlen(directoryURL);
+        temp = strchr(url_buffer, ' ');
+        if (NULL != temp) {
+          PL_strncpy(failover_buffer, &(temp[1]), sizeof(failover_buffer));
+          *temp = '\0';
+          if(temp = strrchr(failover_buffer, '/')) {
+            PL_strncat(url_buffer, temp, url_buflen);
+            *temp = '\0';
+          }
+        }
+      }
+      else {
+        PL_strncpy(url_buffer, directoryURL, url_buflen);
+        failover_buffer[0] = '\0';
+      }
+    }
+    if (oldDirectoryURL) {
+      if(strcmp(url_buffer, "")) {
+        mods[i++] = createSingleValMod("nsDirectoryURL",
+                                       url_buffer,
+                                       LDAP_MOD_REPLACE);
+        
+        mods[i++] = createSingleValMod("nsDirectoryFailoverList",
+                                       failover_buffer,
+                                       LDAP_MOD_REPLACE);
+      }
+    }
+    else {
+      if(strcmp(url_buffer, "")) {
+        mods[i++] = createSingleValMod("nsDirectoryURL",
+                                       url_buffer,
+                                       LDAP_MOD_ADD);
+        
+        mods[i++] = createSingleValMod("nsDirectoryFailoverList",
+                                       failover_buffer,
+                                       LDAP_MOD_ADD);
+      }
+    }
+    if (oldBindDN) {
+      if (bindDN)
+        mods[i++] = createSingleValMod("nsBindDN",
+                                       bindDN,
+                                       LDAP_MOD_REPLACE);
+      else
+        mods[i++] = createSingleValMod("nsBindDN",
+                                       NULL,
+                                       LDAP_MOD_DELETE);
+    }
+    else {
+      if (bindDN)
+        mods[i++] = createSingleValMod("nsBindDN",
+                                       bindDN,
+                                       LDAP_MOD_ADD);
+    }
+    
+    if (oldBindPassword) {
+      if (bindPassword)
+        mods[i++] = createSingleValMod("nsBindPassword",
+                                       bindPassword,
+                                       LDAP_MOD_REPLACE);
+      else
+        mods[i++] = createSingleValMod("nsBindPassword",
+                                       NULL,
+                                       LDAP_MOD_DELETE);
+    }
+    else {
+      if (bindPassword)
+        mods[i++] = createSingleValMod("nsBindPassword",
+                                       bindPassword,
+                                       LDAP_MOD_ADD);
+    }
+    
+    if (oldDirectoryInfoRef)
+      mods[i++] = createSingleValMod("nsDirectoryInfoRef",
+                                     NULL,
+                                     LDAP_MOD_DELETE);
+
+    mods[i] = NULL;
+  }
+
+  if ( (ldaperror = ldap_modify_s(ld, targetDN, mods)) != LDAP_SUCCESS ) {
+#ifdef LDAP_DEBUG
+    ldap_perror(ld, "ldap_modify_s");
+#endif    
+    if (ldaperror == LDAP_INSUFFICIENT_ACCESS) *error_code = UG_ACCESS_FAIL;
+    else *error_code = UG_LDAP_SYSTEM_ERR;
+  }
+
+  deleteMods(mods);
+  if (oldDirectoryURL) {
+    PR_Free(oldDirectoryURL);
+    oldDirectoryInfoRef = NULL;
+  }
+  if (oldBindDN) {
+    PR_Free(oldBindDN);
+    oldBindDN = NULL;
+  }
+  if (oldBindPassword) {
+    PR_Free(oldBindPassword);
+    oldBindPassword = NULL;
+  }
+  if (oldDirectoryInfoRef) {
+    PR_Free(oldDirectoryInfoRef);
+    oldDirectoryInfoRef = NULL;
+  }
+  
+  if (*error_code == UG_OP_OK) return 1;
+  else return 0;
+}
+
+PR_IMPLEMENT(int)
+admldapGetUserDirectory(AdmldapInfo info, char* targetDN, char** directoryURL,
+                        char** bindDN, char** bindPassword,
+                        char** directoryInfoRef, int* error_code)
+{
+  int             status = 1;
+  char            *realTargetDN;
+  AdmldapHdnlPtr  hndl = (AdmldapHdnlPtr)info;
+
+  realTargetDN = admldapCreateLDAPHndl(info, targetDN, error_code);
+
+  if (!realTargetDN) return 0;
+
+  status = admldapGetUserDirectoryReal(hndl->ldapHndl,
+                                       realTargetDN,
+                                       directoryURL,
+                                       bindDN,
+                                       bindPassword,
+                                       directoryInfoRef,
+                                       error_code);
+  
+  PR_Free(realTargetDN);
+  return status;
+}
+
+PR_IMPLEMENT(int)
+admldapSetUserDirectory(AdmldapInfo info, char* targetDN, char* directoryURL,
+                        char* bindDN, char* bindPassword,
+                        char* directoryInfoRef, int* error_code)
+{
+  int             status = 1;
+  char            *realTargetDN;
+  AdmldapHdnlPtr  hndl = (AdmldapHdnlPtr)info;
+
+  realTargetDN = admldapCreateLDAPHndl(info, targetDN, error_code);
+
+  if (!realTargetDN) return 0;
+
+  status = admldapSetUserDirectoryReal(hndl->ldapHndl,
+                                       realTargetDN,
+                                       directoryURL,
+                                       bindDN,
+                                       bindPassword,
+                                       directoryInfoRef,
+                                       error_code);
+  PR_Free(realTargetDN);
+  return status;
+}
+
+
+PR_IMPLEMENT(int)
+admldapGetLocalUserDirectory(AdmldapInfo info, char** directoryURL,
+                             char** bindDN, char** bindPassword,
+                             char** directoryInfoRef, int* error_code)
+{
+  return admldapGetUserDirectory(info,
+                                 NULL,
+                                 directoryURL,
+                                 bindDN,
+                                 bindPassword,
+                                 directoryInfoRef,
+                                 error_code);
+}
+
+PR_IMPLEMENT(int)
+admldapSetLocalUserDirectory(AdmldapInfo info, char* directoryURL,
+                             char* bindDN, char* bindPassword,
+                             char* directoryInfoRef, int* error_code)
+{
+  return admldapSetUserDirectory(info,
+                                 NULL,
+                                 directoryURL,
+                                 bindDN,
+                                 bindPassword,
+                                 directoryInfoRef,
+                                 error_code);
+}
+
+
+PR_IMPLEMENT(int)
+admldapGetAdmGrpUserDirectory(AdmldapInfo info, char** directoryURL,
+                              char** bindDN, char** bindPassword,
+                              char** directoryInfoRef, int* error_code)
+{
+  char       *admGrpDN;
+  int        status;
+
+  admGrpDN = admldapGetAdmGroupUGDN(admldapGetSIEDN(info));
+
+  if (!admGrpDN) {
+    *error_code = UG_BAD_DN;
+    return 0;
+  }
+
+  status = admldapGetUserDirectory(info,
+                                 admGrpDN,
+                                 directoryURL,
+                                 bindDN,
+                                 bindPassword,
+                                 directoryInfoRef,
+                                 error_code);
+  PR_Free(admGrpDN);
+  return status;
+}
+
+PR_IMPLEMENT(int)
+admldapSetAdmGrpUserDirectory(AdmldapInfo info, char* directoryURL,
+                              char* bindDN, char* bindPassword,
+                              char* directoryInfoRef, int* error_code)
+{
+  char       *admGrpDN;
+  int        status;
+
+  admGrpDN = admldapGetAdmGroupUGDN(admldapGetSIEDN(info));
+
+  if (!admGrpDN) {
+    *error_code = UG_BAD_DN;
+    return 0;
+  }
+
+  status = admldapSetUserDirectory(info,
+                                 admGrpDN,
+                                 directoryURL,
+                                 bindDN,
+                                 bindPassword,
+                                 directoryInfoRef,
+                                 error_code);
+  PR_Free(admGrpDN);
+  return status;
+}
+
+PR_IMPLEMENT(int)
+admldapGetDomainUserDirectory(AdmldapInfo info, char** directoryURL,
+                              char** bindDN, char** bindPassword,
+                              char** directoryInfoRef, int* error_code)
+{
+  
+  char       *domainDN;
+  int        status;
+
+  domainDN = admldapGetDomainUGDN(admldapGetSIEDN(info));
+
+  if (!domainDN) {
+    *error_code = UG_BAD_DN;
+    return 0;
+  }
+
+  status = admldapGetUserDirectory(info,
+                                   domainDN,
+                                   directoryURL,
+                                   bindDN,
+                                   bindPassword,
+                                   directoryInfoRef,
+                                   error_code);
+  PR_Free(domainDN);
+  return status;
+}
+
+
+PR_IMPLEMENT(int)
+admldapSetDomainUserDirectory(AdmldapInfo info, char* directoryURL,
+                              char* bindDN, char* bindPassword,
+                              char* directoryInfoRef, int* error_code)
+{
+  char       *domainDN;
+  int        status;
+
+  domainDN = admldapGetDomainUGDN(admldapGetSIEDN(info));
+
+  if (!domainDN) {
+    *error_code = UG_BAD_DN;
+    return 0;
+  }
+
+  status = admldapSetUserDirectory(info,
+                                   domainDN,
+                                   directoryURL,
+                                   bindDN,
+                                   bindPassword,
+                                   directoryInfoRef,
+                                   error_code);
+  PR_Free(domainDN);
+  return status;
+}
