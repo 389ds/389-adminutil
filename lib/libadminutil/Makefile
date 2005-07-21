@@ -64,7 +64,11 @@ DEPLIBS += $(NSPRLINK) $(LDAPLINK) $(ICULINK)
 
 ifeq ($(ARCH), SOLARIS)
 ifeq ($(NS_USE_NATIVE), 1)
+ifeq ($(USE_64), 1)
+DEPLIBS += -L/opt/SUNWspro/lib/v9 -lCrun
+else
 DEPLIBS += -L/opt/SUNWspro/lib -lCrun
+endif
 endif
 endif
 
