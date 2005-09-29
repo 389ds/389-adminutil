@@ -46,11 +46,6 @@
 #define BIG_LINE 1024
 #endif
 
-#ifdef FORTEZZA
-#ifndef ADM_PIN_STRING
-#define ADM_PIN_STRING "Pin: "
-#endif
-#endif /* FORTEZZA */
 /* safs/cgi.h */
 
 #ifdef __cplusplus

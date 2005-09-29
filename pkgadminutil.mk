@@ -25,28 +25,18 @@
 
 BUILD_ROOT:=.
 include $(BUILD_ROOT)/nsdefs.mk
+include $(BUILD_ROOT)/nsconfig.mk
 
 MKDIR=mkdir -p
 
 # Destination directories for package
-ifeq ($(USE_PTHREADS), 1)
-  PKGDIR_NAME=$(NSPLATFORM_ID)-$(SECURITY)-$(DEBUG)-$(B_FORTEZZA)$(BUILD_PTHREADS)
-  PKGTOP=$(ABS_ROOT)/built/adminutil/$(PKGDIR_NAME)
-  PKGDIR=$(ABS_ROOT)/built/adminutil/$(PKGDIR_NAME)
-else
-  PKGDIR_NAME=$(NSPLATFORM_ID)-$(SECURITY)-$(DEBUG)-$(B_FORTEZZA)
-  PKGTOP=$(ABS_ROOT)/built/adminutil/$(PKGDIR_NAME)
-  PKGDIR=$(ABS_ROOT)/built/adminutil/$(PKGDIR_NAME)
-endif
+PKGDIR_NAME=$(FULL_RTL_OBJDIR)
+PKGTOP=$(ABS_ROOT)/built/adminutil/$(PKGDIR_NAME)
+PKGDIR=$(PKGTOP)
 
 ifdef BUILD_INTL
-ifeq ($(USE_PTHREADS), 1)
-  PKGDIR_NAME=$(NSPLATFORM_ID)-$(SECURITY)-intl-$(DEBUG)-$(B_FORTEZZA)$(BUILD_PTHREADS)
-  PKGTOP=$(ABS_ROOT)/built/adminutil/$(PKGDIR_NAME)
-else
-  PKGDIR_NAME=$(NSPLATFORM_ID)-$(SECURITY)-intl-$(DEBUG)-$(B_FORTEZZA)
-  PKGTOP=$(ABS_ROOT)/built/adminutil/$(PKGDIR_NAME)
-endif
+PKGDIR_NAME+=-intl
+PKGTOP=$(ABS_ROOT)/built/adminutil/$(PKGDIR_NAME)
 PKGDIR=$(PKGTOP)
 endif
 

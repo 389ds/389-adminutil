@@ -141,9 +141,6 @@ static char *user = ADM_NOT_INITIALIZED;
 static char *pass = ADM_NOT_INITIALIZED;
 static char *auth = ADM_NOT_INITIALIZED;
 static char *userDN = ADM_NOT_INITIALIZED;
-#ifdef FORTEZZA
-static char *pin = ADM_NOT_INITIALIZED;
-#endif /* FORTEZZA */
 
 /* The function to use when reading the stuff from the pipe */
 #ifdef XP_WIN32
@@ -250,18 +247,6 @@ ADM_InitializePermissions(int *errcode)
         }
     }
 
-#ifdef FORTEZZA
-    head = tail;
-    tail = PL_strchr(head, '\n');
-    *tail++ = '\0';
-    if(!PL_strncmp(head, ADM_PIN_STRING, PL_strlen(ADM_PIN_STRING)))  {
-        pin = PL_strdup(&(head[PL_strlen(ADM_PIN_STRING)]));
-        if(!PL_strcmp(pin, ADM_NO_VALUE_STRING))  {
-            pin = NULL;
-        }
-    }
-#endif /* FORTEZZA */
-
     head = tail;
     tail = PL_strchr(head, '\n');
     *tail++ = '\0';
@@ -348,20 +333,3 @@ ADM_GetUserDNString(int *errcode, char **userdn)
     *userdn = userDN;
     return 0;
 }
-
-#ifdef FORTEZZA
-PR_IMPLEMENT(int)
-ADM_GetPinString(int *errcode, char **pinstr)
-{
-    int err;
-
-    if((pin) && (!PL_strcmp(pin, ADM_NOT_INITIALIZED)))  {
-        if(ADM_InitializePermissions(&err))  {
-            *errcode = err;
-            return -1;
-        }
-    }
-    *pinstr = pin;
-    return 0;
-}
-#endif /* FORTEZZA */

@@ -84,10 +84,6 @@ PR_IMPLEMENT(int) ADM_GetAuthorizationString(int *errcode, char **authstr);
 /* distadm.c */
 PR_IMPLEMENT(int) ADM_GetUserDNString(int *errcode, char **userdn);
  
-#ifdef FORTEZZA
-PR_IMPLEMENT(int) ADM_GetPinString(int *errcode, char **pinstr);
-#endif /* FORTEZZA */
- 
 #ifdef __cplusplus
 }
 #endif
