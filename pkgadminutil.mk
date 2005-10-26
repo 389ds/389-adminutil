@@ -51,7 +51,7 @@ ABS_PKGINSTDIR := $(shell if test \! -f $(PKGINSTDIR); then mkdir $(PKGINSTDIR);
 # set the values of the macros used by rpmbuild
 # name and version of RPM - must correspond to the spec file - these get branded
 RPM_BASE_NAME=fedora
-RPM_VERSION=7.1
+RPM_VERSION=1.0
 RPM_FILE_BASE=$(RPM_BASE_NAME)-adminutil-devel-$(RPM_VERSION)
 RPM_ARCH = $(shell uname -i)
 # root dir for RPM built and temp files

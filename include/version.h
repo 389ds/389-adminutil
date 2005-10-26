@@ -34,10 +34,10 @@
 #define ADMSDK_FLAGS 0x0L
 #endif
 
-#define ADMSDK_VMAJOR 7
-#define ADMSDK_VMINOR 1
-#define ADMSDK_VERSION    "7.1"
-#define ADMSDK_SO_VERSION "71"
+#define ADMSDK_VMAJOR 1
+#define ADMSDK_VMINOR 0
+#define ADMSDK_VERSION    "1.0"
+#define ADMSDK_SO_VERSION "10"
 
 #define VI_COMPANYNAME "Fedora Project"
 #define VI_COPYRIGHT   "Copyright (C) 2005 Red Hat, Inc."
