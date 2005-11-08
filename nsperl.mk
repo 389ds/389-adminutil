@@ -76,18 +76,6 @@ endif
 ifeq ($(OSVER), HP-UXB.11.11)	
 PERL5=/u/robobld/nsperl/hpux/nsperl
 endif
-ifeq ($(OSVER), Linux2.1)
-PERL5=/usr/bin/perl
-endif
-ifeq ($(OSVER), Linux2.2)
-PERL5=/usr/bin/perl
-endif
-ifeq ($(OSVER), Linux2.4)
-PERL5=/usr/bin/perl
-endif
-ifeq ($(OSVER), RHEL3)
-PERL5=/usr/bin/perl
-endif
-ifeq ($(OSVER), RHEL4)
-PERL5=/usr/bin/perl
+ifeq ($(BUILD_ARCH), Linux)
+PERL5=perl
 endif
