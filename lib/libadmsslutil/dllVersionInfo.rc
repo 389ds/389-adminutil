@@ -50,7 +50,7 @@ BEGIN
             VALUE "InternalName", INTERNAL_NAME "\0"
             VALUE "LegalCopyright", VI_COPYRIGHT "\0"
             VALUE "OriginalFilename", INTERNAL_NAME ".dll\0"
-            VALUE "ProductName",  "Fedora Administration Server\0"
+            VALUE "ProductName",  "Administration Server\0"
             VALUE "ProductVersion", ADMSDK_VERSION "\0"
         END
     END

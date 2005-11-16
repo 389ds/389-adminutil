@@ -25,7 +25,7 @@
 
 #include <winver.h>
 
-#define ADMSDK_NAME "Admin Server SDK Library"
+#define ADMSDK_NAME "Administration Server Utility"
 #ifdef _DEBUG
 #define ADMSDK_PRODUCT ADMSDK_NAME " (debug)"
 #define ADMSDK_FLAGS VS_FF_DEBUG
@@ -39,5 +39,5 @@
 #define ADMSDK_VERSION    "1.0"
 #define ADMSDK_SO_VERSION "10"
 
-#define VI_COMPANYNAME "Fedora Project"
+#define VI_COMPANYNAME "Red Hat, Inc."
 #define VI_COPYRIGHT   "Copyright (C) 2005 Red Hat, Inc."

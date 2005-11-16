@@ -28,7 +28,7 @@ extern "C" {
 #endif
 
 PR_IMPLEMENT(AttrNameList)
-retrieveSIEs(PsetHndl domainPset, char* domainDN);
+retrieveSIEs(PsetHndl domainPset, char* domainDN, char *adminName);
 
 PR_IMPLEMENT(AttrNameList)
 getServerDNList(AdmldapInfo info);

@@ -47,12 +47,13 @@ ifndef INSTDIR
 endif
 ABS_INSTDIR := $(shell if test \! -f $(INSTDIR); then mkdir $(INSTDIR); fi; cd $(INSTDIR); pwd)
 ABS_PKGINSTDIR := $(shell if test \! -f $(PKGINSTDIR); then mkdir $(PKGINSTDIR); fi; cd $(PKGINSTDIR); pwd)
+INCL_ADMINUTIL := adminutil-1.0
+PROP_ADMINUTIL := adminutil-properties
 
 # set the values of the macros used by rpmbuild
 # name and version of RPM - must correspond to the spec file - these get branded
-RPM_BASE_NAME=fedora
 RPM_VERSION=1.0
-RPM_FILE_BASE=$(RPM_BASE_NAME)-adminutil-devel-$(RPM_VERSION)
+RPM_FILE_BASE=adminutil-$(RPM_VERSION)
 RPM_ARCH = $(shell uname -i)
 # root dir for RPM built and temp files
 ABS_TOPDIR = $(ABS_INSTDIR)
@@ -78,17 +79,17 @@ pkguxAdminUtil:
 	rm -rf $(PKGDIR)
 	-$(MKDIR) $(PKGDIR)
 	-$(MKDIR) $(PKGDIR)/include
-	-$(MKDIR) $(PKGDIR)/include/libadminutil
-	-$(MKDIR) $(PKGDIR)/include/libadmsslutil
+	-$(MKDIR) $(PKGDIR)/include/$(INCL_ADMINUTIL)/libadminutil
+	-$(MKDIR) $(PKGDIR)/include/$(INCL_ADMINUTIL)/libadmsslutil
 	-$(MKDIR) $(PKGDIR)/lib
-	-$(MKDIR) $(PKGDIR)/lib/property
+	-$(MKDIR) $(PKGDIR)/lib/$(PROP_ADMINUTIL)
 
-	cp -p $(ABS_ROOT)/include/libadminutil/*.h $(PKGDIR)/include/libadminutil
-	cp -p $(ABS_ROOT)/include/libadmsslutil/*.h $(PKGDIR)/include/libadmsslutil
+	cp -p $(ABS_ROOT)/include/libadminutil/*.h $(PKGDIR)/include/$(INCL_ADMINUTIL)/libadminutil 
+	cp -p $(ABS_ROOT)/include/libadmsslutil/*.h $(PKGDIR)/include/$(INCL_ADMINUTIL)/libadmsslutil
 # Don't package sslpset.h
-	rm -f $(PKGDIR)/include/libadmsslutil/sslpset.h
+	rm -f $(PKGDIR)/include/$(INCL_ADMINUTIL)/libadmsslutil/sslpset.h
 	cp -p $(ADMSERV_OBJDIR)/lib/*.* $(PKGDIR)/lib
-	cp -p $(ADMSERV_OBJDIR)/lib/libadminutil/lib*.res  $(PKGDIR)/lib/property
+	cp -p $(ADMSERV_OBJDIR)/lib/libadminutil/lib*.res  $(PKGDIR)/lib/$(PROP_ADMINUTIL)
 
 pkgSBC:
 	-$(RM) -rf $(ABS_PKGINSTDIR)
@@ -106,7 +107,7 @@ endif
 pkgRPM: 
 ifdef BUILD_RPM
 # make a spec file (it's moved to OBJDIR)
-	$(MAKE) -C $(ABS_ROOT) $(RPM_BASE_NAME)-adminutil.spec
-	rpmbuild $(RPM_TOPDIR) $(RPM_SOURCEDIR) $(RPM_BUILDDIR) $(RPM_RPMDIR) $(RPM_SRPMDIR) --define "flavor $(RPM_FLAVOR)" --clean --nodeps -ba $(OBJDIR)/$(RPM_BASE_NAME)-adminutil.spec
+	$(MAKE) -C $(ABS_ROOT) $(ADMINUTILSPEC)
+	rpmbuild $(RPM_TOPDIR) $(RPM_SOURCEDIR) $(RPM_BUILDDIR) $(RPM_RPMDIR) $(RPM_SRPMDIR) --define "flavor $(RPM_FLAVOR)" --clean --nodeps -ba $(ADMINUTILSPEC)
 	cd $(ABS_INSTDIR); rm -f $(RPM_FILE_BASE).tar.gz
 endif # BUILD_RPM

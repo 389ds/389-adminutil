@@ -26,23 +26,37 @@
 PR_IMPLEMENT(AttrNameList)
 getServerDNListSSL(AdmldapInfo info)
 {
-  char        *domainDN, *isie, *sie;
+  char        *domainDN = NULL, *isie = NULL, *sie = NULL;
+  char        *ptr = NULL, *adminName = NULL;
   PsetHndl    domainPset;
   int         errorCode;
   AttrNameList  nl;
 
-
   isie = admldapGetISIEDN(info);
-  domainDN=strchr(isie, ',');
-  if (!domainDN) return NULL;
+  /*
+   * ISIE sample:
+   * isie: cn=<NAME> Administration Server, cn=Server Group, cn=myhost.example.com, ou=example.com, o=NetscapeRoot
+   */
+
+  ptr=strchr(isie, ',');
+  if (!ptr) goto err;
+
+  *ptr = '\0'; /* to cut out "<NAME> Administration Server" later */
 
   sie = admldapGetSIEDN(info);
 
-  domainDN++;
+  ptr++;
 
-  while (*domainDN == ' ' &&  *domainDN != '\0') domainDN++;
+  while (*ptr == ' ' &&  *ptr != '\0') ptr++;
 
-  if (*domainDN == '\0') return NULL;
+  if (*ptr == '\0') goto err;
+
+  domainDN = PL_strdup(ptr);
+  if (!domainDN) goto err;
+
+  adminName = strchr(isie, '=');
+  if (!adminName) goto err;
+  adminName++;
 
   /* Use domainDN to create a pset */
   domainPset = psetRealCreateSSL(admldapGetHost(info),
@@ -54,12 +68,19 @@ getServerDNListSSL(AdmldapInfo info)
                                  NULL,
                                  &errorCode);
 
-  if (!domainPset) return NULL;
+  if (!domainPset) goto err;
 
-  nl = retrieveSIEs(domainPset, domainDN);
+  nl = retrieveSIEs(domainPset, domainDN, adminName);
 
-  psetDelete(domainPset);
+  psetDelete(domainPset); /* free sie, domainDN, internally */
+  if (isie) PR_Free(isie);
   return nl;
+
+err:
+  if (isie) PR_Free(isie);
+  if (sie) PR_Free(sie);
+  if (domainDN) PR_Free(domainDN);
+  return NULL;
 }
   
 PR_IMPLEMENT(AttributeList)

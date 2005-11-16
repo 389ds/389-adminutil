@@ -49,19 +49,14 @@ COMPONENT_DEPENDENCIES = $(NSPR_DEP) $(SECURITY_DEP) $(ICU_DEP) $(LDAPSDK_DEP)
 $(RELTOOLS): 
 	cd $(ABS_ROOT_PARENT) ; cvs co RelToolsLite
 
-brandAdminUtil: $(RELTOOLS)
-	@echo ==== Branding AdminUtil ==========
-	$(PERL5) $(RELTOOLSPATH)/brandver.pl -i branding/rh/brandver.dat -s redhat-adminutil.spec
-	@echo ==== Finished Branding AdminUtil ==========
-
-debrandAdminUtil: $(RELTOOLS)
-	@echo ==== Deranding AdminUtil ==========
-	$(PERL5) $(RELTOOLSPATH)/brandver.pl -i branding/fedora/brandver.dat -s fedora-adminutil.spec
-	@echo ==== Finished Deranding AdminUtil ==========
+versionAdminUtil: $(RELTOOLS)
+	@echo ==== Versioning AdminUtil ==========
+	$(PERL5) $(RELTOOLSPATH)/brandver.pl -i branding/fedora/brandver.dat
+	@echo ==== Finished Versioning AdminUtil ==========
 
 normalizeAdminUtil: $(RELTOOLS)
 	@echo ==== Normalizing Admin Util ==========
-	$(PERL5) $(RELTOOLSPATH)/brandver.pl -i branding/fedora/normalize.dat -s fedora-adminutil.spec
+	$(PERL5) $(RELTOOLSPATH)/brandver.pl -i branding/fedora/normalize.dat
 	@echo ==== Finished Normalizing Admin Util ==========
 endif
 
@@ -97,13 +92,11 @@ pkgAdminUtil:
 	@echo ==== Finished  Admin Util Package ==========
 	@echo
 
-redhat-adminutil.spec: adminutil.spec.tmpl branding/rh/brandver.dat $(RELTOOLSPATH)/brandver.pl
-	sed -e s/@PLATFORM@/$(NSOS_ARCH)$(NSOS_RELEASE)/g adminutil.spec.tmpl > $@
-	$(RELTOOLSPATH)/brandver.pl -i branding/rh/spec.dat $@
-	mv $@ $(OBJDIR)
-
-fedora-adminutil.spec: 
-	sed -e s/@PLATFORM@/$(NSOS_ARCH)$(NSOS_RELEASE)/g $@.tmpl > $@
-	mv $@ $(OBJDIR)
-
-
+$(ADMINUTILSPEC):
+	sed -e 's/@PLATFORM@/$(NSOS_ARCH)$(NSOS_RELEASE)/g' \
+		-e 's/@GEN-VERSION@/1.0/g' \
+		-e 's/@GEN-VERSION-NODOT@/10/g' \
+		-e 's/@PRODUCT-NAME@/Admin Util/g' \
+		-e 's/@PRODUCT-SHORT-NAME@/adminutil/g' \
+		-e 's+@COMPANY-URL@+http://directory.fedora.redhat.com/+g' \
+		adminutil.spec.tmpl > $@

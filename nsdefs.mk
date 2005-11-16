@@ -240,6 +240,8 @@ LDAP_NO_LIBLCACHE:=1
 DIRVERDIR=$(COMMON_OBJDIR)/include
 DIRVER_H=$(DIRVERDIR)/dirver.h
 
+ADMINUTILSPEC=$(OBJDIR)/adminutil.spec
+
 #
 # -- Default Section --------------------------------------------------------
 #
