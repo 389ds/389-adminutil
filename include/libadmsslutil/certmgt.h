@@ -17,6 +17,11 @@
  * License along with this library; if not, write to the Free Software
  * Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
  * END COPYRIGHT BLOCK **/
+/*
+ * certmgt.h
+ *
+ * $Id: certmgt.h,v 1.2 2005/12/06 18:38:36 nhosoi Exp $
+ */
 #ifndef __certmgt_h
 #define __certmgt_h
 

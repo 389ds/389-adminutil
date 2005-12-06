@@ -23,10 +23,12 @@
    files libadminutil/dllVersionINfo.rc and libadmsslutil/dllVersionInfo.rc
  */
 
+#ifdef XP_WIN32
 #include <winver.h>
+#endif
 
-#define ADMSDK_NAME "Administration Server Utility"
-#ifdef _DEBUG
+#define ADMSDK_NAME "Administration Utility"
+#ifdef MCC_DEBUG
 #define ADMSDK_PRODUCT ADMSDK_NAME " (debug)"
 #define ADMSDK_FLAGS VS_FF_DEBUG
 #else
@@ -41,3 +43,5 @@
 
 #define VI_COMPANYNAME "Red Hat, Inc."
 #define VI_COPYRIGHT   "Copyright (C) 2005 Red Hat, Inc."
+
+#define ADMSDK_BUILDNUM "2005.334.210"

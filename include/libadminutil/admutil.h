@@ -17,6 +17,13 @@
  * License along with this library; if not, write to the Free Software
  * Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
  * END COPYRIGHT BLOCK **/
+
+/*
+ * adminutil.h - prototypes for libadminutil
+ *
+ * $Id: admutil.h,v 1.3 2005/12/06 18:38:31 nhosoi Exp $
+ */
+
 #ifndef __ADMUTIL_H__
 #define __ADMUTIL_H__
 

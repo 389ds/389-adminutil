@@ -17,9 +17,12 @@
  * License along with this library; if not, write to the Free Software
  * Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
  * END COPYRIGHT BLOCK **/
-/* General security error codes  */
 /* Caller must #include "secerr.h" */
-
+/*
+ * SECerrs.h - General security error codes 
+ *
+ * $Id: SECerrs.h,v 1.2 2005/12/06 18:38:36 nhosoi Exp $
+ */
 
 ER3(SEC_ERROR_IO,				SEC_ERROR_BASE + 0,
 "An I/O error occurred during security authorization.")

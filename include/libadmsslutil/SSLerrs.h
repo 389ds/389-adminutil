@@ -17,8 +17,12 @@
  * License along with this library; if not, write to the Free Software
  * Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
  * END COPYRIGHT BLOCK **/
-/* SSL-specific security error codes  */
 /* caller must include "sslerr.h" */
+/*
+ * SSLerrs.h - SSL-specific security error codes 
+ *
+ * $Id: SSLerrs.h,v 1.2 2005/12/06 18:38:36 nhosoi Exp $
+ */
 
 ER3(SSL_ERROR_EXPORT_ONLY_SERVER,			SSL_ERROR_BASE + 0,
 "Unable to communicate securely.  Peer does not support high-grade encryption.")

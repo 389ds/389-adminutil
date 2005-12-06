@@ -30,7 +30,7 @@ OBJS:=$(OBJDEST)/retrieveSIE
 all: $(OBJDEST) $(OBJS)
 
 $(OBJDEST)/retrieveSIE: retrieveSIE.c
-	$(CC) $(CFLAGS) $(MCC_INCLUDE) $< -o $@ $(NSPRLINK) $(LDAP_NOSSL_LINK) $(ICULINK) -L$(OBJDIR)/lib -ladminutil10
+	$(CC) $(CFLAGS) $(MCC_INCLUDE) $< -o $@ $(NSPRLINK) $(LDAP_NOSSL_LINK) $(ICULINK) -L$(OBJDIR)/lib -ladminutil
 
 $(OBJDEST):
 	-mkdir $(OBJDEST)

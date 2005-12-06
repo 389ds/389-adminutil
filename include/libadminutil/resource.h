@@ -17,6 +17,11 @@
  * License along with this library; if not, write to the Free Software
  * Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
  * END COPYRIGHT BLOCK **/
+/*
+ * resource.h
+ *
+ * $Id: resource.h,v 1.2 2005/12/06 18:38:31 nhosoi Exp $
+ */
 #ifndef _RESOURCE_H_
 #define _RESOURCE_H_
 

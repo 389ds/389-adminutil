@@ -158,13 +158,18 @@ else
 #-------------------
 ifeq ($(ARCH), HPUX)
 #-------------------
-DLL_SUFFIX=sl
+HPUX_ARCH = $(shell uname -m)
+ifeq ($(HPUX_ARCH), ia64)
+    DLL_SUFFIX=so
+else
+    DLL_SUFFIX=sl
+endif
 LDAP_DLL_SUFFIX=$(DLL_SUFFIX)
 ifeq ($(NSOS_RELEASE), B.11.00)
-       MODERNHP=1
+    MODERNHP=1
 endif
 ifeq ($(NSOS_RELEASE), B.11.11)
-       MODERNHP=1
+    MODERNHP=1
 endif
 
 ifeq ($(MODERNHP), 1)
@@ -581,6 +586,8 @@ endif
 ########################################
 
 ADMSDK_SO_VERSION=10
+ADMSDK_SO_DOTVERSION=1.0
+ADMSDK_SO_MAJORVERSION=1
 ADMSDKOBJDIR=$(OBJDIR)
 ADMSDK_LIBPATH = $(ADMSDKOBJDIR)/lib
 ADMSDK_INCLUDE = $(ADMSDKOBJDIR)/include
@@ -591,7 +598,7 @@ ifeq ($(ARCH), WINNT)
 	ADMSDKDLL_NAMES = $(addsuffix .dll, $ADMSDK_LIBNAMES))
 	ADMSDKLINK = $(addprefix $(ADMSDK_LIBPATH)/, $(ADMSDK_LIBS))
 else
-	ADMSDK_LIBNAMES = adminutil$(ADMSDK_SO_VERSION)
+	ADMSDK_LIBNAMES = adminutil
 	ADMSDK_LIBS = $(addsuffix .a, $(addprefix lib, $(ADMSDK_LIBNAMES)))
 	LIBADMSDK = $(addprefix $(ADMSDK_LIBPATH)/, $(ADMSDK_LIBS))
 	ADMSDKLINK = -L$(ADMSDK_LIBPATH) $(addprefix -l, $(ADMSDK_LIBNAMES))

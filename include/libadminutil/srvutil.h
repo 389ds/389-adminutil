@@ -17,6 +17,11 @@
  * License along with this library; if not, write to the Free Software
  * Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
  * END COPYRIGHT BLOCK **/
+/*
+ * srvutil.h
+ *
+ * $Id: srvutil.h,v 1.3 2005/12/06 18:38:31 nhosoi Exp $
+ */
 
 #ifndef __SRVUTIL_H__
 #define __SRVUTIL_H__

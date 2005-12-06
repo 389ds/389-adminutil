@@ -17,6 +17,11 @@
  * License along with this library; if not, write to the Free Software
  * Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
  * END COPYRIGHT BLOCK **/
+/*
+ * admsslutil.h
+ *
+ * $Id: admsslutil.h,v 1.2 2005/12/06 18:38:36 nhosoi Exp $
+ */
 
 #ifndef __ADMSSLUTIL_H__
 #define __ADMSSLUTIL_H__

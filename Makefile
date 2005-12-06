@@ -69,6 +69,9 @@ pumpkin:
 buildnum:
 	if test ! -d $(NSPLATFORM_ID); then mkdir $(NSPLATFORM_ID); fi;
 	$(PERL5) buildnum.pl -p $(NSPLATFORM_ID)
+	@mybuildnum=`cat $(NSPLATFORM_ID)/buildnum.dat`; \
+	sed -e "s/\(ADMSDK_BUILDNUM\).*/\1 $$mybuildnum/" include/version.h > include/version.h.tmp; \
+	mv include/version.h.tmp include/version.h
 
 $(DIRVER_H):
 	if test ! -d $(DIRVERDIR); then mkdir -p $(DIRVERDIR); fi;
