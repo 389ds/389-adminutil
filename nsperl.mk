@@ -62,7 +62,7 @@ ifeq ($(OSVER),SunOS5.8)
 endif
 ifeq ($(OSVER),SunOS5.9)
   SUNOS_ARCH = $(shell uname -m)
-  PERL5=/usr/bin/perl
+  PERL5:=/usr/bin/env perl
 endif
 ifeq ($(OSVER),SunOS5.5.1)
 PERL5=/tools/ns-arch/soft/perl-5.004_04/run/default/sparc_sun_solaris2.3/bin/perl5
@@ -76,6 +76,9 @@ endif
 ifeq ($(OSVER), HP-UXB.11.11)	
 PERL5=/u/robobld/nsperl/hpux/nsperl
 endif
+ifeq ($(OSVER), HP-UXB.11.23)	
+PERL5=/usr/bin/env perl
+endif
 ifeq ($(BUILD_ARCH), Linux)
-PERL5=perl
+PERL5:=/usr/bin/env perl
 endif

@@ -188,13 +188,7 @@ ifeq ($(BUILD_ARCH), WINNT)
   UNZIP = $(ZIPDIR)/unzip.exe -o
 
 else
-  ifeq ($(BUILD_ARCH), Linux)
-#PERL=$(COMPONENTS_DIR)/perl5/$(PKG_ARCH)2.1-perl5/perl
-    PERL=perl
-  else
-	NSPERL_RELDATE :=20020626
-    PERL=/share/builds/sbstools/nsPerl/$(NSPERL_RELDATE)/$(NSOBJDIR_NAME_32)/nsperl
-  endif
+  PERL:=/usr/bin/env perl
   ZIP = $(COMPONENTS_DIR)/infozip/$(PKG_ARCH)/zip
   UNZIP = $(COMPONENTS_DIR)/infozip/$(PKG_ARCH)/unzip -o
   IZIP  = $(ZIP) -ry9uT

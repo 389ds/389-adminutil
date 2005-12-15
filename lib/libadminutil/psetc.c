@@ -28,6 +28,7 @@
 #include <stdlib.h>
 #include <ctype.h>
 #include "psetc_pvt.h"
+#include "libadminutil/admutil.h"
 #include "dbtadmutil.h"
 #include <ldap_ssl.h>
 

@@ -28,20 +28,20 @@
 #endif
 
 #define ADMSDK_NAME "Administration Utility"
-#ifdef MCC_DEBUG
-#define ADMSDK_PRODUCT ADMSDK_NAME " (debug)"
-#define ADMSDK_FLAGS VS_FF_DEBUG
-#else
-#define ADMSDK_PRODUCT ADMSDK_NAME
-#define ADMSDK_FLAGS 0x0L
-#endif
-
 #define ADMSDK_VMAJOR 1
 #define ADMSDK_VMINOR 0
 #define ADMSDK_VERSION    "1.0"
 #define ADMSDK_SO_VERSION "10"
 
+#ifdef MCC_DEBUG
+#define ADMSDK_PRODUCT ADMSDK_VERSION ": " ADMSDK_NAME " (debug)"
+#define ADMSDK_FLAGS VS_FF_DEBUG
+#else
+#define ADMSDK_PRODUCT ADMSDK_VERSION ": " ADMSDK_NAME
+#define ADMSDK_FLAGS 0x0L
+#endif
+
 #define VI_COMPANYNAME "Red Hat, Inc."
 #define VI_COPYRIGHT   "Copyright (C) 2005 Red Hat, Inc."
 
-#define ADMSDK_BUILDNUM "2005.334.210"
+#define ADMSDK_BUILDNUM "2005.349.2055"

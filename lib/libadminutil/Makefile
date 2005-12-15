@@ -77,7 +77,6 @@ OBJS=$(addprefix $(OBJDEST)/, psetc.o admutil.o distadm.o srvutil.o \
 all: $(OBJDEST) $(SO_LIB) resource_bundle
 
 $(OBJDEST):
-	echo $(SO_LIB)
 	mkdir -p $(OBJDEST)
 
 # stop building static libraries

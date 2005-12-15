@@ -59,6 +59,10 @@ else
     ifeq (86,$(findstring 86,$(NSOS_TEST1)))
       NSOS_TEST1    = x86
     endif
+    ifeq ($(USE_64), 1)
+      NSOS_TEST2   := $(NSOS_TEST1)$(NS64TAG)
+      NSOS_TEST1   := $(NSOS_TEST2)
+    endif
     NSCONFIG        = $(NSOS_ARCH)$(NSOS_RELEASE)_$(NSOS_TEST1)_$(GCC_VERSION)
     NSCONFIG_NOTAG  = $(NSCONFIG)
   else

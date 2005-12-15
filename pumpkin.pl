@@ -1,4 +1,4 @@
-#!/usr/local/bin/perl
+#!/usr/bin/perl
 # BEGIN COPYRIGHT BLOCK
 # Copyright (C) 2005 Red Hat, Inc.
 # All rights reserved.

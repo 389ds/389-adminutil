@@ -21,7 +21,7 @@
 /*
  * adminutil.h - prototypes for libadminutil
  *
- * $Id: admutil.h,v 1.3 2005/12/06 18:38:31 nhosoi Exp $
+ * $Id: admutil.h,v 1.4 2005/12/15 21:07:17 nhosoi Exp $
  */
 
 #ifndef __ADMUTIL_H__
@@ -32,6 +32,7 @@
 #include "prtypes.h"
 #include "plstr.h"
 #include "prprf.h"
+#include "prmem.h"
 
 /* Copy from #include "base/systems.h"  */
 #if defined (XP_WIN32)      /* Windows NT */
