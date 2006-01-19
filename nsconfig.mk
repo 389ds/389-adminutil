@@ -175,15 +175,26 @@ endif
 ifeq ($(NSOS_RELEASE), B.11.11)
     MODERNHP=1
 endif
+ifeq ($(NSOS_RELEASE), B.11.23)
+    MODERNHP=1
+endif
 
 ifeq ($(MODERNHP), 1)
 CC=cc -Ae +ESlit
 CXX=/opt/aCC/bin/aCC
-ifeq ($(USE_64), 1)
-BIT_SWITCH=+DA2.0W +DS2.0
-else
-BIT_SWITCH=+DAportable +DS1.1
-endif
+ifeq ($(NSOS_RELEASE), B.11.23)
+  ifeq ($(USE_64), 1)
+    BIT_SWITCH=+DD64
+  else
+    BIT_SWITCH=+DD32
+  endif
+else # 11.11 or earlier
+  ifeq ($(USE_64), 1)
+    BIT_SWITCH=+DA2.0W +DS2.0
+  else
+    BIT_SWITCH=+DAportable +DS1.1
+  endif
+endif # B.11.23
 ARCH_CFLAGS=$(BIT_SWITCH) -D_HPUX_SOURCE -D_POSIX_C_SOURCE=199506L -D__STDC_EXT__ +z -DHPUX11
 EXTRA_LIBS= -ldld -lm -lpthread
 else
