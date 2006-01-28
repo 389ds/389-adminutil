@@ -26,7 +26,7 @@ BUILD_ROOT=../..
 MODULE=LibAdminUtil
 MODULE_CFLAGS=
 
-include ../../nsdefs.mk
+include ../../nsconfig.mk
 
 OBJLIBDIR=$(OBJDIR)/lib
 OBJDEST=$(OBJLIBDIR)/libadminutil
@@ -58,7 +58,7 @@ override EXTRA_LIBS := -L.:/usr/lib/threads:/usr/lpp/xlC/lib:/usr/lib:/lib \
 LDAPLINK=-L$(LDAP_LIBPATH) $(addprefix -l, $(LDAP_SOLIB_NAMES)) $(addprefix -l, $(LDAP_SSLLIB_NAMES))
 endif
 
-DEPLIBS += $(NSPRLINK) $(LDAP_NOSSL_LINK) $(ICULINK)
+DEPLIBS += $(NSPRLINK) $(LDAP_NOSSL_LINK) $(ICULINK) $(EXTRA_LIBS)
 
 ifeq ($(ARCH), SOLARIS)
 ifeq ($(NS_USE_NATIVE), 1)

@@ -60,7 +60,7 @@ endif
 
 # ICU
 ifndef ICU_VERSDIR
-  ICU_VERSDIR=libicu_2_4
+  ICU_VERSDIR=libicu_3_4
 endif
 ifndef ICU_RELDATE
   ICU_RELDATE=20040820
