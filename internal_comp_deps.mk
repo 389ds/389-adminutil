@@ -146,7 +146,7 @@ LDAPOBJDIR = $(FULL_RTL_OBJDIR)
 # LDAP does not have PTH version, so here is the hack which treat non PTH
 # version as PTH version
 ifeq ($(USE_PTHREADS), 1)
-  LDAP_RELEASE = $(LDAP_SBC)/$(LDAPCOMP_DIR)/$(LDAP_VERSION)/$(NSOBJDIR_NAME1)
+  LDAP_RELEASE = $(LDAP_SBC)/$(LDAPCOMP_DIR)/$(LDAP_VERSION)/$(NSOBJDIR_NAME)
 else
   LDAP_RELEASE = $(LDAP_SBC)/$(LDAPCOMP_DIR)/$(LDAP_VERSION)/$(LDAPOBJDIR)
 endif
