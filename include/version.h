@@ -44,4 +44,4 @@
 #define VI_COMPANYNAME "Red Hat, Inc."
 #define VI_COPYRIGHT   "Copyright (C) 2005 Red Hat, Inc."
 
-#define ADMSDK_BUILDNUM "2005.349.2055"
+#define ADMSDK_BUILDNUM "2006.053.2050"
