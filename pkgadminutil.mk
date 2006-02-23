@@ -28,6 +28,7 @@ include $(BUILD_ROOT)/nsdefs.mk
 include $(BUILD_ROOT)/nsconfig.mk
 
 MKDIR=mkdir -p
+TMPLIST := $(shell echo /tmp/build.$$$$)
 
 # Destination directories for package
 PKGDIR_NAME=$(FULL_RTL_OBJDIR)
@@ -99,9 +100,18 @@ pkgSBC:
 	cd $(ABS_PKGINSTDIR); tar -cvf - * | gzip -c > adminutil.tar.gz
 # create a source tar ball (ABS_INSTDIR is always new and clean)
 ifneq ($(ARCH), WINNT)
-	cd $(ABS_INSTDIR); ln -s $(ABS_ROOT) $(RPM_FILE_BASE); \
-	tar cfh - --exclude \*/built --exclude \*/CVS $(RPM_FILE_BASE) --exclude \*/branding --exclude \*/RHEL* --exclude \*/SunOS* --exclude \*/HP* --exclude \*/Linux* | gzip > $(RPM_FILE_BASE).tar.gz; \
+	cd $(ABS_INSTDIR); \
+	if [ -h $(RPM_FILE_BASE) ] ; then rm -rf $(RPM_FILE_BASE) ; fi ; \
+	ln -s $(ABS_ROOT) $(RPM_FILE_BASE); \
+	echo $(RPM_FILE_BASE)/built > $(TMPLIST) ; \
+	find $(RPM_FILE_BASE)/* -name "CVS" -a -type d -print | egrep -v built >> $(TMPLIST) ; \
+	find $(RPM_FILE_BASE)/* -name "HP-UX*" -a -type d -print | egrep -v built >> $(TMPLIST) ; \
+	find $(RPM_FILE_BASE)/* -name "SunOS*" -a -type d -print | egrep -v built >> $(TMPLIST) ; \
+	find $(RPM_FILE_BASE)/* -name "RHEL*" -a -type d -print | egrep -v built >> $(TMPLIST) ; \
+	find $(RPM_FILE_BASE)/* -name "Linux*" -a -type d -print | egrep -v built >> $(TMPLIST) ; \
+	tar cfh - -X $(TMPLIST) $(RPM_FILE_BASE) | gzip > $(RPM_FILE_BASE).tar.gz; \
 	rm -rf $(RPM_FILE_BASE)
+	rm -rf $(TMPLIST)
 endif
 
 pkgRPM: 
