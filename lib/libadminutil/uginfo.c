@@ -299,7 +299,15 @@ admldapSetUserDirectoryReal(LDAP *ld, char* targetDN, char* directoryURL,
     return 0;
   }
 
-  mods = (LDAPMod**)PR_Malloc(6*sizeof(LDAPMod*));
+  if (!(mods = (LDAPMod**)PR_Malloc(6*sizeof(LDAPMod*)))) {
+          *error_code = UG_LDAP_SYSTEM_ERR;
+          if (oldDirectoryURL) PR_Free(oldDirectoryURL);
+          if (oldBindDN) PR_Free(oldBindDN);
+          if (oldBindPassword) PR_Free(oldBindPassword);
+          if (oldDirectoryInfoRef) PR_Free(oldDirectoryInfoRef);
+          return 0;
+  }
+
   i = 0;
   if (directoryInfoRef) {
     if (oldDirectoryURL) {

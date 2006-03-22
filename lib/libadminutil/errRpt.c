@@ -126,12 +126,22 @@ int get_err()
 char *verbose_err()
 {
   /* Convert to use NSPR  */
-  char errMsg[1024];
-  int  errMsgLen = 0;
+  char *retval = NULL;
+  char *errMsg = NULL;
+  PRInt32 errMsgLen = 0;
 
-  errMsgLen = PR_GetErrorText(errMsg);
-  if (errMsgLen) return alert_wrd_wrap(errMsg, WORD_WRAP_WIDTH, "\\n");
-  else return NULL;
+  errMsgLen = PR_GetErrorTextLength();
+  if (errMsgLen > 0) {
+      errMsg = PR_Malloc(errMsgLen+1);
+      if (errMsg) {
+          errMsgLen = PR_GetErrorText(errMsg);
+          if (errMsgLen) {
+              retval = alert_wrd_wrap(errMsg, WORD_WRAP_WIDTH, "\\n");
+          }
+          PR_Free(errMsg);
+      }
+  }
+  return retval;
 }
 #endif /* XP_WIN32 */
 

@@ -58,7 +58,8 @@ main(int ac, char **av)
         exit(1);
     }
 
-    sprintf(admroot, "%s/admin-serv/config", svrroot);
+    snprintf(admroot, len, "%s/admin-serv/config", svrroot);
+    admroot[len] = '\0';
 
     /*
      * get the LDAP information from admin server config info

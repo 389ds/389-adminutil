@@ -36,10 +36,6 @@ extern char *admutil_acceptLang;
 #define BIG_LINE 1024
 #endif
 
-#if 0
-#define SUCCESS_HTML "success.html"
-#endif
-
 static char **input;
 
 #ifdef XP_WIN32
@@ -97,27 +93,42 @@ post_begin(FILE *in)
     int cl;
 
     if(!(tmp = getenv("CONTENT_LENGTH"))) {
-      if (admutil_i18nResource) {
-    rpt_err(INCORRECT_USAGE,
-        (char*)res_getstring(admutil_i18nResource,
-                  DBT_formPost_Browser_err,
-                  admutil_acceptLang),
-        (char*)res_getstring(admutil_i18nResource,
-                  DBT_formPost_Browser_errDetail,
-                  admutil_acceptLang),
-        NULL);
-      }
-      else {
-        rpt_err(INCORRECT_USAGE, 
-        "Browser Error", 
-        "Your browser sent no content length with a POST command. Please be sure to use a fully compliant browser.",
-        NULL);
-      }
+        if (admutil_i18nResource) {
+            rpt_err(INCORRECT_USAGE,
+                    (char*)res_getstring(admutil_i18nResource,
+                                         DBT_formPost_Browser_err,
+                                         admutil_acceptLang),
+                    (char*)res_getstring(admutil_i18nResource,
+                                         DBT_formPost_Browser_errDetail,
+                                         admutil_acceptLang),
+                    NULL);
+        }
+        else {
+            rpt_err(INCORRECT_USAGE, 
+                    "Browser Error", 
+                    "Your browser sent no content length with a POST command. Please be sure to use a fully compliant browser.",
+                    NULL);
+        }
     }
         
     cl = atoi(tmp);
 
-    vars = (char *)PR_Malloc(cl+1);
+    if (!(vars = (char *)PR_Malloc(cl+1))) {
+      if (admutil_i18nResource) {
+          rpt_err(MEMORY_ERROR,
+                  NULL,
+                  (char*)res_getstring(admutil_i18nResource,
+                                       DBT_formPost_PostStdinErr,
+                                       admutil_acceptLang),
+                  NULL);
+      }
+      else {
+        rpt_err(MEMORY_ERROR,
+                NULL, 
+                "Could not allocate enough memory to read in the POST parameters.",
+                NULL);
+      }
+    }        
 
     if( !(fread(vars, 1, cl, in)) ) {
       if (admutil_i18nResource) {
@@ -150,12 +161,28 @@ get_begin(char *qs)
 PR_IMPLEMENT(char **)
 string_to_vec(char *in)
 {
-    char **ans;
+    char **ans = NULL;
     int vars = 0;
     register int x = 0;
     char *tmp;
 
-    in = PL_strdup(in);
+    if (!(in = PL_strdup(in))) {
+      if (admutil_i18nResource) {
+          rpt_err(MEMORY_ERROR,
+                  NULL,
+                  (char*)res_getstring(admutil_i18nResource,
+                                       DBT_formPost_PostStdinErr,
+                                       admutil_acceptLang),
+                  NULL);
+      }
+      else {
+        rpt_err(MEMORY_ERROR,
+                NULL, 
+                "Could not allocate enough memory to read in the POST parameters.",
+                NULL);
+      }
+      return ans;
+    }        
 
     while(in[x])
         if(in[x++]=='=')
@@ -169,11 +196,45 @@ string_to_vec(char *in)
         PR_Free(in);
         return(ans);
     }
-    ans[x]=PL_strdup(tmp);
+
+    if (!(ans[x]=PL_strdup(tmp))) {
+      if (admutil_i18nResource) {
+          rpt_err(MEMORY_ERROR,
+                  NULL,
+                  (char*)res_getstring(admutil_i18nResource,
+                                       DBT_formPost_PostStdinErr,
+                                       admutil_acceptLang),
+                  NULL);
+      }
+      else {
+        rpt_err(MEMORY_ERROR,
+                NULL, 
+                "Could not allocate enough memory to read in the POST parameters.",
+                NULL);
+      }
+      return ans;
+    }        
+
     form_unescape(ans[x++]);
 
     while((tmp = strtok(NULL, "&")))  {
-        ans[x] = PL_strdup(tmp);
+        if (!(ans[x] = PL_strdup(tmp))) {
+            if (admutil_i18nResource) {
+                rpt_err(MEMORY_ERROR,
+                        NULL,
+                        (char*)res_getstring(admutil_i18nResource,
+                                             DBT_formPost_PostStdinErr,
+                                             admutil_acceptLang),
+                        NULL);
+            }
+            else {
+                rpt_err(MEMORY_ERROR,
+                        NULL, 
+                        "Could not allocate enough memory to read in the POST parameters.",
+                        NULL);
+            }
+            return ans;
+        }
         form_unescape(ans[x++]);
     }
 
@@ -192,7 +253,24 @@ get_cgi_var(char *varname, char *elem_id, char *bongmsg)
     while(input[x])  {
     /*  We want to get rid of the =, so len, len+1 */
         if((!strncmp(input[x], varname, len)) && (*(input[x]+len) == '='))  {
-            ans = PL_strdup(input[x] + len + 1);
+            if (!(ans = PL_strdup(input[x] + len + 1))) {
+                if (admutil_i18nResource) {
+                    rpt_err(MEMORY_ERROR,
+                            NULL,
+                            (char*)res_getstring(admutil_i18nResource,
+                                                 DBT_formPost_PostStdinErr,
+                                                 admutil_acceptLang),
+                            NULL);
+                }
+                else {
+                    rpt_err(MEMORY_ERROR,
+                            NULL, 
+                            "Could not allocate enough memory to get the parameter.",
+                            NULL);
+                }
+                return ans;
+            }
+        
             if(!strcmp(ans, ""))
                 ans = NULL;
             break;
@@ -247,7 +325,23 @@ get_cgi_multiple(char *varname, char *elem_id, char *bongmsg)
         if ((!strncmp(input[x], varname, len)) &&
         (*(input[x]+len) == '=') &&
         (*(input[x]+len+1))) {
-            ans[n] = PL_strdup(input[x] + len + 1);
+            if (!(ans[n] = PL_strdup(input[x] + len + 1))) {
+                if (admutil_i18nResource) {
+                    rpt_err(MEMORY_ERROR,
+                            NULL,
+                            (char*)res_getstring(admutil_i18nResource,
+                                                 DBT_formPost_PostStdinErr,
+                                                 admutil_acceptLang),
+                            NULL);
+                }
+                else {
+                    rpt_err(MEMORY_ERROR,
+                            NULL, 
+                            "Could not allocate enough memory to get the parameter.",
+                            NULL);
+                }
+                return ans;
+            }
         n++;
         }
     }
@@ -266,54 +360,6 @@ get_cgi_multiple(char *varname, char *elem_id, char *bongmsg)
     /* shut up gcc */
     return NULL;
 }
-
-#if 0
-/* Removed since front end is JAVA, no need to send html page back! */
-PR_IMPLEMENT(void)
-return_success(char *description)
-{
-    char **config=get_adm_config();
-    WSACleanup();
-
-    fprintf(stdout, "\n<SCRIPT language=%s>", MOCHA_NAME);
-#ifdef MCC_HTTPD /* template->style usability */
-    /* If we're working with styles, jump directly back to the edit style
-     * page. */
-    if(!strcmp(get_current_typestr(config), TEMPLATE) ||
-       ((get_current_restype(config)==PB_NAME) && 
-        (strcmp(get_current_resource(config), "default"))))  {
-        fprintf(stdout, "top.%s.%s.location='%s';", 
-                BOTTOM_NAME, CONTENT_NAME, "index/tmpled");
-        fprintf(stdout, "</SCRIPT>\n");
-    }  else
-#endif
-    fprintf(stdout, "alert('Success!\\n%s');", 
-                    alert_word_wrap(description, WORD_WRAP_WIDTH, "\\n"));
-    fprintf(stdout, "</SCRIPT>\n");
-    js_open_referer();
-#ifdef NS_MAIL
-    char line[BIG_LINE];
-    char **config = get_adm_config();
-    FILE *html=open_html_file(SUCCESS_HTML);
-
-    WSACleanup();
-
-    /* Be sure headers are terminated. */
-    fputs("\n", stdout);
-
-    while(next_html_line(html, line))  {
-        if(parse_line(line, config))  {
-            if(directive_is(line, "SUCCESS_DESCRIPTION"))  {
-                fprintf(stdout, "<dl><dt><FONT size=+1>Success!</FONT>\n");
-                fprintf(stdout, "<dd>%s\n</dl>", description);
-            }
-        }
-    }
-#endif /* NS_MAIL */
-    exit(0);
-}
-#endif  /* 0 */
-
 
 
 PR_IMPLEMENT(void)

@@ -986,10 +986,21 @@ createMod( char* namep, ValueType values, int mode)
   LDAPMod       *newMod;
   
   newMod = (LDAPMod*)PR_Malloc(sizeof(LDAPMod));
+  if (!newMod) {
+      return newMod;
+  }
   newMod->mod_op = mode;
   newMod->mod_type = PL_strdup(namep);
+  if (namep && !newMod->mod_type) {
+      deleteMod(newMod);
+      return NULL;
+  }
   if (values) {
        newMod->mod_values = admutil_strsdup(values);
+       if (!newMod->mod_values) {
+           deleteMod(newMod);
+           return NULL;
+       }
   }
   else if (mode != LDAP_MOD_ADD) {
       newMod->mod_values = NULL;
@@ -997,7 +1008,15 @@ createMod( char* namep, ValueType values, int mode)
   else {
       /* For LDAP_MOD_ADD attribute value must be specified */
       newMod->mod_values = (char**)PR_Malloc(2*sizeof(char*));
+      if (!newMod->mod_values) {
+          deleteMod(newMod);
+          return NULL;
+      }
       newMod->mod_values[0] = PL_strdup("");
+      if (!newMod->mod_values[0]) {
+          deleteMod(newMod);
+          return NULL;
+      }
       newMod->mod_values[1] = NULL;
   }
 
@@ -1036,7 +1055,11 @@ PR_IMPLEMENT(void)
 admUriUnescape(char *s)
 {
     char *t, *u;
- 
+
+    if (!s) {
+        return;
+    }
+
     for(t = s, u = s; *t; ++t, ++u) {
         if((*t == '%') && t[1] && t[2]) {
             *u = ((t[1] >= 'A' ? ((t[1] & 0xdf) - 'A')+10 : (t[1] - '0'))*16) +
@@ -1106,6 +1129,12 @@ admldapBuildInfoCbk(char* configRoot, char *(*cbk)(), int *errorcode)
   memset(admInfo, '\0', sizeof(AdmldapHdnl));
 
   admInfo->configFilePath = PL_strdup(path);
+  if (!admInfo->configFilePath) {
+      PR_Free(admInfo);
+      *errorcode = ADMUTIL_SYSTEM_ERR;
+      return NULL;
+  }
+
   admInfo->configInfo = configInfo;
 
 
@@ -1137,6 +1166,12 @@ admldapBuildInfoCbk(char* configRoot, char *(*cbk)(), int *errorcode)
   }
 
   admInfo->serverDirectoryURL = PL_strdup(ldapurl);
+  if (!admInfo->serverDirectoryURL) {
+    /* Error open file  */
+    *errorcode = ADMUTIL_SYSTEM_ERR;
+    destroyAdmldap((AdmldapInfo)admInfo);
+    return NULL;
+  }
 
   if (ldap_url_parse(ldapurl, &ldapInfo)) {
     *errorcode = ADMUTIL_SYSTEM_ERR;

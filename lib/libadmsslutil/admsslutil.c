@@ -144,18 +144,10 @@ getPrefix(char *filepath, char *basename, char *prefix, int maxprefixlen)
         filename++; /* Skip '/' */
     }
 
-    /* basename is either "-cert" or "-key" */
-    base = strstr(filename, basename);
+    /* basename is either "-cert" or "-key" - look for last occurance */
+    base = PL_strrstr(filename, basename);
     if (base == NULL) {
         return;
-    }
-
-    /*
-     *  Find the last occurrence of basename in filename in an unlikely 
-     *  scenario that basename (-key or -cert) appears in the prefix
-    */
-    while (strstr(base+1, basename) != NULL) {
-        base = strstr(base+1, basename);
     }
 
     /* Include '-' into prefix */
@@ -188,6 +180,10 @@ static int initNSS(char *certdbFile, char *keydbFile)
 
   /* PKSC11 module must be configured before NSS is initialized */
   db_name = PL_strdup("internal (software)              ");
+  if (!db_name) {
+      return -1;
+  }
+
   PK11_ConfigurePKCS11(NULL,NULL,NULL,db_name,NULL, NULL,NULL,NULL,
                        /*minPwdLen=*/8, /*pwdRequired=*/1);
  
@@ -272,7 +268,11 @@ ADMSSL_Init(AdmldapInfo info, char *admroot)
 
   if((!certdbFile) || (!keydbFile) || (!admroot)) return -1;
 
-  return initNSS(certdbFile, keydbFile);
+  errCode = initNSS(certdbFile, keydbFile);
+  PL_Free(certdbFile);
+  PL_Free(keydbFile);
+
+  return errCode;
 }
 
 void servssl_error(char *fmt, ...)
@@ -763,66 +763,6 @@ void set_security(PsetHndl pset,
   }
   
   fclose(f);
-
-#ifdef NES
-  /* add/edit field in magnus.conf */
-  modified_security = 0;
-  linecnt = 0;
-  PR_snprintf(filename, sizeof(filename),
-              "%s/admin-serv/config/magnus.conf", sroot);
-  
-  f = fopen(filename, "r");
-  if (f==NULL) {
-    servssl_error("Can not open magnus.conf for reading");
-  }
-  
-  while(fgets(inbuf, sizeof(inbuf), f) != NULL) {
-    if(lines[linecnt] != NULL)
-      PR_Free(lines[linecnt]);
-    if ((strstr(inbuf,"Security ") == inbuf) &&
-        (security && *security != '\0')) { 
-      /* Line starts with "Security" */
-      col = strrchr(inbuf,' ');
-      if (col == NULL) {
-        servssl_error("Bad format for security field in magnus.conf");
-      }
-      *col=0;
-      PR_snprintf(buf, sizeof(buf), "%s %s\n", inbuf, security);
-      lines[linecnt++] = PL_strdup(buf);
-      modified_security=1;
-    }
-    else {
-      lines[linecnt++] = PL_strdup(inbuf);
-    }
-  }        
-  fclose(f);
-  
-  if ((!modified_security) &&
-      (security && *security != '\0')) {
-    /* security not found - put it in */
-    if(lines[linecnt] != NULL)
-      PR_Free(lines[linecnt]);
-    PR_snprintf(buf, sizeof(buf), "Security %s\n", security);
-    lines[linecnt++] = PL_strdup(buf);
-  }
-  
-  f = fopen(filename, "w");
-  if (f==NULL) {
-    fclose(f);
-    servssl_error("Can not open magnus.conf for writing");
-  }
-  
-  for (i=0; i < linecnt; i++) {
-    fprintf(f, "%s", lines[i]);
-  }
-  
-  fclose(f);
-
-  for(i=0; i<50; i++) {
-    if(lines[i] != NULL)
-      PR_Free(lines[i]);
-  }
-#endif /* NES */
 }
 
 
