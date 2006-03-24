@@ -269,8 +269,8 @@ ADMSSL_Init(AdmldapInfo info, char *admroot)
   if((!certdbFile) || (!keydbFile) || (!admroot)) return -1;
 
   errCode = initNSS(certdbFile, keydbFile);
-  PL_Free(certdbFile);
-  PL_Free(keydbFile);
+  PR_Free(certdbFile);
+  PR_Free(keydbFile);
 
   return errCode;
 }
