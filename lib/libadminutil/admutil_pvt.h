@@ -20,13 +20,10 @@
 #ifndef __ADMUTIL_PVT_H__
 #define __ADMUTIL_PVT_H__
 
-#include <ldap.h>
 #include <stdio.h>
 #include <sys/types.h>
 #include <sys/stat.h>
-#include <ldap.h>
 #include <libadminutil/admutil.h>
-
 
 /*
  * utility function for copy/free string array
@@ -169,6 +166,7 @@ typedef struct _AdmldapHdnl {
   char         *localAdminName;
   char         *localAdminPassword;
   char         *sieDN;
+  char         *userDN;
   char         *passwd;
 } AdmldapHdnl, *AdmldapHdnlPtr;
 

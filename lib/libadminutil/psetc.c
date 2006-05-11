@@ -27,6 +27,7 @@
 #include <string.h>
 #include <stdlib.h>
 #include <ctype.h>
+#include <prio.h>
 #include "psetc_pvt.h"
 #include "libadminutil/admutil.h"
 #include "dbtadmutil.h"
@@ -798,17 +799,19 @@ int
 psetFileImportP(PsetPtr pset)
 {
   FILE                *fstream;
-  int                 errorCode = PSET_OP_OK, status, errorcode;
+  int                 errorCode = PSET_OP_OK, status;
   int                 lineno = 0, nameLen = 0, valLen = 0;
 #ifdef XP_UNIX
   int                 fd;
   struct flock        flock_data;
 #endif
   char                linebuf[1024];
-  char                *name, *val, namebuf[128], valBuf[2048];
-  char                *nodeName, *attrName, *valptr = valBuf;
-  int                 valBuf_len = sizeof(valBuf);
+  char                *name, *val, namebuf[128], *valBuf;
+  char                *nodeName, *attrName, *valptr = NULL;
+  int                 valBuf_len = 0;
   PsetNodePtr         lastPsetNode = NULL, target;
+  PRStatus            prst = 0;
+  PRFileInfo          prinfo;
 
   if (!pset->configFile) return PSET_LOCAL_OPEN_FAIL;
   if (!(fstream = fopen(pset->configFile, "r"))) 
@@ -825,18 +828,32 @@ psetFileImportP(PsetPtr pset)
     fstream = NULL;
     return PSET_LOCAL_OPEN_FAIL;
   }
+  prst = PR_GetFileInfo(pset->configFile, &prinfo);
+  if (PR_SUCCESS != prst) {
+    fclose(fstream);
+    fstream = NULL;
+    return PSET_LOCAL_OPEN_FAIL;
+  }
+  valptr = valBuf = (char *)PR_Malloc(prinfo.size + 1);
+  if (NULL == valBuf) {
+    fclose(fstream);
+    fstream = NULL;
+    return PSET_SYSTEM_ERR;
+  }
+  valBuf_len = prinfo.size;
 #endif
   namebuf[0] = '\0';
 
   while(1) {
     /* read line */
-    switch(status = admutil_getline(fstream, MAX_LEN, lineno++, linebuf)) {
+    status = admutil_getline(fstream, sizeof(linebuf), lineno++, linebuf);
+    switch (status) {
     case -1:
       /* Error on reading, SET ERRORCODE */
-      errorcode = PSET_SYSTEM_ERR;
       if (pset->info->attrFile) treeRemoveTree(pset->info->attrFile);
       pset->info->attrFile = NULL;
-      return PSET_SYSTEM_ERR;
+      errorCode = PSET_SYSTEM_ERR;
+      goto bailout;
       break;
     case 1:
       /* EOF, out of here */
@@ -846,7 +863,7 @@ psetFileImportP(PsetPtr pset)
           /* Is the last node? -> strcasecmp node name */
           target = lastPsetNode;
         else   /* No, Locate and build node -> psetnodeBuildNodes  */
-          target = psetNodeBuildNodes(pset->info, nodeName, &errorcode);
+          target = psetNodeBuildNodes(pset->info, nodeName, &errorCode);
 
         /* psetNodeAddNameValue  */
         if (target) {
@@ -859,14 +876,20 @@ psetFileImportP(PsetPtr pset)
 #endif
         fclose(fstream);
         fstream = NULL;
-        if (errorCode) return errorCode;
+        if (errorCode) {
+          goto bailout;
+        }
         namebuf[0] = '\0';
         valptr = valBuf;
         *valptr = '\0';
       }          
       
-      if (pset->fileRW) return PSET_OP_OK;
-      else return PSET_LOCAL_MODE;
+      if (pset->fileRW) {
+        errorCode = PSET_OP_OK;
+      } else {
+        errorCode = PSET_LOCAL_MODE;
+      }
+      goto bailout;
       break;
     default:
       /* seperate node and attribute */
@@ -889,14 +912,16 @@ psetFileImportP(PsetPtr pset)
             /* Is the last node? -> strcasecmp node name */
             target = lastPsetNode;
           else   /* No, Locate and build node -> psetnodeBuildNodes  */
-            target = psetNodeBuildNodes(pset->info, nodeName, &errorcode);
+            target = psetNodeBuildNodes(pset->info, nodeName, &errorCode);
 
           /* psetNodeAddNameValue  */
           if (target) {
             errorCode = psetNodeAddNameValue(target, attrName, valBuf);
             lastPsetNode = target;
           }
-          if (errorCode) return errorCode;
+          if (errorCode) {
+            goto bailout;
+          }
           namebuf[0] = '\0';
           valptr = valBuf;
           *valptr = '\0';
@@ -933,6 +958,9 @@ psetFileImportP(PsetPtr pset)
       }
     }
   }
+bailout:
+  PR_Free(valBuf);
+  return errorCode;
 }
 
 /* Export configuration to config file  */
@@ -1210,22 +1238,23 @@ psetRootModAttrList(PsetRootPtr psetRoot, int mode, AttributeList nvl)
 /*
   PsetHndl
   psetCreate(LDAPServerPtr srv, char* sieDN, char* userDN, char* passwd,
-           char* configFile, int* errorcode) {
-           */
-/* SIE, passwd is in <serverRoot>/<serverID>/config/adm.conf
+           char* configFile, int* errorcode)
+ */
+/* SIE is in <serverRoot>/<serverID>/config/adm.conf
    Local cache is <serverRoot>/<serverID>/config/local.conf
    LDAP is in <serverRoot>/admin-serv/config/ldap.conf
-   */
-
+ */
 
 PR_IMPLEMENT(PsetHndl)
-psetCreate(char* serverID, char* configRoot, char* userDN, char* passwd,
+psetCreate(char* serverID, char* configRoot, char* user, char* passwd,
            int* errorcode)
 {
   PsetHndl      pset;
   AdmldapInfo   ldapInfo= NULL, admLdapInfo=NULL;
   char          *serverRoot = getenv("NETSITE_ROOT");
-  char          path[PATH_MAX], *ldapHost=NULL, *sieDN, *bindPasswd = NULL;
+  char          path[PATH_MAX], *ldapHost=NULL, *sieDN = NULL;
+  char          *userDN = NULL;
+  char          *bindPasswd = NULL;
   int           ldapPort = -1, dummy;
   
   ldapInfo = admldapBuildInfo(configRoot, errorcode);
@@ -1254,13 +1283,21 @@ psetCreate(char* serverID, char* configRoot, char* userDN, char* passwd,
   if (ldapPort < 0) ldapPort = 389;
 
   /* Get SIE and password  */
-
   sieDN = admldapGetSIEDN(ldapInfo);
-  if (!userDN) {
-    userDN = sieDN;
-    bindPasswd = admldapGetSIEPWD(ldapInfo);
+  if (!user) {
+    ADM_GetCurrentUsername(errorcode, &user);
   }
-  else bindPasswd = passwd;
+  /* if user is just attr val, get dn */
+  userDN = admldapGetUserDN(ldapInfo, user);
+  if (passwd) {
+    bindPasswd = passwd;
+  } else {
+    bindPasswd = admldapGetSIEPWD(ldapInfo);
+    if (!bindPasswd) {
+      passwd = bindPasswd; /* setting this not to free bindPasswd */
+      ADM_GetCurrentPassword(errorcode, &bindPasswd);
+    }
+  }
 
   if (configRoot)
     PR_snprintf(path, sizeof(path), "%s%clocal.conf", configRoot, FILE_PATHSEP);
@@ -1325,34 +1362,35 @@ psetRealLDAPImport(PsetHndl pseth, char* ldapHost, int ldapPort, char* sieDN,
     return pseth;
   }
 
-  ld = ldap_init(ldapHost, ldapPort);
-
-  /* authenticate to LDAP server*/
-  if ((ldapError = ldap_simple_bind_s(ld, userDN, passwd))
-      != LDAP_SUCCESS ) {
-    switch (ldapError) {
-    case LDAP_INAPPROPRIATE_AUTH:
-    case LDAP_INVALID_CREDENTIALS:
-    case LDAP_INSUFFICIENT_ACCESS:
-      /* authenticate failed: Should not continue */
-#ifdef LDAP_DEBUG
-      ldap_perror( ld, "ldap_simple_bind_s" );
-#endif
-      *errorcode = PSET_AUTH_FAIL;
-      return pset;
-    case LDAP_NO_SUCH_OBJECT:
-    case LDAP_ALIAS_PROBLEM:
-    case LDAP_INVALID_DN_SYNTAX:
-      /* Not a good DN */
-      *errorcode = PSET_ENTRY_NOT_EXIST;
-      return pset;
-    default:
-      ldap_unbind(ld);
-      unbindF = 0;
-      ld = NULL;
+  if (NULL != passwd) {
+    ld = ldap_init(ldapHost, ldapPort);
+    /* authenticate to LDAP server*/
+    if ((ldapError = ldap_simple_bind_s(ld, userDN, passwd))
+        != LDAP_SUCCESS ) {
+      switch (ldapError) {
+      case LDAP_INAPPROPRIATE_AUTH:
+      case LDAP_INVALID_CREDENTIALS:
+      case LDAP_INSUFFICIENT_ACCESS:
+        /* authenticate failed: Should not continue */
+  #ifdef LDAP_DEBUG
+        ldap_perror( ld, "ldap_simple_bind_s" );
+  #endif
+        *errorcode = PSET_AUTH_FAIL;
+        return pset;
+      case LDAP_NO_SUCH_OBJECT:
+      case LDAP_ALIAS_PROBLEM:
+      case LDAP_INVALID_DN_SYNTAX:
+        /* Not a good DN */
+        *errorcode = PSET_ENTRY_NOT_EXIST;
+        return pset;
+      default:
+        ldap_unbind(ld);
+        unbindF = 0;
+        ld = NULL;
+      }
     }
+    else unbindF = 1;
   }
-  else unbindF = 1;
 
   /* Connect to the LDAP server  */
   pset = psetFullLDAPImportRef(pseth,
@@ -1362,13 +1400,6 @@ psetRealLDAPImport(PsetHndl pseth, char* ldapHost, int ldapPort, char* sieDN,
                             filter,
                             unbindF,
                             errorcode, userDN, passwd);
-
-  /*
-  if (!(*errorcode)) {
-    psetSetLDAPReferalInfo(pset, userDN, passwd);
-  }
-  */
-
   return pset;
 
 }

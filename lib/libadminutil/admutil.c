@@ -854,7 +854,7 @@ treeBuildAttrList(char* nodeName, TreeNodePtr node)
 void
 treeExport(FILE *fstream, char* parentString, TreeNodePtr node)
 {
-  char *cptr, *sptr, valBuf[2048];
+  char *cptr, *sptr, valBuf[BUFSIZ];
   ListNodePtr listPtr;
 
   if (node->left) treeExport(fstream, parentString, node->left);
@@ -884,7 +884,7 @@ treeImport(FILE *fstream, int* errorcode)
 {
   int         status, lineno=1, valLen=0;
   char        linebuf[MAX_LEN], *name=NULL, *val=NULL;
-  char        valBuf[2048], *valptr = valBuf;
+  char        valBuf[BUFSIZ], *valptr = valBuf;
   int         valBuf_len = sizeof(valBuf);
   TreeNodePtr rootNode = NULL, tmpNode = NULL;
 
@@ -1178,8 +1178,8 @@ admldapBuildInfoCbk(char* configRoot, char *(*cbk)(), int *errorcode)
     return NULL;
   }
 
-  siePasswd = treeFindValueAt(admInfo->configInfo, "siepid", 0);
-
+  /* returned value from ADM_Get... should NOT be freed */
+  ADM_GetCurrentPassword(errorcode, &siePasswd); /* via PIPE */
 
   if (ldapInfo->lud_options & LDAP_URL_OPT_SECURE) {
     *errorcode = ADMUTIL_NO_SSL_SUPPORT;
@@ -1191,6 +1191,7 @@ admldapBuildInfoCbk(char* configRoot, char *(*cbk)(), int *errorcode)
   }
 
   /* authenticate to LDAP server*/
+  /* return value from treeFindValueAt should be freed */
   sieDN = treeFindValueAt(admInfo->configInfo, "sie", 0);
 
   /*
@@ -1198,7 +1199,6 @@ admldapBuildInfoCbk(char* configRoot, char *(*cbk)(), int *errorcode)
    * attempts as long as there is a new password available to use.
    */
   {
-
     int configPassword; /* Indicates password is in config file */
     int retry;          /* Indicates that a previous password failed */
 
@@ -1216,7 +1216,7 @@ admldapBuildInfoCbk(char* configRoot, char *(*cbk)(), int *errorcode)
         } else {
           siePasswd = cbk(retry);
           if (siePasswd == NULL) {
-            ldapError = LDAP_INVALID_CREDENTIALS; 
+            ldapError = LDAP_INVALID_CREDENTIALS;
             break;
           }
         }
@@ -1231,8 +1231,7 @@ admldapBuildInfoCbk(char* configRoot, char *(*cbk)(), int *errorcode)
       }
   }
 
-
-    if ((ldapError != LDAP_SUCCESS ) && !(secureLDAP)){
+  if ((ldapError != LDAP_SUCCESS ) && !(secureLDAP)){
 #ifdef LDAP_DEBUG
       ldap_perror(admInfo->ldapHndl, "ldap_simple_bind_s");
 #endif
@@ -1256,23 +1255,24 @@ admldapBuildInfoCbk(char* configRoot, char *(*cbk)(), int *errorcode)
         admInfo->ldapHndl = NULL;
         *errorcode = ADMUTIL_LDAP_ERR;
       }
-    }
+  }
 
-
-    /* setup the referral */
-    if (admInfo->ldapHndl)
-      {
-        admInfo->sieDN=PL_strdup(sieDN);
-        ldap_set_rebind_proc(admInfo->ldapHndl, admin_ldap_rebind_proc,
+  /* setup the referral */
+  if (admInfo->ldapHndl)
+  {
+      ldap_set_rebind_proc(admInfo->ldapHndl, admin_ldap_rebind_proc,
                              (void *)admInfo);
-      }
+  }
 
-    if (siePasswd != NULL) {
-        admInfo->passwd=PL_strdup(siePasswd);
-    }
-
-    if (sieDN) PR_Free(sieDN);
-    if (siePasswd) PR_Free(siePasswd);
+  if (sieDN != NULL) {
+      admInfo->sieDN=PL_strdup(sieDN);
+      /* return value from treeFindValueAt should be freed */
+      PR_Free(sieDN);
+  }
+  if (siePasswd != NULL) {
+      /* returned value from ADM_Get... should NOT be freed */
+      admInfo->passwd=PL_strdup(siePasswd);
+  }
 
   admInfo->ldapInfo = ldapInfo;
 
@@ -1307,11 +1307,6 @@ admldapBuildInfoCbk(char* configRoot, char *(*cbk)(), int *errorcode)
     break;
   case 1:
     /* EOF */
-    /*    
-    *errorcode =  ADMUTIL_OP_FAIL;
-    return NULL;
-    break;
-    */
   default:
     password = strchr(buf, ':');
     *password++ = '\0';
@@ -1487,12 +1482,17 @@ admldapGetSIEPWD(AdmldapInfo info)
   char          *password = NULL;
   if(admInfo->passwd)
     return PL_strdup(admInfo->passwd);
-  else
-    return NULL;
+  else {
+    admInfo->passwd = admGetCachedSIEPWD();
+    if(admInfo->passwd)
+      return PL_strdup(admInfo->passwd);
+  }
+  return NULL;
 }
 
 PR_IMPLEMENT(char*)
-admldapGetISIEDN(AdmldapInfo info) {
+admldapGetISIEDN(AdmldapInfo info)
+{
   AdmldapHdnlPtr admInfo = (AdmldapHdnlPtr)info;
   char          *ldapISIEDN = NULL;
 
@@ -1503,11 +1503,82 @@ admldapGetISIEDN(AdmldapInfo info) {
 }
 
 PR_IMPLEMENT(void)
-admldapSetLDAPHndl(AdmldapInfo info, LDAP *ld) {
+admldapSetLDAPHndl(AdmldapInfo info, LDAP *ld)
+{
   AdmldapHdnlPtr admInfo = (AdmldapHdnlPtr)info;
 
   if (admInfo->ldapHndl) ldap_unbind(admInfo->ldapHndl);
   admInfo->ldapHndl = ld;
+}
+
+LDAP *
+admldapGetLDAPHndl(AdmldapInfo info)
+{
+  AdmldapHdnlPtr admInfo = (AdmldapHdnlPtr)info;
+
+  return admInfo->ldapHndl;
+}
+
+PR_IMPLEMENT(char *)
+admldapGetDirectoryURL(AdmldapInfo info)
+{
+  AdmldapHdnlPtr admInfo = (AdmldapHdnlPtr)info;
+
+  return PL_strdup(admInfo->serverDirectoryURL);
+}
+
+PR_IMPLEMENT(char *)
+admldapGetUserDN(AdmldapInfo info, char *uid)
+{
+  AdmldapHdnlPtr admInfo = (AdmldapHdnlPtr)info;
+  LDAP *ld = NULL;
+  char *userDN = NULL;
+  char *baseDN = NULL;
+  char *uidFilter = NULL;
+  int err;
+  LDAPMessage *result = NULL;
+		  
+  if (NULL != admInfo->userDN) {
+    userDN = admInfo->userDN;
+    goto done;
+  }
+  if (NULL != uid && NULL != strchr(uid, '=')) {
+    userDN = PL_strdup(uid);
+	goto done;
+  }
+  ld = admldapGetLDAPHndl(info);
+  if (NULL == ld) {
+	goto done;
+  }
+  baseDN = admldapGetBaseDN(info);
+  if (NULL == baseDN) {
+	goto done;
+  }
+  uidFilter = PR_smprintf("(uid=%s)", uid?uid:admInfo->localAdminName);
+  err = ldap_search_s(ld, baseDN, LDAP_SCOPE_SUBTREE, uidFilter,
+				      NULL, 0, &result);
+  if (err != LDAP_SUCCESS || ldap_count_entries(ld, result) == 0) {
+    ldap_msgfree(result);
+	goto done;
+  } else {
+    LDAPMessage *entry = ldap_first_entry(ld, result);
+    userDN = ldap_get_dn(ld, entry);
+    ldap_msgfree(result);
+  }
+done:
+  PR_smprintf_free(uidFilter);
+  if (baseDN) PR_Free(baseDN);
+  if (userDN) {
+    admInfo->userDN = userDN;
+  } else {
+    userDN = treeFindValueAt(admInfo->configInfo, "userdn", 0);
+	if (userDN) {
+      admInfo->userDN = PL_strdup(userDN);
+    } else {
+      admInfo->userDN = NULL;
+    }
+  }
+  return admInfo->userDN;
 }
 
 PR_IMPLEMENT(char*)

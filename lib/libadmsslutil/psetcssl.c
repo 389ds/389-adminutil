@@ -45,7 +45,6 @@ psetRealLDAPImportSSL(PsetHndl pseth, char* ldapHost, int ldapPort,
   PsetHndl      psethndl;
   int           ldapError, unbindF = 0;
 
-
   if ((!ldapHost) || (ldapPort < 1) || (!sieDN)) {
     /* set error code to SIEDN not available */
     *errorcode = PSET_ARGS_ERROR;
@@ -53,34 +52,38 @@ psetRealLDAPImportSSL(PsetHndl pseth, char* ldapHost, int ldapPort,
   }
 
   /* Connect to the LDAP server  */
-
-  if (secure) ld = ldapssl_init(ldapHost, ldapPort, 1);
-  else  ld = ldap_init(ldapHost, ldapPort);
-
-  /* authenticate to LDAP server*/
-  if ((ldapError = ldap_simple_bind_s(ld, userDN, passwd))
-      != LDAP_SUCCESS ) {
-    switch (ldapError) {
-    case LDAP_INAPPROPRIATE_AUTH:
-    case LDAP_INVALID_CREDENTIALS:
-    case LDAP_INSUFFICIENT_ACCESS:
-      /* authenticate failed: Should not continue */
-      /* ldap_perror( pset->ld, "ldap_simple_bind_s" );  */
-      *errorcode = PSET_AUTH_FAIL;
-      return NULL;
-    case LDAP_NO_SUCH_OBJECT:
-    case LDAP_ALIAS_PROBLEM:
-    case LDAP_INVALID_DN_SYNTAX:
-      /* Not a good DN */
-      *errorcode = PSET_ENTRY_NOT_EXIST;
-      return NULL;
-    default:
-      ldap_unbind(ld);
-      unbindF = 0;
-      ld = NULL;
-    }
+  if (NULL == passwd) { /* if passwd is not given, try info from client */
+    ADM_GetCurrentPassword(errorcode, &passwd);
   }
-  else unbindF = 1;
+  if (NULL != passwd) { /* if passwd is not given, let's use cache data */
+    if (secure) ld = ldapssl_init(ldapHost, ldapPort, 1);
+    else  ld = ldap_init(ldapHost, ldapPort);
+  
+    /* authenticate to LDAP server*/
+    if ((ldapError = ldap_simple_bind_s(ld, userDN, passwd))
+        != LDAP_SUCCESS ) {
+      switch (ldapError) {
+      case LDAP_INAPPROPRIATE_AUTH:
+      case LDAP_INVALID_CREDENTIALS:
+      case LDAP_INSUFFICIENT_ACCESS:
+        /* authenticate failed: Should not continue */
+        /* ldap_perror( pset->ld, "ldap_simple_bind_s" );  */
+        *errorcode = PSET_AUTH_FAIL;
+        return NULL;
+      case LDAP_NO_SUCH_OBJECT:
+      case LDAP_ALIAS_PROBLEM:
+      case LDAP_INVALID_DN_SYNTAX:
+        /* Not a good DN */
+        *errorcode = PSET_ENTRY_NOT_EXIST;
+        return NULL;
+      default:
+        ldap_unbind(ld);
+        unbindF = 0;
+        ld = NULL;
+      }
+    }
+    else unbindF = 1;
+  }
 
   psethndl = psetFullLDAPImportRef(pseth,
                                 ld,
@@ -89,12 +92,6 @@ psetRealLDAPImportSSL(PsetHndl pseth, char* ldapHost, int ldapPort,
                                 filter,
                                 unbindF,
                                 errorcode, userDN, passwd);
-  /*
-  if (psethndl) {
-    psetSetLDAPReferalInfo(psethndl, userDN, passwd);
-  }
-  */
-
   return psethndl;
 }
 
@@ -110,7 +107,7 @@ psetRealCreateSSL(char* ldapHost, int ldapPort, int secure, char* sieDN,
 
 
 PR_IMPLEMENT(PsetHndl)
-psetCreateSSL(char* serverID, char* configRoot, char* userDN, char* passwd,
+psetCreateSSL(char* serverID, char* configRoot, char* user, char* passwd,
               int* errorcode)
 {
   PsetHndl      pset;
@@ -118,6 +115,7 @@ psetCreateSSL(char* serverID, char* configRoot, char* userDN, char* passwd,
   char          *serverRoot = getenv("NETSITE_ROOT");
   char          path[PATH_MAX], *ldapHost=NULL, *sieDN, *bindPasswd = NULL;
   char          *secureStr = NULL;
+  char          *userDN = NULL;
   int           ldapPort = 389, dummy, secure = 0;
   
   ldapInfo = admldapBuildInfo(configRoot, errorcode);
@@ -152,13 +150,21 @@ psetCreateSSL(char* serverID, char* configRoot, char* userDN, char* passwd,
   }
 
   /* Get SIE and password  */
-
   sieDN = admldapGetSIEDN(ldapInfo);
-  if (!userDN) {
-    userDN = sieDN;
-    bindPasswd = admldapGetSIEPWD(ldapInfo);
+  if (!user) {
+    ADM_GetCurrentUsername(errorcode, &user);
   }
-  else bindPasswd = passwd;
+  /* if user is just attr val, get dn */
+  userDN = admldapGetUserDN(ldapInfo, user);
+  if (passwd) {
+    bindPasswd = passwd;
+  } else {
+    bindPasswd = admldapGetSIEPWD(ldapInfo);
+    if (!bindPasswd) {
+      passwd = bindPasswd; /* not to free bindPasswd */
+      ADM_GetCurrentPassword(errorcode, &bindPasswd);
+    }
+  }
 
   if (configRoot)
     PR_snprintf(path, sizeof(path), "%s%clocal.conf", configRoot, FILE_PATHSEP);

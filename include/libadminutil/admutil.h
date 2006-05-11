@@ -21,7 +21,7 @@
 /*
  * adminutil.h - prototypes for libadminutil
  *
- * $Id: admutil.h,v 1.4 2005/12/15 21:07:17 nhosoi Exp $
+ * $Id: admutil.h,v 1.5 2006/05/11 23:30:31 nhosoi Exp $
  */
 
 #ifndef __ADMUTIL_H__
@@ -33,6 +33,7 @@
 #include "plstr.h"
 #include "prprf.h"
 #include "prmem.h"
+#include <ldap.h>
 
 /* Copy from #include "base/systems.h"  */
 #if defined (XP_WIN32)      /* Windows NT */
@@ -150,6 +151,15 @@ admldapGetSIEDN(AdmldapInfo info);
 
 PR_IMPLEMENT(char*)
 admldapGetSIEPWD(AdmldapInfo info);
+
+PR_IMPLEMENT(LDAP *)
+admldapGetLDAPHndl(AdmldapInfo info);
+
+PR_IMPLEMENT(char *)
+admldapGetDirectoryURL(AdmldapInfo info);
+
+PR_IMPLEMENT(char *)
+admldapGetUserDN(AdmldapInfo info, char *uid);
 
 #define UG_OP_OK  0
 #define UG_NO_SSL_SUPPORT 1

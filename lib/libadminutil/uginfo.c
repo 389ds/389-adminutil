@@ -24,6 +24,7 @@
 #include <ctype.h>
 #include <ldap.h>
 #include "admutil_pvt.h"
+#include "libadminutil/psetc.h"
 
 #ifdef XP_WIN32
 #define strcasecmp stricmp
@@ -41,7 +42,6 @@ admldapCreateLDAPHndl(AdmldapInfo info, char *targetDN, int *error_code)
   AdmldapHdnlPtr  hndl = (AdmldapHdnlPtr)info;
 
   if (!hndl) { *error_code = UG_EMPTY_LDAPINFO; return NULL; }
-  if (!(hndl->ldapHndl)) { *error_code = UG_NULL_LDAP; return NULL; }
   *error_code = UG_OP_OK;
 
   if (targetDN) resultDN = PL_strdup(targetDN);
