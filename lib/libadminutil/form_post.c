@@ -192,7 +192,7 @@ string_to_vec(char *in)
   
     x=0;
     tmp = strtok(in, "&");
-    if (!tmp) { /* error, bail out */
+    if (!tmp || !strchr(tmp, '=')) { /* error, bail out */
         PR_Free(in);
         return(ans);
     }
@@ -218,6 +218,10 @@ string_to_vec(char *in)
     form_unescape(ans[x++]);
 
     while((tmp = strtok(NULL, "&")))  {
+		if (!strchr(tmp, '=')) {
+			PR_Free(in);
+			return ans;
+		}
         if (!(ans[x] = PL_strdup(tmp))) {
             if (admutil_i18nResource) {
                 rpt_err(MEMORY_ERROR,
