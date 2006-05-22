@@ -68,7 +68,6 @@ endif
 
 $(SECURITY_DEP): $(RELTOOLS) $(NSCP_DISTDIR_FULL_RTL)
 ifdef COMPONENT_DEPS
-	mkdir -p $(SECURITY_BINPATH)
 	$(FTP_PULL) -method $(SECURITY_PULL_METHOD) \
 		-objdir $(SECURITY_BUILD_DIR) -componentdir $(SECURITY_IMPORT) \
 		-files $(SECURITY_FILES)

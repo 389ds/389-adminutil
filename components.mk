@@ -63,12 +63,23 @@ LIBS_TO_PKG += $(addsuffix .$(DLL_SUFFIX),$(addprefix $(NSPR_LIBPATH)/lib,ultras
   endif
 endif
 NSPR_LIBNAMES += nspr4
-ifdef NSPR_SOURCE_ROOT
-  NSPR_LIBPATH = $(NSPR_SOURCE_ROOT)/dist/$(MOZ_OBJDIR_NAME)/lib
-  NSPR_INCDIR = $(NSPR_SOURCE_ROOT)/dist/$(MOZ_OBJDIR_NAME)/include
+ifdef NSPR_INCLUDE_DIR
+ NSPR_INCDIR = $(NSPR_INCLUDE_DIR)
 else
-  NSPR_LIBPATH = $(NSPR_BUILD_DIR)/lib
+ ifdef NSPR_SOURCE_ROOT
+  NSPR_INCDIR = $(NSPR_SOURCE_ROOT)/dist/$(MOZ_OBJDIR_NAME)/include
+ else
   NSPR_INCDIR = $(NSPR_BUILD_DIR)/include
+ endif
+endif
+ifdef NSPR_LIB_DIR
+ NSPR_LIBPATH = $(NSPR_LIB_DIR)
+else
+ ifdef NSPR_SOURCE_ROOT
+  NSPR_LIBPATH = $(NSPR_SOURCE_ROOT)/dist/$(MOZ_OBJDIR_NAME)/lib
+ else
+  NSPR_LIBPATH = $(NSPR_BUILD_DIR)/lib
+ endif
 endif
 NSPR_INCLUDE = -I$(NSPR_INCDIR)
 NSPR_LIBS_TO_PKG = $(addsuffix .$(DLL_SUFFIX),$(addprefix $(NSPR_LIBPATH)/lib,$(NSPR_LIBNAMES)))
@@ -81,24 +92,34 @@ ifeq ($(ARCH), WINNT)
 	$(addprefix lib, $(NSPR_LIBNAMES))))
 else
   NSPR_SOLIBS = $(addsuffix .$(DLL_SUFFIX),  $(addprefix $(LIB_PREFIX), $(NSPR_LIBNAMES)))
-  NSPROBJNAME = $(addsuffix .a, $(addprefix $(LIB_PREFIX), $(NSPR_LIBNAMES))
+  NSPROBJNAME = $(addsuffix .a, $(addprefix $(LIB_PREFIX), $(NSPR_LIBNAMES)))
   LIBNSPR = $(addprefix $(NSPR_LIBPATH)/, $(NSPR_SOLIBS))
   NSPRLINK = -L$(NSPR_LIBPATH) $(addprefix -l, $(NSPR_LIBNAMES))
 endif
 
 ### SECURITY #############################
-ifdef SECURITY_SOURCE_ROOT
-  SECURITY_LIBPATH = $(SECURITY_SOURCE_ROOT)/dist/$(MOZ_OBJDIR_NAME)/lib
-  SECURITY_BINPATH = $(SECURITY_SOURCE_ROOT)/dist/$(MOZ_OBJDIR_NAME)/bin
-  SECURITY_INCDIR = $(SECURITY_SOURCE_ROOT)/dist/public/nss
+ifdef NSS_INCLUDE_DIR
+ SECURITY_INCDIR = $(NSS_INCLUDE_DIR)
 else
-  SECURITY_LIBPATH = $(SECURITY_BUILD_DIR)/lib
-  SECURITY_BINPATH = $(SECURITY_BUILD_DIR)/bin
+ ifdef SECURITY_SOURCE_ROOT
+  SECURITY_INCDIR = $(SECURITY_SOURCE_ROOT)/dist/public/nss
+ else
   SECURITY_INCDIR = $(SECURITY_BUILD_DIR)/include
+ endif
 endif
+
+ifdef NSS_LIB_DIR
+ SECURITY_LIBPATH = $(NSS_LIB_DIR)
+else
+ ifdef SECURITY_SOURCE_ROOT
+  SECURITY_LIBPATH = $(SECURITY_SOURCE_ROOT)/dist/$(MOZ_OBJDIR_NAME)/lib
+ else
+  SECURITY_LIBPATH = $(SECURITY_BUILD_DIR)/lib
+ endif
+endif
+
 SECURITY_INCLUDE = -I$(SECURITY_INCDIR)
 # add crlutil and ocspclnt when we support CRL and OCSP cert checking in DS
-SECURITY_BINNAMES = certutil derdump pp pk12util ssltap modutil shlibsign
 SECURITY_LIBNAMES = ssl3 nss3 softokn3
 
 ifeq ($(ARCH), WINNT)
@@ -117,15 +138,26 @@ endif
 # LDAP SDK
 ###################################################
 
-ifdef LDAPSDK_SOURCE_ROOT
-  LDAPSDK_LIBPATH = $(LDAPSDK_SOURCE_ROOT)/dist/lib
-  LDAPSDK_INCDIR = $(LDAPSDK_SOURCE_ROOT)/dist/public/ldap
-  LDAPSDK_BINPATH = $(LDAPSDK_SOURCE_ROOT)/dist/bin
+ifdef LDAPCSDK_INCLUDE_DIR
+ LDAPSDK_INCDIR = $(LDAPCSDK_INCLUDE_DIR)
 else
-  LDAPSDK_LIBPATH = $(LDAP_ROOT)/lib
+ ifdef LDAPSDK_SOURCE_ROOT
+  LDAPSDK_INCDIR = $(LDAPSDK_SOURCE_ROOT)/dist/public/ldap
+ else
   LDAPSDK_INCDIR = $(LDAP_ROOT)/include
-  LDAPSDK_BINPATH = $(LDAP_ROOT)/bin
+ endif
 endif
+
+ifdef LDAPCSDK_LIB_DIR
+ LDAPSDK_LIBPATH = $(LDAPCSDK_LIB_DIR)
+else
+ ifdef LDAPSDK_SOURCE_ROOT
+  LDAPSDK_LIBPATH = $(LDAPSDK_SOURCE_ROOT)/dist/lib
+ else
+  LDAPSDK_LIBPATH = $(LDAP_ROOT)/lib
+ endif
+endif
+
 LDAPSDK_INCLUDE = -I$(LDAPSDK_INCDIR)
 
 # package the include files - needed for the plugin API
@@ -156,20 +188,40 @@ endif
 
 LDAP_LIBPATH = $(LDAPSDK_LIBPATH)
 LDAP_INCLUDE = $(LDAPSDK_INCDIR)
-LDAP_TOOLDIR = $(LDAPSDK_BINPATH)
 
 ### ICU package ##########################################
 
 ICU_LIB_VERSION = 34
-ifdef ICU_SOURCE_ROOT
-  ICU_LIBPATH = $(ICU_SOURCE_ROOT)/built/lib
-  ICU_BINPATH = $(ICU_SOURCE_ROOT)/built/bin
-  ICU_INCPATH = $(ICU_SOURCE_ROOT)/built/include
+ifdef ICU_BIN_DIR
+ ICU_BINPATH = $(ICU_BIN_DIR)
 else
-  ICU_LIBPATH = $(ICU_BUILD_DIR)/lib
+ ifdef ICU_SOURCE_ROOT
+  ICU_BINPATH = $(ICU_SOURCE_ROOT)/built/bin
+ else
   ICU_BINPATH = $(ICU_BUILD_DIR)/bin
-  ICU_INCPATH = $(ICU_BUILD_DIR)/include
+ endif
 endif
+
+ifdef ICU_INCLUDE_DIR
+ ICU_INCPATH = $(ICU_INCLUDE_DIR)
+else
+ ifdef ICU_SOURCE_ROOT
+  ICU_INCPATH = $(ICU_SOURCE_ROOT)/built/include
+ else
+  ICU_INCPATH = $(ICU_BUILD_DIR)/include
+ endif
+endif
+
+ifdef ICU_LIB_DIR
+ ICU_LIBPATH = $(ICU_LIB_DIR)
+else
+ ifdef ICU_SOURCE_ROOT
+  ICU_LIBPATH = $(ICU_SOURCE_ROOT)/built/lib
+ else
+  ICU_LIBPATH = $(ICU_BUILD_DIR)/lib
+ endif
+endif
+
 ICU_INCLUDE = -I$(ICU_INCPATH)
 ifeq ($(ARCH), WINNT)
   ifeq ($(BUILD_DEBUG), optimize)
@@ -183,14 +235,17 @@ ifeq ($(ARCH), WINNT)
 else
   ICU_LIBNAMES = icui18n icuuc icudata
   ICULINK = -L$(ICU_LIBPATH) $(addprefix -l, $(ICU_LIBNAMES))
-#LIBS_TO_PKG = $(addsuffix $(addprefix lib,$(ICU_LIBNAMES))
 endif
 
 # Resource Bundle Compiler
 ifeq ($(ARCH), WINNT)
     ICU_GENRB = $(ICU_BINPATH)/genrb.exe
 else
+  ifdef ICU_BIN_DIR
+    ICU_GENRB = genrb
+  else
     ICU_GENRB = sh ./genrb_wrapper.sh  $(ICU_BUILD_DIR)
+  endif
 endif
 
 ###########################################################
