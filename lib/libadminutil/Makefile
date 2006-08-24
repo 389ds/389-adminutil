@@ -58,16 +58,6 @@ override EXTRA_LIBS := -L.:/usr/lib/threads:/usr/lpp/xlC/lib:/usr/lib:/lib \
 LDAPLINK=-L$(LDAP_LIBPATH) $(addprefix -l, $(LDAP_SOLIB_NAMES)) $(addprefix -l, $(LDAP_SSLLIB_NAMES))
 endif
 
-ifeq ($(ARCH), SOLARIS)
-ifeq ($(NS_USE_NATIVE), 1)
-ifeq ($(USE_64), 1)
-DEPLIBS += -L/opt/SUNWspro/lib/v9 -lCrun
-else
-DEPLIBS += -L/opt/SUNWspro/lib -lCrun
-endif
-endif
-endif
-
 OBJS=$(addprefix $(OBJDEST)/, psetc.o admutil.o distadm.o srvutil.o \
                               errRpt.o form_post.o strlist.o \
 			      resource.o uginfo.o $(OSOBJS))
