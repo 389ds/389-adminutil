@@ -34,23 +34,23 @@
 # naming scheme.
 # NSPR
 ifndef NSPR_RELDATE
-  NSPR_RELDATE = v4.6.2
+  NSPR_RELDATE = v4.6.3
 endif
 
 # SECURITY (NSS) LIBRARY
 ifndef SECURITY_RELDATE
-  SECURITY_RELDATE = NSS_3_11_1_RTM
+  SECURITY_RELDATE = NSS_3_11_3_RTM
 endif
 
 # LDAP SDK
 ifndef LDAP_RELDATE
-  LDAP_RELDATE = v5.17
+  LDAP_RELDATE = v6.0.0
 endif
 ifndef LDAPCOMP_DIR
-  LDAPCOMP_DIR=ldapsdk50
+  LDAPCOMP_DIR=ldapcsdk
 endif
 ifndef LDAP_SUF
-  LDAP_SUF=50
+  LDAP_SUF=60
 endif
 
 # infozip utilities
