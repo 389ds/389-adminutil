@@ -1,0 +1,90 @@
+# look for included m4 files in the ./m4/ directory
+ACLOCAL_AMFLAGS = -I m4
+
+#------------------------
+# Compiler Flags
+#------------------------
+BUILDNUM := $(shell perl $(srcdir)/buildnum.pl)
+PLATFORM_DEFINES = @platform_defs@
+DEBUG_DEFINES = @debug_defs@
+ADMINUTIL_DEFINES = -DADMSDK_BUILDNUM=$(BUILDNUM) -DNET_SSL
+ADMINUTIL_INCLUDES = -I$(srcdir)/include
+AM_CPPFLAGS = $(PLATFORM_DEFINES) $(DEBUG_DEFINES) $(ADMINUTIL_DEFINES) $(ADMINUTIL_INCLUDES)
+
+#------------------------
+# Linker Flags
+#------------------------
+NSPR_LINK = @nspr_lib@ -lplc4 -lplds4 -lnspr4
+NSS_LINK = @nss_lib@ -lssl3 -lnss3 -lsoftokn3
+LDAPSDK_LINK = @ldapsdk_lib@ -lssldap60 -lldap60 -lprldap60 -lldif60
+SASL_LINK = @sasl_lib@ -lsasl2
+ICU_LINK = @icu_lib@ -licui18n -licuuc -licudata
+
+#------------------------
+# Build Products
+#------------------------
+pkglib_LTLIBRARIES = libadminutil.la libadmsslutil.la
+pkgdata_DATA = libadminutil_root.res
+
+#------------------------
+# Installed Files
+#------------------------
+pkginclude_DATA = $(srcdir)/include/libadminutil/admutil.h \
+	$(srcdir)/include/libadminutil/distadm.h \
+	$(srcdir)/include/libadminutil/prodinfo.h \
+	$(srcdir)/include/libadminutil/psetc.h \
+	$(srcdir)/include/libadminutil/resource.h \
+	$(srcdir)/include/libadminutil/srvutil.h \
+	$(srcdir)/include/libadmsslutil/admsslutil.h \
+	$(srcdir)/include/libadmsslutil/certmgt.h \
+	$(srcdir)/include/libadmsslutil/psetcssl.h \
+	$(srcdir)/include/libadmsslutil/SECerrs.h \
+	$(srcdir)/include/libadmsslutil/srvutilssl.h \
+	$(srcdir)/include/libadmsslutil/SSLerrs.h
+
+
+#////////////////////////////////////////////////////////////////
+#
+#   Resource Strings
+#
+#////////////////////////////////////////////////////////////////
+libadminutil_root.res: lib/libadminutil/genrb_wrapper
+	sh lib/libadminutil/genrb_wrapper -s$(srcdir)/lib/libadminutil -d. \
+	--encoding ISO_8859-1 --package-name libadminutil libadminutil.properties
+
+
+#////////////////////////////////////////////////////////////////
+#
+#   Dynamic Libraries
+#
+#////////////////////////////////////////////////////////////////
+
+#------------------------
+# libadminutil
+#------------------------
+libadminutil_la_SOURCES = lib/libadminutil/admutil.c \
+	lib/libadminutil/distadm.c \
+	lib/libadminutil/errRpt.c \
+	lib/libadminutil/form_post.c \
+	lib/libadminutil/psetc.c \
+	lib/libadminutil/resource.c \
+	lib/libadminutil/srvutil.c \
+	lib/libadminutil/strlist.c \
+	lib/libadminutil/uginfo.c
+
+libadminutil_la_CPPFLAGS =  $(AM_CPPFLAGS) @nspr_inc@ @ldapsdk_inc@ @icu_inc@
+libadminutil_la_LIBADD =  $(NSPR_LINK) $(NSS_LINK) $(LDAPSDK_LINK) $(SASL_LINK) $(ICU_LINK)
+
+#------------------------
+# libadmsslutil
+#------------------------
+libadmsslutil_la_SOURCES = lib/libadmsslutil/admsslutil.c \
+	lib/libadmsslutil/certmgt.c \
+	lib/libadmsslutil/psetcssl.c \
+	lib/libadmsslutil/secpwd.c \
+	lib/libadmsslutil/srvutilssl.c \
+	lib/libadmsslutil/sslerror.c \
+	lib/libadmsslutil/uginfossl.c
+
+libadmsslutil_la_CPPFLAGS = $(AM_CPPFLAGS) @nspr_inc@ @ldapsdk_inc@ @icu_inc@
+libadmsslutil_la_LIBADD = $(NSPR_LINK) $(NSS_LINK) $(LDAPSDK_LINK) $(SASL_LINK) $(ICU_LINK)
