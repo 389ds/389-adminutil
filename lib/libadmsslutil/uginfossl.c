@@ -41,6 +41,7 @@ admldapCGIbuild(int* error_code)
   char           *username = 0;
   char           *binddn = 0;
   char           *bindpw = 0;
+  char           *host = 0;
   LDAP           *ld;
   int            rv, err;
   int            ldapError;
@@ -72,12 +73,15 @@ admldapCGIbuild(int* error_code)
         if (strcmp(username, localAdmin)) {
           *error_code = ADMUTIL_ENV_ERR;
           destroyAdmldap(ldapInfo);
+          PL_strfree(localAdmin);
           return NULL;
         }
         else {
           binddn = admldapGetSIEDN(ldapInfo);
           bindpw = admldapGetSIEPWD(ldapInfo);
         }
+        PL_strfree(localAdmin);
+        localAdmin = NULL;
       }
       else {
         *error_code = ADMUTIL_ENV_ERR;
@@ -94,22 +98,30 @@ admldapCGIbuild(int* error_code)
   
   *error_code = ADMUTIL_OP_OK;
 
+  host = admldapGetHost(ldapInfo);
   if (admldapGetSecurity(ldapInfo))
-    ld = ldapssl_init(admldapGetHost(ldapInfo), admldapGetPort(ldapInfo), 1);
+    ld = ldapssl_init(host, admldapGetPort(ldapInfo), 1);
   else
-    ld = ldap_init(admldapGetHost(ldapInfo), admldapGetPort(ldapInfo));
+    ld = ldap_init(host, admldapGetPort(ldapInfo));
+  PL_strfree(host);
+  host = NULL;
 
   if (!ld) {
     *error_code = ADMUTIL_LDAP_ERR;
     destroyAdmldap(ldapInfo);
+    PL_strfree(binddn);
+    PL_strfree(bindpw);
     return NULL;
   }
 
+  ldapError = ldap_simple_bind_s(ld,
+                                 binddn,
+                                 bindpw);
+  PL_strfree(binddn);
+  PL_strfree(bindpw);
+
   /* authenticate to LDAP server*/
-  if ((ldapError = ldap_simple_bind_s(ld,
-                                      binddn,
-                                      bindpw))
-        != LDAP_SUCCESS ) {
+  if (ldapError  != LDAP_SUCCESS) {
 #ifdef LDAP_DEBUG
     ldap_perror(ld, "ldap_simple_bind_s");
 #endif
@@ -118,6 +130,7 @@ admldapCGIbuild(int* error_code)
     case LDAP_INVALID_CREDENTIALS:
     case LDAP_INSUFFICIENT_ACCESS:
       /* authenticate failed: Should not continue */
+      ldap_unbind(ld);
       *error_code = ADMUTIL_LDAP_ERR;
       destroyAdmldap(ldapInfo);
       return NULL;
@@ -125,6 +138,7 @@ admldapCGIbuild(int* error_code)
     case LDAP_ALIAS_PROBLEM:
     case LDAP_INVALID_DN_SYNTAX:
       /* Not a good user DN */
+      ldap_unbind(ld);
       *error_code = ADMUTIL_LDAP_ERR;
       destroyAdmldap(ldapInfo);
       return NULL;
