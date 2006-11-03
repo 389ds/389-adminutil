@@ -28,6 +28,8 @@ getServerDNListSSL(AdmldapInfo info)
 {
   char        *domainDN = NULL, *isie = NULL, *sie = NULL;
   char        *ptr = NULL, *adminName = NULL;
+  char        *host = NULL;
+  char        *siepwd = NULL;
   PsetHndl    domainPset;
   int         errorCode;
   AttrNameList  nl;
@@ -59,20 +61,27 @@ getServerDNListSSL(AdmldapInfo info)
   adminName++;
 
   /* Use domainDN to create a pset */
-  domainPset = psetRealCreateSSL(admldapGetHost(info),
+  host = admldapGetHost(info);
+  siepwd = admldapGetSIEPWD(info);
+  domainPset = psetRealCreateSSL(host,
                                  admldapGetPort(info),
                                  admldapGetSecurity(info),
                                  domainDN,
                                  sie,
-                                 admldapGetSIEPWD(info),
+                                 siepwd,
                                  NULL,
                                  &errorCode);
 
+  PR_Free(host);
+  host = NULL;
+  PR_Free(siepwd);
+  siepwd = NULL;
   if (!domainPset) goto err;
 
   nl = retrieveSIEs(domainPset, domainDN, adminName);
 
   psetDelete(domainPset); /* free sie, domainDN, internally */
+  if (sie) PR_Free(sie);
   if (isie) PR_Free(isie);
   return nl;
 
@@ -86,7 +95,10 @@ err:
 PR_IMPLEMENT(AttributeList)
 getInstalledServerDNListSSL(AdmldapInfo info)
 {
-  char          *domainDN, *isie;
+  char          *domainDN, *isie = NULL;
+  char          *host = NULL;
+  char          *siedn = NULL;
+  char          *siepwd = NULL;
   PsetHndl      domainPset;
   int           errorCode;
   AttributeList resultList;
@@ -94,29 +106,40 @@ getInstalledServerDNListSSL(AdmldapInfo info)
   isie = admldapGetISIEDN(info);
 
   domainDN=strchr(isie, ',');
-  if (!domainDN) return NULL;
+  if (!domainDN) goto err;
 
   domainDN++;
 
   while (*domainDN == ' ' &&  *domainDN != '\0') domainDN++;
 
-  if (*domainDN == '\0') return NULL;
+  if (*domainDN == '\0') goto err;
 
   /* Use domainDN to create a pset */
-  domainPset = psetRealCreateSSL(admldapGetHost(info),
+  host = admldapGetHost(info);
+  siedn = admldapGetSIEDN(info);
+  siepwd = admldapGetSIEPWD(info);
+  domainPset = psetRealCreateSSL(host,
                                  admldapGetPort(info),
                                  admldapGetSecurity(info),
                                  domainDN,
-                                 admldapGetSIEDN(info),
-                                 admldapGetSIEPWD(info),
+                                 siedn,
+                                 siepwd,
                                  NULL,
                                  &errorCode);
-
-  if (!domainPset) return NULL;
+  PR_Free(host);
+  host = NULL;
+  PR_Free(siedn);
+  siedn = NULL;
+  PR_Free(siepwd);
+  siepwd = NULL;
+  if (!domainPset) goto err;
   resultList = retrieveISIEs(domainPset, domainDN);
   psetDelete(domainPset);
 
   return resultList;
+err:
+  if (isie) PR_Free(isie);
+  return NULL;
 
 }
 

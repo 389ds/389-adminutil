@@ -74,24 +74,37 @@ admldapBuildInfoSSL(AdmldapInfo info, int *errorcode)
 {
   LDAP  *ld;
   int   ldapError;
+  char *passwd = NULL;
+  char *host = NULL;
 
   *errorcode = ADMUTIL_OP_OK;
 
+  host = admldapGetHost(info);
   if (admldapGetSecurity(info))
-    ld = ldapssl_init(admldapGetHost(info), admldapGetPort(info), 1);
+    ld = ldapssl_init(host, admldapGetPort(info), 1);
   else
-    ld = ldap_init(admldapGetHost(info), admldapGetPort(info));
+    ld = ldap_init(host, admldapGetPort(info));
+  PL_strfree(host);
 
   if (!ld) {
     *errorcode = ADMUTIL_LDAP_ERR;
     return 0;
   }
 
+  passwd = admldapGetSIEPWD(info);
+  if (passwd) {
+      char *dn = admldapGetSIEDN(info);
+      ldapError = ldap_simple_bind_s(ld, dn, passwd);
+      PL_strfree(dn);
+      PL_strfree(passwd);
+  } else {
+      /* no password means just punt rather than do anon bind */
+      /* this mimics the same logic in admldapBuildInfoCbk() */
+      *errorcode = ADMUTIL_LDAP_ERR;
+      return 1; /* have to return true here to mimic admldapBuildInfoCbk() */
+  }
   /* authenticate to LDAP server*/
-  if ((ldapError = ldap_simple_bind_s(ld,
-                                      admldapGetSIEDN(info),
-                                      admldapGetSIEPWD(info)))
-        != LDAP_SUCCESS ) {
+  if (ldapError != LDAP_SUCCESS) {
 #ifdef LDAP_DEBUG
     ldap_perror(ld, "ldap_simple_bind_s");
 #endif
@@ -100,12 +113,14 @@ admldapBuildInfoSSL(AdmldapInfo info, int *errorcode)
     case LDAP_INVALID_CREDENTIALS:
     case LDAP_INSUFFICIENT_ACCESS:
       /* authenticate failed: Should not continue */
+      ldap_unbind(ld);
       *errorcode = ADMUTIL_LDAP_ERR;
       return 0;
     case LDAP_NO_SUCH_OBJECT:
     case LDAP_ALIAS_PROBLEM:
     case LDAP_INVALID_DN_SYNTAX:
       /* Not a good user DN */
+      ldap_unbind(ld);
       *errorcode = ADMUTIL_LDAP_ERR;
       return 0;
       break;

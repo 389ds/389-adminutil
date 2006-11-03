@@ -1240,6 +1240,7 @@ admldapBuildInfoCbk(char* configRoot, char *(*cbk)(), int *errorcode)
       case LDAP_INVALID_CREDENTIALS:
       case LDAP_INSUFFICIENT_ACCESS:
         /* authenticate failed: Should not continue */
+        ldap_unbind(admInfo->ldapHndl);
         admInfo->ldapHndl = NULL;
         *errorcode = ADMUTIL_LDAP_ERR;
         break;;
@@ -1247,6 +1248,7 @@ admldapBuildInfoCbk(char* configRoot, char *(*cbk)(), int *errorcode)
       case LDAP_ALIAS_PROBLEM:
       case LDAP_INVALID_DN_SYNTAX:
         /* Not a good user DN */
+        ldap_unbind(admInfo->ldapHndl);
         admInfo->ldapHndl = NULL;
         *errorcode = ADMUTIL_LDAP_ERR;
         break;
