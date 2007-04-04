@@ -37,26 +37,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-/*
- *        This function should not be used as of NSS 3.2. Open of CERTDB is 
- *  done with NSS initialize functions.
- */
-PR_IMPLEMENT(int)
-cmgOpenCertDB(char * alias, CERTCertDBHandle **dbhandle)
-{
-    servssl_error("cmgOpenCertDB should not be used as of NSS 3.2\n");    
-    return -1;
-}
-
-/*
- *        This function should not be used as of NSS 3.2. Close of CERTDB is 
- *  done with NSS_Shutdown() call.
- */
-PR_IMPLEMENT(void)
-cmgCloseCertDB(CERTCertDBHandle * handle)
-{
-    servssl_error("cmgCloseCertDB should not be used as of NSS 3.2\n");    
-}
 
 /* Get a representative string for a given SECName */
 PR_IMPLEMENT(char *)
@@ -82,40 +62,6 @@ cmgGetNameDesc(CERTName * name)
     return PORT_Strdup(s);
 }
 
-PR_IMPLEMENT(int)
-cmgShowCerts(CERTCertDBHandle * handle, char * caption)
-{
-    servssl_error("cmgShowCerts() is not ported to NSS 3.2 as not used (HTML)\n");
-    return  -1;
-}
-
-
-/* 
- * cmgShowCertsBySlot
- * Output a list of server certificates belonging to an external slot.
- * (no HTML output)
- */
-
-PR_IMPLEMENT(int)
-cmgShowCertsBySlot(PK11SlotInfo *slot)
-{
-    servssl_error("cmgShowCertsBySlot is not ported to NSS 3.2 as not used\n");
-    return -1;
-}
-
-
-/*
- * cmgShowInternalCerts
- * Output a list of server certificates belonging to an internal slot.
- * (Unlike cmgShowCerts, this has no HTML output)
- */
-
-PR_IMPLEMENT(int)
-cmgShowInternalCerts(CERTCertDBHandle *handle)
-{
-    servssl_error("cmgShowInternalCerts is not ported to NSS 3.2 as not used\n");
-    return -1;
-}
 
 static SECStatus cmgShowCrlRow(CERTSignedCrl *crl)
 {
@@ -156,156 +102,6 @@ cmgShowCrls(CERTCertDBHandle *handle, int list_type)
 }
 
 
-#define BREAK "<br>"
-#define BREAKLEN 4
-#define COMMA ", "
-#define COMMALEN 2
-
-/********
-  XXX Out of date, use at your own risk!
-  We now use CERT_FormatName instead. -Adam
-*********/
-
-PR_IMPLEMENT(char *)
-cmgFormatName(CERTName *name)
-{
-    CERTRDN** rdns;
-    CERTRDN *rdn;
-    CERTAVA** avas;
-    CERTAVA* ava;
-    char *buf = 0;
-    char *tmpbuf = 0;
-    unsigned len = 0;
-    int tag;
-    SECItem *cn, *email, *org, *orgunit, *loc, *state, *country;
-    PRBool first;
-    
-    cn = 0;
-    email = 0;
-    org = 0;
-    orgunit = 0;
-    loc = 0;
-    state = 0;
-    country = 0;
-    
-    /* Loop over name components and gather the interesting ones */
-    rdns = name->rdns;
-    while ((rdn = *rdns++) != 0) {
-        avas = rdn->avas;
-        while ((ava = *avas++) != 0) {
-            tag = CERT_GetAVATag(ava);
-            switch(tag) {
-              case SEC_OID_AVA_COMMON_NAME:
-                cn = &ava->value;
-                len += cn->len;
-                break;
-              case SEC_OID_AVA_COUNTRY_NAME:
-                country = &ava->value;
-                len += country->len;
-                break;
-              case SEC_OID_AVA_LOCALITY:
-                loc = &ava->value;
-                len += loc->len;
-                break;
-              case SEC_OID_AVA_STATE_OR_PROVINCE:
-                state = &ava->value;
-                len += state->len;
-                break;
-              case SEC_OID_AVA_ORGANIZATION_NAME:
-                org = &ava->value;
-                len += org->len;
-                break;
-              case SEC_OID_AVA_ORGANIZATIONAL_UNIT_NAME:
-                orgunit = &ava->value;
-                len += orgunit->len;
-                break;
-              case SEC_OID_PKCS9_EMAIL_ADDRESS:
-                email = &ava->value;
-                len += email->len;
-                break;
-              default:
-                break;
-            }
-        }
-    }
-
-    /* XXX - add some for formatting */
-    len += 128;
-
-    /* allocate buffer */
-    buf = (char *)PORT_Alloc(len);
-    if ( !buf ) {
-        return(0);
-    }
-
-    tmpbuf = buf;
-    
-    if ( cn ) {
-        PORT_Memcpy(tmpbuf, cn->data + 2, cn->len - 2);
-        tmpbuf += ( cn->len - 2 );
-        PORT_Memcpy(tmpbuf, BREAK, BREAKLEN);
-        tmpbuf += BREAKLEN;
-    }
-    if ( email ) {
-        PORT_Memcpy(tmpbuf, email->data + 2, email->len - 2);
-        tmpbuf += ( email->len - 2 );
-        PORT_Memcpy(tmpbuf, BREAK, BREAKLEN);
-        tmpbuf += BREAKLEN;
-    }
-    if ( orgunit ) {
-        PORT_Memcpy(tmpbuf, orgunit->data + 2, orgunit->len - 2);
-        tmpbuf += ( orgunit->len - 2 );
-        PORT_Memcpy(tmpbuf, BREAK, BREAKLEN);
-        tmpbuf += BREAKLEN;
-    }
-    if ( org ) {
-        PORT_Memcpy(tmpbuf, org->data + 2, org->len - 2);
-        tmpbuf += ( org->len - 2 );
-        PORT_Memcpy(tmpbuf, BREAK, BREAKLEN);
-        tmpbuf += BREAKLEN;
-    }
-    first = PR_TRUE;
-    if ( loc ) {
-        PORT_Memcpy(tmpbuf, loc->data + 2, loc->len - 2);
-        tmpbuf += ( loc->len - 2 );
-        first = PR_FALSE;
-    }
-    if ( state ) {
-        if ( !first ) {
-            PORT_Memcpy(tmpbuf, COMMA, COMMALEN);
-            tmpbuf += COMMALEN;
-        }
-        PORT_Memcpy(tmpbuf, state->data + 2, state->len - 2);
-        tmpbuf += ( state->len - 2 );
-        first = PR_FALSE;
-    }
-    if ( country ) {
-        if ( !first ) {
-            PORT_Memcpy(tmpbuf, COMMA, COMMALEN);
-            tmpbuf += COMMALEN;
-        }
-        PORT_Memcpy(tmpbuf, country->data + 2, country->len - 2);
-        tmpbuf += ( country->len - 2 );
-        first = PR_FALSE;
-    }
-    if ( !first ) {
-        PORT_Memcpy(tmpbuf, BREAK, BREAKLEN);
-        tmpbuf += BREAKLEN;
-    }
-
-    *tmpbuf = 0;
-
-    return(buf);
-}
-
-PR_IMPLEMENT(char *)
-cmgHTMLCertInfo(CERTCertificate *cert)
-{
-    servssl_error("cmgHTMLCertInfo() is not ported to NSS 3.2 as not used (HTML)\n");
-   return NULL;
-}
-
-
 PR_IMPLEMENT(char *)
 cmgHTMLCrlInfo(CERTSignedCrl *crl)
 {
@@ -314,7 +110,6 @@ cmgHTMLCrlInfo(CERTSignedCrl *crl)
 
 #define NCHARPERLINE 50
 #define NLINES 20
-    const int output_buflen = NCHARPERLINE * NLINES;
     char * outputBuffer;
     
     if (!crl) {
@@ -401,22 +196,4 @@ cmgFindCrlByName(CERTCertDBHandle *handle, char *name, int list_type)
     return(SEC_FindCrlByName(handle, &node->crl->crl.derName, list_type));
   else
     return NULL;
-}
-
-
-void
-ByteRev(unsigned char *cpLENumber, int iSize)
-{
-  int iCursor = 0, iLimit;
-  unsigned char cTemp;
-
-  iLimit = iSize/2; /* Last byte to exchange */
-  for (; iCursor<iLimit; iCursor++)
-  {
-    cTemp = *(cpLENumber+iCursor);
-    *(cpLENumber+iCursor) = *(cpLENumber+iSize-iCursor-1);
-    *(cpLENumber+iSize-iCursor-1) = cTemp;
-  }
-
-  return;
 }

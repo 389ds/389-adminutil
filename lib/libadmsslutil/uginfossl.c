@@ -34,9 +34,8 @@
 
 
 static AdmldapInfo
-admldapCGIbuild(int* error_code)
+admldapCGIbuild(AdmldapInfo ldapInfo, int* error_code)
 {
-  AdmldapInfo    ldapInfo;
   char           *localAdmin = 0;
   char           *username = 0;
   char           *binddn = 0;
@@ -45,17 +44,11 @@ admldapCGIbuild(int* error_code)
   LDAP           *ld;
   int            rv, err;
   int            ldapError;
-  char           *admroot = getenv("ADMSERV_ROOT");
 
-  /* Get UserDN and User Password  */
-  if (admroot) {
-    ldapInfo = admldapBuildInfo(admroot, &rv);
-  }
-  else {
+  if (!ldapInfo) {
     *error_code = ADMUTIL_ENV_ERR;
     return NULL;
   }
-      
 
   /* Get UserDN and User Password  */
   rv = ADM_GetUserDNString(&err, &binddn);
@@ -156,16 +149,16 @@ admldapCGIbuild(int* error_code)
 }
 
 PR_IMPLEMENT(int)
-admldapSetAdmGrpUserDirectoryCGI(char* directoryURL,
+admldapSetAdmGrpUserDirectoryCGI(AdmldapInfo ldapInfo,
+								 char* directoryURL,
                                  char* bindDN, 
                                  char* bindPassword,
                                  char* directoryInfoRef, 
                                  int* error_code)
 {
   int            errorCode, status;
-  AdmldapInfo    ldapInfo;
 
-  if ((ldapInfo = admldapCGIbuild(&errorCode)) == NULL) {
+  if ((ldapInfo = admldapCGIbuild(ldapInfo, &errorCode)) == NULL) {
     *error_code = UG_OP_FAIL;
     return 0;
   }
@@ -177,21 +170,20 @@ admldapSetAdmGrpUserDirectoryCGI(char* directoryURL,
                                          directoryInfoRef,
                                          error_code);
 
-  destroyAdmldap(ldapInfo);
   return status;
 }
 
 PR_IMPLEMENT(int)
-admldapSetDomainUserDirectoryCGI(char* directoryURL,
+admldapSetDomainUserDirectoryCGI(AdmldapInfo ldapInfo,
+								 char* directoryURL,
                                  char* bindDN, 
                                  char* bindPassword,
                                  char* directoryInfoRef, 
                                  int* error_code)
 {
   int            errorCode, status;
-  AdmldapInfo    ldapInfo;
 
-  if ((ldapInfo = admldapCGIbuild(&errorCode)) == NULL) {
+  if ((ldapInfo = admldapCGIbuild(ldapInfo, &errorCode)) == NULL) {
     *error_code = UG_OP_FAIL;
     return 0;
   }
@@ -203,6 +195,5 @@ admldapSetDomainUserDirectoryCGI(char* directoryURL,
                                          directoryInfoRef,
                                          error_code);
 
-  destroyAdmldap(ldapInfo);
   return status;
 }

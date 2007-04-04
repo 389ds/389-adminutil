@@ -34,11 +34,8 @@
 static char*
 admldapCreateLDAPHndl(AdmldapInfo info, char *targetDN, int *error_code)
 {
-  char            *ldapHost = NULL;
-  int             ldapPort = 0;
   char            *sieDN = NULL;
-  char            *siePassword = NULL;
-  char            targetDNBuf[1024], *resultDN = NULL;
+  char            *resultDN = NULL;
   AdmldapHdnlPtr  hndl = (AdmldapHdnlPtr)info;
 
   if (!hndl) { *error_code = UG_EMPTY_LDAPINFO; return NULL; }
@@ -49,9 +46,7 @@ admldapCreateLDAPHndl(AdmldapInfo info, char *targetDN, int *error_code)
     /* No target DN given, try to figure it out */
     if (!sieDN) sieDN = admldapGetSIEDN(info);
     if (sieDN) {
-      PR_snprintf(targetDNBuf, sizeof(targetDNBuf), "cn=configuration, %s",
-                  sieDN);
-      resultDN = PL_strdup(targetDNBuf);
+      resultDN = PR_smprintf("cn=configuration, %s", sieDN);
     }
     else { 
       *error_code = UG_NO_TARGETDN; 
@@ -205,7 +200,7 @@ admldapGetUserDirectoryReal(LDAP *ld, char* targetDN, char** directoryURL,
                             char** directoryInfoRef, int* error_code)
 {
 
-  int         errorCode = UG_OP_OK, status;
+  int         status;
   char        *dummyDirectoryInfoRef = NULL;
 
   if (!admldapGetUserDirectoryInfo(ld, targetDN, directoryURL, bindDN,
@@ -357,7 +352,7 @@ admldapSetUserDirectoryReal(LDAP *ld, char* targetDN, char* directoryURL,
         if (NULL != temp) {
           PL_strncpy(failover_buffer, &(temp[1]), sizeof(failover_buffer));
           *temp = '\0';
-          if(temp = strrchr(failover_buffer, '/')) {
+          if ((temp = strrchr(failover_buffer, '/'))) {
             PL_strncat(url_buffer, temp, url_buflen);
             *temp = '\0';
           }

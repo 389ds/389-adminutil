@@ -91,16 +91,18 @@ post_begin(FILE *in)
 {
     char *vars = NULL, *tmp = NULL;
     int cl;
+    char buf1[BUFSIZ];
+    char buf2[BUFSIZ];
 
     if(!(tmp = getenv("CONTENT_LENGTH"))) {
         if (admutil_i18nResource) {
             rpt_err(INCORRECT_USAGE,
                     (char*)res_getstring(admutil_i18nResource,
                                          DBT_formPost_Browser_err,
-                                         admutil_acceptLang),
+                                         admutil_acceptLang, buf1, sizeof(buf1), NULL),
                     (char*)res_getstring(admutil_i18nResource,
                                          DBT_formPost_Browser_errDetail,
-                                         admutil_acceptLang),
+                                         admutil_acceptLang, buf2, sizeof(buf2), NULL),
                     NULL);
         }
         else {
@@ -119,7 +121,7 @@ post_begin(FILE *in)
                   NULL,
                   (char*)res_getstring(admutil_i18nResource,
                                        DBT_formPost_PostStdinErr,
-                                       admutil_acceptLang),
+                                       admutil_acceptLang, buf1, sizeof(buf1), NULL),
                   NULL);
       }
       else {
@@ -136,7 +138,7 @@ post_begin(FILE *in)
                   NULL,
                   (char*)res_getstring(admutil_i18nResource,
                                        DBT_formPost_PostStdinErr,
-                                       admutil_acceptLang),
+                                       admutil_acceptLang, buf1, sizeof(buf1), NULL),
                   NULL);
       }
       else {
@@ -165,6 +167,7 @@ string_to_vec(char *in)
     int vars = 0;
     register int x = 0;
     char *tmp;
+    char buf[BUFSIZ];
 
     if (!(in = PL_strdup(in))) {
       if (admutil_i18nResource) {
@@ -172,7 +175,7 @@ string_to_vec(char *in)
                   NULL,
                   (char*)res_getstring(admutil_i18nResource,
                                        DBT_formPost_PostStdinErr,
-                                       admutil_acceptLang),
+                                       admutil_acceptLang, buf, sizeof(buf), NULL),
                   NULL);
       }
       else {
@@ -203,7 +206,7 @@ string_to_vec(char *in)
                   NULL,
                   (char*)res_getstring(admutil_i18nResource,
                                        DBT_formPost_PostStdinErr,
-                                       admutil_acceptLang),
+                                       admutil_acceptLang, buf, sizeof(buf), NULL),
                   NULL);
       }
       else {
@@ -228,7 +231,7 @@ string_to_vec(char *in)
                         NULL,
                         (char*)res_getstring(admutil_i18nResource,
                                              DBT_formPost_PostStdinErr,
-                                             admutil_acceptLang),
+                                             admutil_acceptLang, buf, sizeof(buf), NULL),
                         NULL);
             }
             else {
@@ -253,6 +256,7 @@ get_cgi_var(char *varname, char *elem_id, char *bongmsg)
     register int x = 0;
     int len = PL_strlen(varname);
     char *ans = NULL;
+    char buf[BUFSIZ];
    
     while(input[x])  {
     /*  We want to get rid of the =, so len, len+1 */
@@ -263,7 +267,7 @@ get_cgi_var(char *varname, char *elem_id, char *bongmsg)
                             NULL,
                             (char*)res_getstring(admutil_i18nResource,
                                                  DBT_formPost_PostStdinErr,
-                                                 admutil_acceptLang),
+                                                 admutil_acceptLang, buf, sizeof(buf), NULL),
                             NULL);
                 }
                 else {
@@ -321,6 +325,7 @@ get_cgi_multiple(char *varname, char *elem_id, char *bongmsg)
     register int n, x;
     int len = PL_strlen(varname);
     char **ans = NULL;
+    char buf[BUFSIZ];
 
     for(n=0; input[n]; n++);
     ans = new_strlist(n + 1);
@@ -335,7 +340,7 @@ get_cgi_multiple(char *varname, char *elem_id, char *bongmsg)
                             NULL,
                             (char*)res_getstring(admutil_i18nResource,
                                                  DBT_formPost_PostStdinErr,
-                                                 admutil_acceptLang),
+                                                 admutil_acceptLang, buf, sizeof(buf), NULL),
                             NULL);
                 }
                 else {

@@ -7,7 +7,7 @@ ACLOCAL_AMFLAGS = -I m4
 BUILDNUM := $(shell perl $(srcdir)/buildnum.pl)
 PLATFORM_DEFINES = @platform_defs@
 DEBUG_DEFINES = @debug_defs@
-ADMINUTIL_DEFINES = -DADMSDK_BUILDNUM=$(BUILDNUM) -DNET_SSL
+ADMINUTIL_DEFINES = -DADMSDK_BUILDNUM=$(BUILDNUM) -DPROPERTYDIR="\"$(pkgdatadir)\"" -DNET_SSL
 ADMINUTIL_INCLUDES = -I$(srcdir)/include
 AM_CPPFLAGS = $(PLATFORM_DEFINES) $(DEBUG_DEFINES) $(ADMINUTIL_DEFINES) $(ADMINUTIL_INCLUDES)
 
@@ -23,35 +23,69 @@ ICU_LINK = @icu_lib@ -licui18n -licuuc -licudata
 #------------------------
 # Build Products
 #------------------------
-pkglib_LTLIBRARIES = libadminutil.la libadmsslutil.la
-pkgdata_DATA = libadminutil_root.res
+lib_LTLIBRARIES = libadminutil.la libadmsslutil.la
+pkgdata_DATA = root.res en.res en_US.res
+
+check_PROGRAMS = retrieveSIE retrieveSIEssl psetread psetreadssl psetwrite
+TESTS = retrieveSIE retrieveSIEssl psetread psetreadssl psetwrite
+
+TEST_CPPFLAGS = $(AM_CPPFLAGS) -I$(srcdir)/include @nspr_inc@ @ldapsdk_inc@ @icu_inc@
+TEST_LDADD = libadmsslutil.la libadminutil.la $(NSPR_LINK) $(NSS_LINK) $(LDAPSDK_LINK) $(SASL_LINK) $(ICU_LINK)
+
+retrieveSIE_SOURCES = tests/retrieveSIE.c
+retrieveSIE_CPPFLAGS = $(TEST_CPPFLAGS)
+retrieveSIE_LDADD = $(TEST_LDADD)
+
+retrieveSIEssl_SOURCES = tests/retrieveSIEssl.c
+retrieveSIEssl_CPPFLAGS = $(TEST_CPPFLAGS)
+retrieveSIEssl_LDADD = $(TEST_LDADD)
+
+psetread_SOURCES = tests/psetread.c
+psetread_CPPFLAGS = $(TEST_CPPFLAGS)
+psetread_LDADD = $(TEST_LDADD)
+
+psetreadssl_SOURCES = tests/psetreadssl.c
+psetreadssl_CPPFLAGS = $(TEST_CPPFLAGS)
+psetreadssl_LDADD = $(TEST_LDADD)
+
+psetwrite_SOURCES = tests/psetwrite.c
+psetwrite_CPPFLAGS = $(TEST_CPPFLAGS)
+psetwrite_LDADD = $(TEST_LDADD)
 
 #------------------------
 # Installed Files
 #------------------------
-pkginclude_DATA = $(srcdir)/include/libadminutil/admutil.h \
+adminincdir=$(includedir)/libadminutil
+admsslincdir=$(includedir)/libadmsslutil
+
+admininc_DATA = $(srcdir)/include/libadminutil/admutil.h \
 	$(srcdir)/include/libadminutil/distadm.h \
 	$(srcdir)/include/libadminutil/prodinfo.h \
 	$(srcdir)/include/libadminutil/psetc.h \
 	$(srcdir)/include/libadminutil/resource.h \
-	$(srcdir)/include/libadminutil/srvutil.h \
-	$(srcdir)/include/libadmsslutil/admsslutil.h \
+	$(srcdir)/include/libadminutil/srvutil.h
+
+admsslinc_DATA = $(srcdir)/include/libadmsslutil/admsslutil.h \
 	$(srcdir)/include/libadmsslutil/certmgt.h \
 	$(srcdir)/include/libadmsslutil/psetcssl.h \
 	$(srcdir)/include/libadmsslutil/SECerrs.h \
 	$(srcdir)/include/libadmsslutil/srvutilssl.h \
 	$(srcdir)/include/libadmsslutil/SSLerrs.h
 
+pkgconfigdir= $(libdir)/pkgconfig
+pkgconfig_DATA= $(PACKAGE_NAME).pc
 
 #////////////////////////////////////////////////////////////////
 #
 #   Resource Strings
 #
 #////////////////////////////////////////////////////////////////
-libadminutil_root.res: lib/libadminutil/genrb_wrapper
+root.res: lib/libadminutil/genrb_wrapper
 	sh lib/libadminutil/genrb_wrapper -s$(srcdir)/lib/libadminutil -d. \
-	--encoding ISO_8859-1 --package-name libadminutil libadminutil.properties
+	--encoding ISO_8859-1 lib$(PACKAGE_NAME).properties
 
+en.res en_US.res: root.res
+	cp $< $@
 
 #////////////////////////////////////////////////////////////////
 #
@@ -62,7 +96,8 @@ libadminutil_root.res: lib/libadminutil/genrb_wrapper
 #------------------------
 # libadminutil
 #------------------------
-libadminutil_la_SOURCES = lib/libadminutil/admutil.c \
+libadminutil_la_SOURCES = lib/libadminutil/acclanglist.c \
+	lib/libadminutil/admutil.c \
 	lib/libadminutil/distadm.c \
 	lib/libadminutil/errRpt.c \
 	lib/libadminutil/form_post.c \

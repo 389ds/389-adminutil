@@ -80,7 +80,8 @@ getServerDNListSSL(AdmldapInfo info)
 
   nl = retrieveSIEs(domainPset, domainDN, adminName);
 
-  psetDelete(domainPset); /* free sie, domainDN, internally */
+  psetDelete(domainPset);
+  if (domainDN) PR_Free(domainDN);
   if (sie) PR_Free(sie);
   if (isie) PR_Free(isie);
   return nl;
@@ -136,6 +137,7 @@ getInstalledServerDNListSSL(AdmldapInfo info)
   resultList = retrieveISIEs(domainPset, domainDN);
   psetDelete(domainPset);
 
+  PR_Free(isie);
   return resultList;
 err:
   if (isie) PR_Free(isie);

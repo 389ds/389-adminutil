@@ -92,7 +92,7 @@ if test -z "$icu_lib"; then
   AC_PATH_PROG(ICU_CONFIG, icu-config)
   if test -n "$ICU_CONFIG"; then
     icu_lib=`$ICU_CONFIG --ldflags-searchpath`
-    icu_libdir = `$ICU_CONFIG --libdir`
+    icu_libdir=`$ICU_CONFIG --libdir`
     icu_inc=`$ICU_CONFIG --cppflags-searchpath`
     icu_bin=`$ICU_CONFIG --bindir`
     AC_MSG_RESULT([using system ICU])

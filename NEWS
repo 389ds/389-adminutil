@@ -1,0 +1,4 @@
+adminutil 1.1.0
+=============
+* converted to FHS for paths
+* a lot of api clean up

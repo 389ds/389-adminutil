@@ -39,6 +39,10 @@ extern char retried_token[BIG_LINE];
 #include <termios.h>
 #include <stdio.h>
 
+#if HAVE_UNISTD_H == 1
+#include <unistd.h>
+#endif
+
 static void echoOff(int fd)
 {
     if (isatty(fd)) {

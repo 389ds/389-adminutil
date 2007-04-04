@@ -147,43 +147,46 @@ char *verbose_err()
 
 void _rpt_err(int type, const char *info, const char *details, const char* extra, int shouldexit)
 {
-  const char *errorString;
+  const char *errorString = NULL;
   char* acceptLang = admutil_acceptLang;
+  int needfree = 0;
 
   if (admutil_i18nResource) {
+    needfree = 1;
     switch (type) {
     case FILE_ERROR:
-      errorString = res_getstring(admutil_i18nResource, DBT_errRpt_FILE_ERROR, acceptLang);
+      errorString = res_getstring(admutil_i18nResource, DBT_errRpt_FILE_ERROR, acceptLang, NULL, 0, NULL);
       break;
     case MEMORY_ERROR:
-      errorString = res_getstring(admutil_i18nResource, DBT_errRpt_MEMORY_ERROR, acceptLang);
+      errorString = res_getstring(admutil_i18nResource, DBT_errRpt_MEMORY_ERROR, acceptLang, NULL, 0, NULL);
       break;
     case SYSTEM_ERROR:
-      errorString = res_getstring(admutil_i18nResource, DBT_errRpt_SYSTEM_ERROR, acceptLang);
+      errorString = res_getstring(admutil_i18nResource, DBT_errRpt_SYSTEM_ERROR, acceptLang, NULL, 0, NULL);
       break;
     case INCORRECT_USAGE:
-      errorString = res_getstring(admutil_i18nResource, DBT_errRpt_INCORRECT_USAGE, acceptLang);
+      errorString = res_getstring(admutil_i18nResource, DBT_errRpt_INCORRECT_USAGE, acceptLang, NULL, 0, NULL);
       break;
     case ELEM_MISSING:
-      errorString = res_getstring(admutil_i18nResource, DBT_errRpt_ELEM_MISSING, acceptLang);
+      errorString = res_getstring(admutil_i18nResource, DBT_errRpt_ELEM_MISSING, acceptLang, NULL, 0, NULL);
       break;
     case REGISTRY_DATABASE_ERROR:
-      errorString = res_getstring(admutil_i18nResource, DBT_errRpt_REGISTRY_DATABASE_ERROR, acceptLang);
+      errorString = res_getstring(admutil_i18nResource, DBT_errRpt_REGISTRY_DATABASE_ERROR, acceptLang, NULL, 0, NULL);
       break;
     case NETWORK_ERROR:
-      errorString = res_getstring(admutil_i18nResource, DBT_errRpt_NETWORK_ERROR, acceptLang);
+      errorString = res_getstring(admutil_i18nResource, DBT_errRpt_NETWORK_ERROR, acceptLang, NULL, 0, NULL);
       break;
     case GENERAL_FAILURE:
-      errorString = res_getstring(admutil_i18nResource, DBT_errRpt_GENERAL_FAILURE, acceptLang);
+      errorString = res_getstring(admutil_i18nResource, DBT_errRpt_GENERAL_FAILURE, acceptLang, NULL, 0, NULL);
       break;
     case WARNING:
-      errorString = res_getstring(admutil_i18nResource, DBT_errRpt_WARNING, acceptLang);
+      errorString = res_getstring(admutil_i18nResource, DBT_errRpt_WARNING, acceptLang, NULL, 0, NULL);
       break;
     case APP_ERROR:
-      errorString = res_getstring(admutil_i18nResource, DBT_errRpt_APP_ERROR, acceptLang);
+      errorString = res_getstring(admutil_i18nResource, DBT_errRpt_APP_ERROR, acceptLang, NULL, 0, NULL);
       break;
     default:
-      errorString = "";
+      errorString = NULL;
+      needfree = 0;
     }
   }
   else errorString =  err_headers[type];
@@ -198,6 +201,10 @@ void _rpt_err(int type, const char *info, const char *details, const char* extra
   if (info) fprintf(stdout, "NMC_ErrInfo: %s\n", info);
   if (details) fprintf(stdout, "NMC_ErrDetail: %s\n", details);
   if (extra) fprintf(stdout, "%s\n", extra);
+
+  if (needfree) {
+    PL_strfree((char *)errorString);
+  }
 
   if(shouldexit)  {
 #ifdef  XP_WIN32

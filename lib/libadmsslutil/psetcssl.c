@@ -25,6 +25,7 @@
 #include <ctype.h>
 #include "ldap.h"
 #include "ldap_ssl.h"
+#include "libadminutil/distadm.h"
 #include "libadmsslutil/psetcssl.h"
 
 #ifdef XP_WIN32
@@ -36,13 +37,53 @@
 #define PATH_MAX 256
 #endif
 
+/* returns true if the given path is a valid directory, false otherwise */
+static int
+is_dir_ok(const char *path)
+{
+	PRFileInfo prinfo;
+	int ret = 0;
+
+	if (path && *path &&
+		(PR_SUCCESS == PR_GetFileInfo(path, &prinfo)) &&
+		prinfo.type == PR_FILE_DIRECTORY) {
+		ret = 1;
+	}
+
+	return ret;
+}
+
+/* returns full path and file name if the file was found somewhere, false otherwise
+   file may not yet exist, but we will create it if the dir exists */
+static char *
+find_file_in_paths(
+	const char *filename, /* the base filename to look for */
+	const char *path /* path given by caller */
+)
+{
+	char *retval = NULL;
+    char *adminutilConfDir = getenv(ADMINUTIL_CONFDIR_ENV_VAR);
+
+	/* try given path */
+    if (!is_dir_ok(path)) {
+        if (is_dir_ok(adminutilConfDir)) {
+            path = adminutilConfDir;
+        } else {
+            return retval;
+        }
+    }
+	retval = PR_smprintf("%s/%s", path, filename);
+
+	return retval;
+}
+
 PR_IMPLEMENT(PsetHndl)
 psetRealLDAPImportSSL(PsetHndl pseth, char* ldapHost, int ldapPort,
                       int secure, char* sieDN, char* userDN, char* passwd, 
                       char* configFile, char* filter, int* errorcode)
 {
   LDAP          *ld = NULL;
-  PsetHndl      psethndl;
+  PsetHndl      psethndl = NULL;
   int           ldapError, unbindF = 0;
 
   if ((!ldapHost) || (ldapPort < 1) || (!sieDN)) {
@@ -68,12 +109,14 @@ psetRealLDAPImportSSL(PsetHndl pseth, char* ldapHost, int ldapPort,
       case LDAP_INSUFFICIENT_ACCESS:
         /* authenticate failed: Should not continue */
         /* ldap_perror( pset->ld, "ldap_simple_bind_s" );  */
+        ldap_unbind(ld);
         *errorcode = PSET_AUTH_FAIL;
         return NULL;
       case LDAP_NO_SUCH_OBJECT:
       case LDAP_ALIAS_PROBLEM:
       case LDAP_INVALID_DN_SYNTAX:
         /* Not a good DN */
+        ldap_unbind(ld);
         *errorcode = PSET_ENTRY_NOT_EXIST;
         return NULL;
       default:
@@ -111,12 +154,10 @@ psetCreateSSL(char* serverID, char* configRoot, char* user, char* passwd,
               int* errorcode)
 {
   PsetHndl      pset;
-  AdmldapInfo   ldapInfo= NULL, admLdapInfo=NULL;
-  char          *serverRoot = getenv("NETSITE_ROOT");
-  char          path[PATH_MAX], *ldapHost=NULL, *sieDN, *bindPasswd = NULL;
-  char          *secureStr = NULL;
+  AdmldapInfo   ldapInfo= NULL;
+  char          *path = NULL, *ldapHost=NULL, *sieDN, *bindPasswd = NULL;
   char          *userDN = NULL;
-  int           ldapPort = 389, dummy, secure = 0;
+  int           ldapPort = -1, secure = 0;
   
   ldapInfo = admldapBuildInfo(configRoot, errorcode);
 
@@ -125,18 +166,6 @@ psetCreateSSL(char* serverID, char* configRoot, char* user, char* passwd,
   /* get LDAP info, default is localhost:389 */
   ldapHost = admldapGetHost(ldapInfo);
   ldapPort = admldapGetPort(ldapInfo);
-
-  /* For non-admin server, if no ldap information, get ldap host and port 
-     from admin server  */
-  if (strcasecmp(serverID, "admin-serv")) {
-    if (!ldapHost && serverRoot) {
-      PR_snprintf(path, sizeof(path), "%s%cadmin-serv%cconfig",
-                  serverRoot, FILE_PATHSEP, FILE_PATHSEP);
-      admLdapInfo = admldapBuildInfo(configRoot, &dummy);
-      ldapHost = admldapGetHost(admLdapInfo);
-      ldapPort = admldapGetPort(admLdapInfo);
-    }
-  }
 
   *errorcode = PSET_OP_OK;
 
@@ -152,6 +181,9 @@ psetCreateSSL(char* serverID, char* configRoot, char* user, char* passwd,
   /* Get SIE and password  */
   sieDN = admldapGetSIEDN(ldapInfo);
   if (!user) {
+    ADM_GetUserDNString(errorcode, &user);
+  }
+  if (!user) {
     ADM_GetCurrentUsername(errorcode, &user);
   }
   /* if user is just attr val, get dn */
@@ -166,17 +198,19 @@ psetCreateSSL(char* serverID, char* configRoot, char* user, char* passwd,
     }
   }
 
-  if (configRoot)
-    PR_snprintf(path, sizeof(path), "%s%clocal.conf", configRoot, FILE_PATHSEP);
-  else
-    PR_snprintf(path, sizeof(path), "%s%c%s%cconfig%clocal.conf",
-                serverRoot, FILE_PATHSEP, serverID, FILE_PATHSEP, FILE_PATHSEP);
+  /* find local.conf file */
+  if (!(path = find_file_in_paths("local.conf", configRoot))) {
+      /* error - no valid file or dir could be found */
+      *errorcode = PSET_ENV_ERR;
+  }
 
   pset = psetRealCreateSSL(ldapHost, ldapPort, secure, sieDN, userDN,
                            bindPasswd, path, errorcode);
   destroyAdmldap(ldapInfo);
+  PR_Free(userDN);
   PR_Free(ldapHost);
   PR_Free(sieDN);
+  PR_smprintf_free(path);
   if (!passwd) { if (bindPasswd) PR_Free(bindPasswd); }
   return pset;
 }

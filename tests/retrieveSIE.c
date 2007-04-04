@@ -20,7 +20,7 @@
  */
 /*
  * retireveSIE.c: test program to test an API getServerDNList
- * Usage: retireveSIE [ <server_root> ]
+ * Usage: retireveSIE configdir
  */
 
 #include <stdio.h>
@@ -31,40 +31,30 @@
 
 main(int ac, char **av)
 {
+    int _ai=ADMUTIL_Init();
     AdmldapInfo ldapInfo = NULL;
     AttrNameList nameList = NULL;
-    char *svrroot = "/opt/redhat-ds";
-    char *admroot = NULL;
+    char *configdir = NULL;
     int len = 0;
     int rval = 0;
     char **p;
     int siecnt = 0;
 
     if (ac > 1) {
-        svrroot = strdup(*(av+1));
+        configdir = strdup(*(av+1));
     }
     
-    if (NULL == svrroot || 0 == strlen(svrroot)) {
-        fprintf(stderr, "ERROR: server root was not specified.\n");
+    if (NULL == configdir || 0 == strlen(configdir)) {
+        fprintf(stderr, "ERROR: config dir was not specified.\n");
         exit(1);
     } else {
-        fprintf(stdout, "%s: Server Root: %s\n", *av, svrroot);
+        fprintf(stdout, "%s: configdir: %s\n", *av, configdir);
     }
-
-    len = strlen(svrroot) + 32;
-    admroot = (char *)malloc(len);
-    if (NULL == admroot) {
-        fprintf(stderr, "ERROR: failed to allocate %d bytes\n", len);
-        exit(1);
-    }
-
-    snprintf(admroot, len, "%s/admin-serv/config", svrroot);
-    admroot[len] = '\0';
 
     /*
      * get the LDAP information from admin server config info
      */
-    ldapInfo = admldapBuildInfo(admroot, &rval);
+    ldapInfo = admldapBuildInfo(configdir, &rval);
     if (NULL == ldapInfo) {
         fprintf(stderr, "ERROR: empty ldapInfo\n");
         rval = 1;
@@ -75,6 +65,7 @@ main(int ac, char **av)
      * get servers' DNs belonging to the Admin Server
      */
     nameList = getServerDNList(ldapInfo);
+    destroyAdmldap(ldapInfo);
     if (NULL == nameList) {
         fprintf(stderr, "ERROR: empty nameList\n");
         rval = 1;
@@ -87,6 +78,7 @@ main(int ac, char **av)
             siecnt++;
         }
     }
+    deleteAttrNameList(nameList);
     if (siecnt > 0) {
         fprintf(stdout, "SUCCESS: SIE%s retrieved\n",  siecnt>1?"S are":" is");
     } else {
@@ -94,6 +86,5 @@ main(int ac, char **av)
     }
 
 done:
-    free(admroot);
     exit(rval);
 }

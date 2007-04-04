@@ -158,7 +158,6 @@ treeImport(FILE *fstream, int* errorcode);
 typedef struct _AdmldapHdnl {
   char         *configFilePath;
   TreeNodePtr  configInfo;
-  char         *ldapFilePath;
   char         *serverDirectoryURL;
   LDAPURLDesc  *ldapInfo;
   LDAP         *ldapHndl;

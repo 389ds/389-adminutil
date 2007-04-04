@@ -24,6 +24,7 @@
 #include <ctype.h>
 #include "version.h"
 #include "admutil_pvt.h"
+#include "libadminutil/distadm.h"
 
 #ifdef XP_WIN32
 #define strcasecmp stricmp
@@ -52,6 +53,46 @@ static char sccsid[] = "@(#)AdminUtil " ADMSDK_PRODUCT
 #ifndef FILE_PATHSEP
 #define FILE_PATHSEP '/'
 #endif
+
+/* returns true if the given path is a valid file, false otherwise */
+static int
+is_file_ok(const char *path)
+{
+	PRFileInfo prinfo;
+	int ret = 0;
+
+	if (path && *path &&
+		(PR_SUCCESS == PR_GetFileInfo(path, &prinfo)) &&
+		prinfo.type == PR_FILE_FILE) {
+		ret = 1;
+	}
+
+	return ret;
+}
+
+/* returns full path and file name if the file was found somewhere, false otherwise */
+static char *
+find_file_in_paths(
+	const char *filename, /* the base filename to look for */
+	const char *path /* path given by caller */
+)
+{
+	char *retval = NULL;
+    char *adminutilConfDir = getenv(ADMINUTIL_CONFDIR_ENV_VAR);
+
+	/* try given path */
+	retval = PR_smprintf("%s/%s", path, filename);
+    if (!is_file_ok(retval) && adminutilConfDir) {
+        PR_smprintf_free(retval);
+        retval = PR_smprintf("%s/%s", adminutilConfDir, filename);
+        if (!is_file_ok(retval)) {
+            PR_smprintf_free(retval);
+            retval = NULL;
+        }
+    }
+
+	return retval;
+}
 
 /* Copy from libadmin.....  */
 static unsigned char uuset[] = {
@@ -187,9 +228,15 @@ deleteAttrNameList(AttrNameList nl)
   NameType name;
   AttrNameList nlptr = nl;
   if (nl) {
-    while (name = *nlptr++) PR_Free(name);
+    while ((name = *nlptr++)) PR_Free(name);
     PR_Free(nl);
   }
+}
+
+PR_IMPLEMENT(void)
+deleteValue(ValueType val)
+{
+    admutil_strsFree((char **)val);
 }
 
 PR_IMPLEMENT(AttributeList)
@@ -238,7 +285,7 @@ deleteAttributeList(AttributeList nvl) {
   AttributePtr attr;
   AttributeList nvlptr = nvl;
   if (nvl) {
-    while (attr = *nvlptr++) {
+    while ((attr = *nvlptr++)) {
       if (attr->attrName) PR_Free(attr->attrName);
       if (attr->attrVal) admutil_strsFree(attr->attrVal);
       PR_Free(attr);
@@ -400,7 +447,7 @@ listDestroy(ListNodePtr list) {
   while (node) {
     nextptr = node->next;
     if (node->name) PR_Free (node->name);
-    if (node->dflag) PR_Free (node->val);
+    if (node->dflag) deleteValue ((ValueType)node->val);
     PR_Free (node);
     node= nextptr;
   }
@@ -504,7 +551,7 @@ listDelete(ListNodePtr list, char* name) {
   if (!strcasecmp(list->name, name)) {
     nextptr = list->next;
     if (list->name) PR_Free(list->name);
-    if (list->dflag) PR_Free (list->val);
+    if (list->dflag) deleteValue ((ValueType)list->val);
     PR_Free(list);
     return nextptr;
   }
@@ -514,7 +561,7 @@ listDelete(ListNodePtr list, char* name) {
     if (!strcasecmp(node->next->name, name)) {
       nextptr = node->next->next;
       if (node->next->name) PR_Free (node->next->name);
-      if (node->next->dflag) PR_Free (node->next->val);
+      if (node->next->dflag) deleteValue ((ValueType)node->next->val);
       PR_Free (node->next);
       node->next = nextptr;
       return list;
@@ -554,7 +601,7 @@ nvlistDestroy(ListNodePtr list)
   if (!list) return;
 
   while (node) {
-    admutil_strsFree((ValueType)(node->val));
+    deleteValue(node->val);
     node = node->next;
   }
 
@@ -591,7 +638,7 @@ createUpdateList(AttributeList nvl)
   char           *attrName, *nodeName;
   ListNodePtr     resultList = NULL, nodePtr, attrPtr;
 
-  while (nv = *nvlptr++) {
+  while ((nv = *nvlptr++)) {
     PR_snprintf(namebuf, sizeof(namebuf), "%s", nv->attrName);
     attrName = strrchr(namebuf, '.');
     if (!attrName) {
@@ -685,7 +732,7 @@ treeFindValue(TreeNodePtr root, char* name)
 {
   TreeNodePtr  target;
 
-  if (target = treeFindNode(root, name) ) return valListConvert(target->val);
+  if ((target = treeFindNode(root, name))) return valListConvert(target->val);
   else return NULL;
 }
 
@@ -700,7 +747,7 @@ treeFindValueAt(TreeNodePtr root, char* name, int index)
 
   if (vals) {
     val = PL_strdup(vals[0]);
-    admutil_strsFree(vals);
+    deleteValue(vals);
     return val;
   }
   else return NULL;
@@ -866,7 +913,7 @@ treeExport(FILE *fstream, char* parentString, TreeNodePtr node)
   while (listPtr) {
     PR_snprintf(valBuf, sizeof(valBuf), "%s", listPtr->name);
     sptr = valBuf;
-    while (cptr = strchr(sptr, '\n')) {
+    while ((cptr = strchr(sptr, '\n'))) {
       *cptr++ = '\0';
       fprintf(fstream, "%s\n ", sptr);
       sptr=cptr;
@@ -886,7 +933,7 @@ treeImport(FILE *fstream, int* errorcode)
   char        linebuf[MAX_LEN], *name=NULL, *val=NULL;
   char        valBuf[BUFSIZ], *valptr = valBuf;
   int         valBuf_len = sizeof(valBuf);
-  TreeNodePtr rootNode = NULL, tmpNode = NULL;
+  TreeNodePtr rootNode = NULL;
 
   if (!fstream) return NULL;
   if (!errorcode) return NULL;
@@ -894,7 +941,7 @@ treeImport(FILE *fstream, int* errorcode)
   valBuf[0] = '\0';
 
   while(1) {
-    switch(status = admutil_getline(fstream, MAX_LEN, lineno++, linebuf)) {
+    switch(status = admutil_getline(fstream, sizeof(linebuf), lineno++, linebuf)) {
     case -1:
       /* Error on reading, SET ERRORCODE */
       *errorcode = ADMUTIL_SYSTEM_ERR;
@@ -1028,7 +1075,7 @@ deleteMod(LDAPMod* mod)
 {
   if (mod) {
     if (mod->mod_type) PR_Free ( mod->mod_type );
-    if (mod->mod_values) PR_Free (mod->mod_values);
+    if (mod->mod_values) admutil_strsFree (mod->mod_values);
     PR_Free( mod );
   }
 }
@@ -1040,7 +1087,7 @@ deleteMods(LDAPMod** mods)
   LDAPMod** modsptr = mods;
 
   if (mods) {
-    while (mod = *modsptr++) deleteMod(mod);
+    while ((mod = *modsptr++)) deleteMod(mod);
     PR_Free(mods);
   }
 
@@ -1073,49 +1120,59 @@ admUriUnescape(char *s)
     *u = *t;
 }
 
+/*
+ * Write the info back to its config file
+ */
+PR_IMPLEMENT(int)
+admldapWriteInfoFile(AdmldapInfo info)
+{
+  AdmldapHdnlPtr admInfo = (AdmldapHdnlPtr)info;
+  int errorcode = ADMUTIL_OP_OK;
+  FILE *fileStream = NULL;
+
+  if (admInfo && admInfo->configInfo && admInfo->configFilePath) {
+	if((fileStream = fopen(admInfo->configFilePath, "w")) == NULL) {
+	  /* Error open file  */
+		errorcode = ADMUTIL_SYSTEM_ERR;
+		goto done;
+	}
+	treeExport(fileStream, NULL, admInfo->configInfo);
+  }
+
+done:
+  if (fileStream) {
+	fclose(fileStream);
+  }
+  return errorcode;
+}
+
+/* This function is useful if you just want to read the adm.conf info
+   without opening an ldap connection
+*/
 PR_IMPLEMENT(AdmldapInfo) 
-admldapBuildInfoCbk(char* configRoot, char *(*cbk)(), int *errorcode)
+admldapBuildInfoOnly(char* configRoot, int *errorcode)
 {
   FILE           *fileStream;
-  char           *serverRoot = getenv("NETSITE_ROOT");
-  char           *sieDN = NULL, *siePasswd = NULL;
   AdmldapHdnlPtr admInfo = NULL;
   TreeNodePtr    configInfo = NULL;
-  char           path[PATH_MAX], ldapInfoPath[PATH_MAX], buf[MAX_LEN],
+  char           *path = NULL;
+  char           buf[MAX_LEN],
                  *name= NULL, *password=NULL;
-  char           *p;
-  int            status, ldapError;
-  char           *ldapurl, *tmpptr;
+  int            status;
   LDAPURLDesc    *ldapInfo;
-  int            secureLDAP = 0;
 
   *errorcode = ADMUTIL_OP_OK;
 
-  if (configRoot) {
-    PR_snprintf(path, sizeof(path), "%s%cadm.conf", configRoot, FILE_PATHSEP);
-    PR_snprintf(ldapInfoPath, sizeof(ldapInfoPath),
-                "%s%c..%c..%cshared%cconfig%cdbswitch.conf",
-                configRoot, FILE_PATHSEP, FILE_PATHSEP, FILE_PATHSEP, 
-                FILE_PATHSEP, FILE_PATHSEP);
-  }
-  else {
-    if (serverRoot) {
-      PR_snprintf(path, sizeof(path),
-                  "%s%cadmin-serv%cconfig%cadm.conf",
-                  serverRoot, FILE_PATHSEP, FILE_PATHSEP, FILE_PATHSEP);
-      PR_snprintf(ldapInfoPath, sizeof(ldapInfoPath),
-                  "%s%cshared%cconfig%cdbswitch.conf",
-                  serverRoot, FILE_PATHSEP, FILE_PATHSEP, FILE_PATHSEP);
-    }
-    else {
-      *errorcode = ADMUTIL_ENV_ERR;
-      return NULL;
-    }
+  path = find_file_in_paths("adm.conf", configRoot);
+  if (!path) {
+    *errorcode = ADMUTIL_ENV_ERR;
+	return NULL;
   }
 
   if((fileStream = fopen(path, "r")) == NULL) {
     /* Error open file  */
     *errorcode = ADMUTIL_SYSTEM_ERR;
+    PR_smprintf_free(path);
     return NULL;
   }
 
@@ -1128,7 +1185,8 @@ admldapBuildInfoCbk(char* configRoot, char *(*cbk)(), int *errorcode)
   if (!admInfo) { *errorcode = ADMUTIL_SYSTEM_ERR; return NULL; }
   memset(admInfo, '\0', sizeof(AdmldapHdnl));
 
-  admInfo->configFilePath = PL_strdup(path);
+  admInfo->configFilePath = path; /* hand off memory */
+  path = NULL;
   if (!admInfo->configFilePath) {
       PR_Free(admInfo);
       *errorcode = ADMUTIL_SYSTEM_ERR;
@@ -1137,62 +1195,104 @@ admldapBuildInfoCbk(char* configRoot, char *(*cbk)(), int *errorcode)
 
   admInfo->configInfo = configInfo;
 
-
-  if((fileStream = fopen(ldapInfoPath, "r")) == NULL) {
+  if (!(admInfo->serverDirectoryURL = treeFindValueAt(admInfo->configInfo, "ldapurl", 0))) { /* admInfo owns malloced memory now */
     /* Error open file  */
     *errorcode = ADMUTIL_SYSTEM_ERR;
     destroyAdmldap((AdmldapInfo)admInfo);
     return NULL;
   }
 
-  /* There is one line in dbswitch.conf, of the form:
-   *
-   * directory default ldap://skydome.mcom.com:5555/baseDN
-   */
-  p = fgets(ldapInfoPath, PATH_MAX, fileStream);
+  if (ldap_url_parse(admInfo->serverDirectoryURL, &ldapInfo)) {
+    *errorcode = ADMUTIL_SYSTEM_ERR;
+    return NULL;
+  }
+
+  admInfo->ldapInfo = ldapInfo;
+
+  /* sieDN owns malloced memory returned by treeFindValueAt */
+  admInfo->sieDN = treeFindValueAt(admInfo->configInfo, "sie", 0);
+
+  /* Try to get local admin's name and password  */
+  path = find_file_in_paths("admpw", configRoot);
+  if (!path) {
+    *errorcode = ADMUTIL_ENV_ERR;
+    destroyAdmldap((AdmldapInfo)admInfo);
+	return NULL;
+  }
+
+  if((fileStream = fopen(path, "r")) == NULL) {
+    /* Error open file  */
+    *errorcode = ADMUTIL_SYSTEM_ERR;
+    PR_smprintf_free(path);
+    destroyAdmldap((AdmldapInfo)admInfo);
+    return NULL;
+  }
+
+  switch(status = admutil_getline(fileStream, sizeof(buf), 1, buf)) {
+  case -1:
+    /* Error on reading, SET ERRORCODE */
+    *errorcode = ADMUTIL_SYSTEM_ERR;
+    PR_smprintf_free(path);
+    destroyAdmldap((AdmldapInfo)admInfo);
+	fclose(fileStream);
+    return NULL;
+    break;
+  case 1:
+    /* EOF */
+  default:
+    password = strchr(buf, ':');
+    *password++ = '\0';
+    while (*password) {
+      if (*password == ' ') password++;
+      else break;
+    }
+    
+    name = buf;
+    if (*password) {
+      *errorcode =  ADMUTIL_OP_OK;
+      admInfo->admpwFilePath = path; /* hand off memory */
+      path = NULL;
+      admInfo->localAdminName = PL_strdup(name);
+      admInfo->localAdminPassword = PL_strdup(password);
+    }
+    else {
+      *errorcode =  ADMUTIL_OP_FAIL;
+    }
+  }
   fclose(fileStream);
 
-  if (!p) {
-    *errorcode = ADMUTIL_SYSTEM_ERR;
-    destroyAdmldap((AdmldapInfo)admInfo);
-    return NULL;
-  }
+  PR_smprintf_free(path);
 
-  if (tmpptr = strchr(p, '\n')) *tmpptr= '\0';
+  return (AdmldapInfo)admInfo;
+}
 
-  if ((ldapurl = strstr(p, "ldap")) == NULL) {
-    *errorcode = ADMUTIL_SYSTEM_ERR;
-    return NULL;
-  }
+PR_IMPLEMENT(AdmldapInfo) 
+admldapBuildInfoCbk(char* configRoot, char *(*cbk)(), int *errorcode)
+{
+  char           *siePasswd = NULL;
+  AdmldapHdnlPtr admInfo = NULL;
+  int            ldapError = LDAP_SUCCESS;
+  int            secureLDAP = 0;
 
-  admInfo->serverDirectoryURL = PL_strdup(ldapurl);
-  if (!admInfo->serverDirectoryURL) {
-    /* Error open file  */
-    *errorcode = ADMUTIL_SYSTEM_ERR;
-    destroyAdmldap((AdmldapInfo)admInfo);
-    return NULL;
-  }
-
-  if (ldap_url_parse(ldapurl, &ldapInfo)) {
-    *errorcode = ADMUTIL_SYSTEM_ERR;
-    return NULL;
+  *errorcode = ADMUTIL_OP_OK;
+  admInfo = (AdmldapHdnlPtr)admldapBuildInfoOnly(configRoot, errorcode);
+  if (*errorcode != ADMUTIL_OP_OK) {
+	  return (AdmldapInfo)admInfo;
   }
 
   /* returned value from ADM_Get... should NOT be freed */
   ADM_GetCurrentPassword(errorcode, &siePasswd); /* via PIPE */
 
-  if (ldapInfo->lud_options & LDAP_URL_OPT_SECURE) {
+  if (admldapGetSecurity((AdmldapInfo)admInfo)) {
     *errorcode = ADMUTIL_NO_SSL_SUPPORT;
     secureLDAP = 1;
   }
 
   if (!secureLDAP) {
-    admInfo->ldapHndl = ldap_init(ldapInfo->lud_host, ldapInfo->lud_port);
+    admInfo->ldapHndl = ldap_init(admInfo->ldapInfo->lud_host, admInfo->ldapInfo->lud_port);
   }
 
   /* authenticate to LDAP server*/
-  /* return value from treeFindValueAt should be freed */
-  sieDN = treeFindValueAt(admInfo->configInfo, "sie", 0);
 
   /*
    * Attempt to authenticate to the directory.  This code will retry
@@ -1222,7 +1322,7 @@ admldapBuildInfoCbk(char* configRoot, char *(*cbk)(), int *errorcode)
         }
 
         if (!secureLDAP) {
-          ldapError = ldap_simple_bind_s(admInfo->ldapHndl, sieDN, siePasswd);
+          ldapError = ldap_simple_bind_s(admInfo->ldapHndl, admInfo->sieDN, siePasswd);
           if (ldapError == LDAP_SUCCESS) break;
 
           /* Quit on errors other than password problems */
@@ -1266,71 +1366,12 @@ admldapBuildInfoCbk(char* configRoot, char *(*cbk)(), int *errorcode)
                              (void *)admInfo);
   }
 
-  if (sieDN != NULL) {
-      admInfo->sieDN=PL_strdup(sieDN);
-      /* return value from treeFindValueAt should be freed */
-      PR_Free(sieDN);
-  }
   if (siePasswd != NULL) {
       /* returned value from ADM_Get... should NOT be freed */
       admInfo->passwd=PL_strdup(siePasswd);
   }
 
-  admInfo->ldapInfo = ldapInfo;
-
-  /* Try to get local admin's name and password  */
-
-  if (configRoot) {
-    PR_snprintf(path, sizeof(path), "%s%cadmpw", configRoot, FILE_PATHSEP);
-  }
-  else {
-    if (!serverRoot) {
-      *errorcode = ADMUTIL_ENV_ERR;
-      destroyAdmldap((AdmldapInfo)admInfo);
-      return NULL;
-    }
-    PR_snprintf(path, sizeof(path), "%s%cadmin-serv%cconfig%cadmpw",
-                serverRoot, FILE_PATHSEP, FILE_PATHSEP, FILE_PATHSEP);
-  }
-
-  if((fileStream = fopen(path, "r")) == NULL) {
-    /* Error open file  */
-    *errorcode = ADMUTIL_SYSTEM_ERR;
-    destroyAdmldap((AdmldapInfo)admInfo);
-    return NULL;
-  }
-
-  switch(status = admutil_getline(fileStream, MAX_LEN, 1, buf)) {
-  case -1:
-    /* Error on reading, SET ERRORCODE */
-    *errorcode = ADMUTIL_SYSTEM_ERR;
-    destroyAdmldap((AdmldapInfo)admInfo);
-    return NULL;
-    break;
-  case 1:
-    /* EOF */
-  default:
-    password = strchr(buf, ':');
-    *password++ = '\0';
-    while (*password) {
-      if (*password == ' ') password++;
-      else break;
-    }
-    
-    name = buf;
-    if (*password) {
-      *errorcode =  ADMUTIL_OP_OK;
-      admInfo->admpwFilePath = PL_strdup(path);
-      admInfo->localAdminName = PL_strdup(name);
-      admInfo->localAdminPassword = PL_strdup(password);
-    }
-    else {
-      *errorcode =  ADMUTIL_OP_FAIL;
-    }
-    fclose(fileStream);
-
-    return (AdmldapInfo)admInfo;
-  }
+  return (AdmldapInfo)admInfo;
 }
 
 static char *
@@ -1358,10 +1399,6 @@ destroyAdmldap(AdmldapInfo info)
       PR_Free(admInfo->configFilePath); 
       admInfo->configFilePath=NULL; 
     }
-    if (admInfo->ldapFilePath) { 
-      PR_Free(admInfo->ldapFilePath);
-      admInfo->ldapFilePath = NULL;
-    }
     if (admInfo->serverDirectoryURL) {
       PR_Free(admInfo->serverDirectoryURL);
       admInfo->serverDirectoryURL = NULL; 
@@ -1382,6 +1419,11 @@ destroyAdmldap(AdmldapInfo info)
       {
         PR_Free(admInfo->sieDN);
         admInfo->sieDN = NULL;
+      }
+    if (admInfo->userDN)
+      {
+        PR_Free(admInfo->userDN);
+        admInfo->userDN = NULL;
       }
     if (admInfo->passwd)
       {
@@ -1445,25 +1487,29 @@ admldapGetBaseDN(AdmldapInfo info)
 }
 
 PR_IMPLEMENT(char*)
-admldapGetCertDBFile(AdmldapInfo info)
+admldapGetSecurityDir(AdmldapInfo info)
 {
   AdmldapHdnlPtr admInfo = (AdmldapHdnlPtr)info;
-  char          *certdb;
+  char          *securitydir;
 
-  certdb = treeFindValueAt(admInfo->configInfo, "certDBFile", 0);
-  if (!certdb) return NULL;
-  else return certdb;
+  securitydir = treeFindValueAt(admInfo->configInfo, "securitydir", 0);
+  if (!securitydir) return NULL;
+  else return securitydir;
 }
 
-PR_IMPLEMENT(char*)
-admldapGetKeyDBFile(AdmldapInfo info)
+PR_IMPLEMENT(int)
+admldapSetSecurityDir(AdmldapInfo info, const char *securityDir)
 {
   AdmldapHdnlPtr admInfo = (AdmldapHdnlPtr)info;
-  char          *keydb;
+  int removeFlag = 0;
 
-  keydb = treeFindValueAt(admInfo->configInfo, "keyDBFile", 0);
-  if (!keydb) return NULL;
-  else return keydb;
+  if (securityDir) {
+	/* remove old one */
+	treeRemoveNode(admInfo->configInfo, "securitydir", &removeFlag);
+	treeAddNameValue(admInfo->configInfo, "securitydir", (char *)securityDir);
+  }
+
+  return ADMUTIL_OP_OK;
 }
 
 PR_IMPLEMENT(char*)
@@ -1477,11 +1523,28 @@ admldapGetSIEDN(AdmldapInfo info)
   else return ldapSIEDN;
 }
 
+PR_IMPLEMENT(int)
+admldapSetSIEDN(AdmldapInfo info, const char *sieDN)
+{
+  AdmldapHdnlPtr admInfo = (AdmldapHdnlPtr)info;
+  int removeFlag = 0;
+
+  if (sieDN) {
+	/* remove old one */
+	PL_strfree(admInfo->sieDN);
+	treeRemoveNode(admInfo->configInfo, "sie", &removeFlag);
+	/* add new one */
+	admInfo->sieDN = PL_strdup(sieDN);
+	treeAddNameValue(admInfo->configInfo, "sie", (char *)sieDN);
+  }
+
+  return ADMUTIL_OP_OK;
+}
+
 PR_IMPLEMENT(char*)
 admldapGetSIEPWD(AdmldapInfo info)
 {
   AdmldapHdnlPtr admInfo = (AdmldapHdnlPtr)info;
-  char          *password = NULL;
   if(admInfo->passwd)
     return PL_strdup(admInfo->passwd);
   else {
@@ -1504,6 +1567,64 @@ admldapGetISIEDN(AdmldapInfo info)
 
 }
 
+PR_IMPLEMENT(int)
+admldapSetISIEDN(AdmldapInfo info, const char *isieDN)
+{
+  AdmldapHdnlPtr admInfo = (AdmldapHdnlPtr)info;
+  int removeFlag = 0;
+
+  if (isieDN) {
+	/* remove old one */
+	treeRemoveNode(admInfo->configInfo, "isie", &removeFlag);
+	treeAddNameValue(admInfo->configInfo, "isie", (char *)isieDN);
+  }
+
+  return ADMUTIL_OP_OK;
+}
+
+PR_IMPLEMENT(char *)
+admldapGetDirectoryURL(AdmldapInfo info)
+{
+  AdmldapHdnlPtr admInfo = (AdmldapHdnlPtr)info;
+
+  return PL_strdup(admInfo->serverDirectoryURL);
+}
+
+PR_IMPLEMENT(int)
+admldapSetDirectoryURL(AdmldapInfo info, const char *ldapurl)
+{
+  AdmldapHdnlPtr admInfo = (AdmldapHdnlPtr)info;
+  LDAPURLDesc    *ldapInfo;
+  int errorcode = ADMUTIL_OP_OK;
+  int removeFlag = 0;
+
+  if (!ldapurl || ldap_url_parse(ldapurl, &ldapInfo)) {
+	/* if the given url is not valid, don't do anything, just return an error */
+    errorcode = ADMUTIL_SYSTEM_ERR;
+    goto done;
+  }
+
+  /* The url is stored in 3 places in 3 different formats:
+	 1 - the serverDirectoryURL string
+	 2 - parsed in the ldapInfo structure
+	 3 - the "ldapurl" key in the configinfo
+  */
+  /* first, free the old values */
+  if (admInfo->ldapInfo) {
+    ldap_free_urldesc(admInfo->ldapInfo);
+  }
+  PL_strfree(admInfo->serverDirectoryURL);
+  treeRemoveNode(admInfo->configInfo, "ldapurl", &removeFlag);
+
+  /* set the new values */
+  admInfo->serverDirectoryURL = PL_strdup(ldapurl);
+  admInfo->ldapInfo = ldapInfo;
+  treeAddNameValue(admInfo->configInfo, "ldapurl", (char *)ldapurl);
+
+done:
+  return errorcode;
+}
+
 PR_IMPLEMENT(void)
 admldapSetLDAPHndl(AdmldapInfo info, LDAP *ld)
 {
@@ -1521,12 +1642,100 @@ admldapGetLDAPHndl(AdmldapInfo info)
   return admInfo->ldapHndl;
 }
 
-PR_IMPLEMENT(char *)
-admldapGetDirectoryURL(AdmldapInfo info)
+PR_IMPLEMENT(char*)
+admldapGetSysUser(AdmldapInfo info)
+{
+  AdmldapHdnlPtr admInfo = (AdmldapHdnlPtr)info;
+  char          *sysuser = NULL;
+
+  sysuser = treeFindValueAt(admInfo->configInfo, "sysuser", 0);
+  if (!sysuser) return NULL;
+  else  return sysuser;
+
+}
+
+PR_IMPLEMENT(char*)
+admldapGetSysGroup(AdmldapInfo info)
+{
+  AdmldapHdnlPtr admInfo = (AdmldapHdnlPtr)info;
+  char          *sysgroup = NULL;
+
+  sysgroup = treeFindValueAt(admInfo->configInfo, "sysgroup", 0);
+  if (!sysgroup) return NULL;
+  else  return sysgroup;
+
+}
+
+PR_IMPLEMENT(char*)
+admldapGetAdminDomain(AdmldapInfo info)
+{
+  AdmldapHdnlPtr admInfo = (AdmldapHdnlPtr)info;
+  char          *admindomain = NULL;
+
+  admindomain = treeFindValueAt(admInfo->configInfo, "AdminDomain", 0);
+  if (!admindomain) return NULL;
+  else  return admindomain;
+
+}
+
+PR_IMPLEMENT(char*)
+admldapGetExpressRefreshRate(AdmldapInfo info)
+{
+  AdmldapHdnlPtr admInfo = (AdmldapHdnlPtr)info;
+  char          *expressrefreshrate = NULL;
+
+  expressrefreshrate = treeFindValueAt(admInfo->configInfo, "ExpressRefreshRate", 0);
+  if (!expressrefreshrate) return NULL;
+  else  return expressrefreshrate;
+
+}
+
+PR_IMPLEMENT(char*)
+admldapGetExpressCGITimeout(AdmldapInfo info)
+{
+  AdmldapHdnlPtr admInfo = (AdmldapHdnlPtr)info;
+  char          *expresscgitimeout = NULL;
+
+  expresscgitimeout = treeFindValueAt(admInfo->configInfo, "ExpressCGITimeout", 0);
+  if (!expresscgitimeout) return NULL;
+  else  return expresscgitimeout;
+
+}
+
+PR_IMPLEMENT(char*)
+admldapGetLdapStart(AdmldapInfo info)
+{
+  AdmldapHdnlPtr admInfo = (AdmldapHdnlPtr)info;
+  char          *ldapstart = NULL;
+
+  ldapstart = treeFindValueAt(admInfo->configInfo, "ldapStart", 0);
+  if (!ldapstart) return NULL;
+  else  return ldapstart;
+
+}
+
+PR_IMPLEMENT(char*)
+admldapGetConfigFileName(AdmldapInfo info)
 {
   AdmldapHdnlPtr admInfo = (AdmldapHdnlPtr)info;
 
-  return PL_strdup(admInfo->serverDirectoryURL);
+  return PL_strdup(admInfo->configFilePath);
+}
+
+PR_IMPLEMENT(char*)
+admldapGetAdmpwFilePath(AdmldapInfo info)
+{
+  AdmldapHdnlPtr admInfo = (AdmldapHdnlPtr)info;
+
+  return PL_strdup(admInfo->admpwFilePath);
+}
+
+PR_IMPLEMENT(char*)
+admldapGetLocalAdminName(AdmldapInfo info)
+{
+  AdmldapHdnlPtr admInfo = (AdmldapHdnlPtr)info;
+
+  return PL_strdup(admInfo->localAdminName);
 }
 
 PR_IMPLEMENT(char *)
@@ -1570,52 +1779,50 @@ admldapGetUserDN(AdmldapInfo info, char *uid)
 done:
   PR_smprintf_free(uidFilter);
   if (baseDN) PR_Free(baseDN);
-  if (userDN) {
+  if (userDN && (userDN != admInfo->userDN)) {
+    PL_strfree(admInfo->userDN); /* free old one, if any */
     admInfo->userDN = userDN;
   } else {
     userDN = treeFindValueAt(admInfo->configInfo, "userdn", 0);
 	if (userDN) {
-      admInfo->userDN = PL_strdup(userDN);
+      admInfo->userDN = userDN;
     } else {
       admInfo->userDN = NULL;
     }
   }
-  return admInfo->userDN;
+  return admInfo->userDN ? PL_strdup(admInfo->userDN) : NULL;
 }
 
 PR_IMPLEMENT(char*)
 admGetLocalAdmin(char* configRoot, int *errorcode)
 {
   FILE          *fileStream;
-  char          *serverRoot = getenv("NETSITE_ROOT");
-  TreeNodePtr   admInfo = NULL;
-  char          path[PATH_MAX], buf[MAX_LEN], *name;
+  char          *path = NULL, buf[MAX_LEN], *name = NULL;
   int           status;
 
   *errorcode = ADMUTIL_OP_OK;
 
-  if (configRoot) {
-    PR_snprintf(path, sizeof(path), "%s%cadmpw", configRoot, FILE_PATHSEP);
-  }
-  else {
-    if (!serverRoot) {
+  /* Try to get local admin's name and password  */
+  path = find_file_in_paths("admpw", configRoot);
+  if (!path) {
       *errorcode = ADMUTIL_ENV_ERR;
       return NULL;
-    }
-    PR_snprintf(path, sizeof(path), "%s%cadmin-serv%cconfig%cadmpw",
-                serverRoot, FILE_PATHSEP, FILE_PATHSEP, FILE_PATHSEP);
   }
 
   if((fileStream = fopen(path, "r")) == NULL) {
     /* Error open file  */
     *errorcode = ADMUTIL_SYSTEM_ERR;
+    PR_smprintf_free(path);
     return NULL;
   }
+  PR_smprintf_free(path);
+  path = NULL;
 
-  switch(status = admutil_getline(fileStream, MAX_LEN, 1, buf)) {
+  switch(status = admutil_getline(fileStream, sizeof(buf), 1, buf)) {
   case -1:
     /* Error on reading, SET ERRORCODE */
     *errorcode = ADMUTIL_SYSTEM_ERR;
+    fclose(fileStream);
     return NULL;
     break;
   case 1:
@@ -1626,6 +1833,7 @@ admGetLocalAdmin(char* configRoot, int *errorcode)
     break;
     */
   default:
+    fclose(fileStream);
     name = strtok(buf, ":");
     if (!name) {
       *errorcode =  ADMUTIL_OP_FAIL;

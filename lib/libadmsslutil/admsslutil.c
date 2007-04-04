@@ -69,6 +69,22 @@ void servssl_error(char *fmt, ...);
 char custom_file[BIG_LINE] = "";
 char retried_token[BIG_LINE] = "";
 
+/* returns true if the given path is a valid directory, false otherwise */
+static int
+is_dir_ok(const char *path)
+{
+	PRFileInfo prinfo;
+	int ret = 0;
+
+	if (path && *path &&
+		(PR_SUCCESS == PR_GetFileInfo(path, &prinfo)) &&
+		prinfo.type == PR_FILE_DIRECTORY) {
+		ret = 1;
+	}
+
+	return ret;
+}
+
 PR_IMPLEMENT(int)
 admldapBuildInfoSSL(AdmldapInfo info, int *errorcode)
 {
@@ -135,63 +151,12 @@ admldapBuildInfoSSL(AdmldapInfo info, int *errorcode)
   return 1;
 }
 
-/*
- * Given filepath e.g. /opt/servers/alias/slapd-dilly-cert7.db
- * return slapd-dilly- as the prefix fo cert file;
- * or filepath is e.g. /opt/servers/alias/slapd-dilly-key3.db
- * return slapd-dilly- as the prefix for key file.
-*/
-static void
-getPrefix(char *filepath, char *basename, char *prefix, int maxprefixlen)
-{
-    char *filename, *base;
-    int prefixLen;
-
-    if (NULL == prefix || 0 == maxprefixlen) {
-        return;
-    }
-    prefix[0] = '\0';
-
-    if((filename = strrchr(filepath, FILE_PATHSEP)) == NULL) {
-        filename=filepath;
-    }
-    else {
-        filename++; /* Skip '/' */
-    }
-
-    /* basename is either "-cert" or "-key" - look for last occurance */
-    base = PL_strrstr(filename, basename);
-    if (base == NULL) {
-        return;
-    }
-
-    /* Include '-' into prefix */
-    prefixLen = base-filename+1;
-    if (prefixLen > maxprefixlen) {
-        return;
-    }
-    memcpy(prefix, filename, prefixLen);
-    prefix[prefixLen]=0;
-}
-
-static int initNSS(char *certdbFile, char *keydbFile)
+static int initNSS(const char *securitydir, AdmldapInfo info)
 {
 
-  char certdbPrefix[256], keydbPrefix[256];
-  char secdbDir[PATH_MAX];
-  char admconfDir[PATH_MAX];
+  char *custom_file_copy = NULL;
   PRUint32 flags = 0;
   char *db_name;
-
-  getPrefix(certdbFile, "-cert", certdbPrefix, 256);
-  getPrefix(keydbFile, "-key", keydbPrefix, 256);
-
-  if(('\0' == certdbPrefix) || ('\0' == keydbPrefix)) return -1;
-
-  PR_snprintf(secdbDir, sizeof(secdbDir), "%s%calias",
-              getenv("NETSITE_ROOT"), FILE_PATHSEP);
-  PR_snprintf(admconfDir, sizeof(admconfDir), "%s%cadmin-serv%cconfig",
-              getenv("NETSITE_ROOT"), FILE_PATHSEP,FILE_PATHSEP);
 
   /* PKSC11 module must be configured before NSS is initialized */
   db_name = PL_strdup("internal (software)              ");
@@ -203,18 +168,23 @@ static int initNSS(char *certdbFile, char *keydbFile)
                        /*minPwdLen=*/8, /*pwdRequired=*/1);
  
   /* init NSS */ 
-  if (NSS_Initialize(secdbDir, certdbPrefix, keydbPrefix, "secmod.db", flags)) {
+  if (NSS_Initialize(securitydir, NULL, NULL, "secmod.db", flags)) {
       return -1;
   }
 
+  /* custom file should contain a line like this:
+	 pinFile:/path/to/pinfile
+	 The pin file should contain the pin for the token
+	 We just use adm.conf as the custom file.
+  */
+  custom_file_copy = admldapGetConfigFileName(info);
+  PR_snprintf(custom_file, sizeof(custom_file), custom_file_copy);
+  PL_strfree(custom_file_copy);
   /* set password function */
-  PR_snprintf(custom_file, sizeof(custom_file), "%s%ccustom.conf",
-              admconfDir, FILE_PATHSEP);
   PK11_SetPasswordFunc(getPassword_cb);
 
   /* enable all default ciphers */
-  if (SSL_OptionSetDefault(SSL_ENABLE_SSL2, PR_FALSE)
-      || SSL_OptionSetDefault(SSL_ENABLE_SSL3, PR_TRUE)) {
+  if (SSL_OptionSetDefault(SSL_ENABLE_SSL2, PR_FALSE)) {
       return -1;
   }
 
@@ -228,41 +198,32 @@ static int initNSS(char *certdbFile, char *keydbFile)
 
 
 PR_IMPLEMENT(int)
-ADMSSL_InitSimple2(char* serverRoot)
+ADMSSL_InitSimple(char* configdir, char *securitydir)
 {
   AdmldapInfo   admLdapInfo=NULL;
-  char configDir[256];
   int  error;
 
-  PR_snprintf(configDir, sizeof(configDir), "%s%cadmin-serv%cconfig",
-              serverRoot, FILE_PATHSEP, FILE_PATHSEP);
-  admLdapInfo = admldapBuildInfo(configDir, &error);
+  admLdapInfo = admldapBuildInfo(configdir, &error);
   if (!admLdapInfo) return -1;
 
-  if (!admldapGetSecurity(admLdapInfo)) return 0;
+  if (admldapGetSecurity(admLdapInfo)) {
+      error = ADMSSL_Init(admLdapInfo, securitydir);
+  } else {
+      error = 0;
+  }
 
-  error = ADMSSL_Init(admLdapInfo, configDir);
   destroyAdmldap(admLdapInfo);
   return error;
 }
 
-PR_IMPLEMENT(int)
-ADMSSL_InitSimple()
-{
-  char *serverRoot = getenv("NETSITE_ROOT");
-
-  return ADMSSL_InitSimple2(serverRoot);
-}
-  
-
 /* set minimum SSL stuff for LDAP/SSL to work */
 PR_IMPLEMENT(int)
-ADMSSL_Init(AdmldapInfo info, char *admroot)
+ADMSSL_Init(AdmldapInfo info, char *securitydir)
 {
-  char *certdbFile, *keydbFile;
   int   secure;
   char *dirURL, *bindDN, *bindPwd, *dirInfoRef; 
   int errCode;
+  int needfree = 0;
 
   secure = admldapGetSecurity(info);
 
@@ -278,14 +239,18 @@ ADMSSL_Init(AdmldapInfo info, char *admroot)
         return 0;
   }
 
-  certdbFile = admldapGetCertDBFile(info);
-  keydbFile = admldapGetKeyDBFile(info);
+  if (!securitydir) {
+    securitydir = admldapGetSecurityDir(info);
+    needfree = 1;
+  }
 
-  if((!certdbFile) || (!keydbFile) || (!admroot)) return -1;
+  if((!securitydir)) return -1;
 
-  errCode = initNSS(certdbFile, keydbFile);
-  PR_Free(certdbFile);
-  PR_Free(keydbFile);
+  errCode = initNSS(securitydir, info);
+
+  if (needfree) {
+    PL_strfree(securitydir);
+  }
 
   return errCode;
 }
@@ -433,244 +398,17 @@ SSLPLCY_Install(void)
 
 #endif /* NET_SSL */
 
-
-/*
- *  In HCL 1.5 final this is called by each socket created.
- *  Pass the socket in. - adam
- */
-PR_IMPLEMENT(void)
-servssl_init(PsetHndl pset, PRFileDesc *fd, char *admroot)
-{
-    SECKEYPrivateKey  *key = NULL;
-    CERTCertificate   *cert = NULL;
-    int               rv; 
-
-    int errorCode;
-    AttrNameList family_list;
-
-    char *keyfn = NULL;
-    char *certfn = NULL;
-    char *val = NULL;
-    char *val2 = NULL;
-    int stimeout;
-    long ssl3timeout;
-#define CIPHER_STRLEN 1024
-    char cipher_string[CIPHER_STRLEN];
-    int cipher_len = CIPHER_STRLEN;
-
-    if (!pset) {
-      servssl_error("Security Initialization: Failed to retrieve SSL cipher family information\n");
-      return;
-    }
-
-    /* Get general pset information */    
-    
-    keyfn =  psetGetAttrSingleValue(pset, 
-                                    "configuration.encryption.nsKeyfile", 
-                                    &errorCode);
-
-    certfn =  psetGetAttrSingleValue(pset, 
-                                     "configuration.encryption.nsCertfile", 
-                                     &errorCode);
-
-    val = psetGetAttrSingleValue(pset, 
-                                 "configuration.encryption.nsSslSessionTimeout", 
-                                 &errorCode);
-
-    val2 = psetGetAttrSingleValue(pset, 
-                                  "configuration.encryption.nsSsl3SessionTimeout", 
-                                  &errorCode);
-
-    if((!keyfn) || (!certfn) || (!val) || (!val2)) {
-      servssl_error("Security Initialization: Failed to retrieve SSL cipher family information (error code = %d)\n", errorCode);
-      return;
-    }      
-
-    stimeout = atoi(val);
-    ssl3timeout = atol(val2);
-
-    /* Initialize the cert data base  */
-    if (initNSS(certfn, keyfn)) {
-      servssl_error("Security Initialization: Failed to initialize NSS\n");
-        return;
-    }
-    
-    /* Set SSL cipher preferences */
-    cipher_string[0] = '\0';
-    val = NULL;
-    val = psetGetAttrSingleValue(pset, 
-                                 "configuration.encryption.nsSsl2Ciphers", 
-                                 &errorCode);    
-    if(val && strcmp(val, "blank")) {
-      PL_strncat(cipher_string, val, cipher_len);
-      cipher_len -= PL_strlen(val);
-    }
-
-    val = NULL;
-    val = psetGetAttrSingleValue(pset, 
-                                 "configuration.encryption.nsSsl3Ciphers", 
-                                 &errorCode);    
-    if(val && strcmp(val, "blank")) {
-      if(cipher_string[0] != '\0') {
-        PL_strncat(cipher_string, ",", cipher_len);
-        cipher_len -= 1;
-      }
-      PL_strncat(cipher_string, val, cipher_len);
-      cipher_len -= PL_strlen(val);
-    }
-
-    if(!strcmp(cipher_string, ""))
-      _conf_setciphers(NULL);
-    else {
-      if(_conf_setciphers(cipher_string))
-        servssl_warn("Security Initialization Warning: Failed to set SSL cipher preference information!");
-    }
-
-
-    /* 
-     * Now, get the complete list of cipher families. Each family
-     * has a token name and personality name which we'll use to find
-     * appropriate keys and certs, and call SSL_ConfigSecureServer
-     * with.
-     */
-    
-    if((family_list = psetGetChildren(pset, "configuration.Encryption", &errorCode))) {
-      char **family;
-      char cert_name[ADMSSL_BUF_LEN];
-      char family_attribute[ADMSSL_BUF_LEN];
-      char *token;
-      char *personality;
-      PK11SlotInfo *current_slot;
-
-      for (family = family_list; *family; family++) {
-
-        token = NULL;
-        personality = NULL;
-        val = NULL;
-
-        PR_snprintf(family_attribute, sizeof(family_attribute),
-                    "%s.nsSslActivation", *family);        
-        val =  psetGetAttrSingleValue(pset, 
-                                      family_attribute, 
-                                      &errorCode);
-
-        if((!val) || (!strcmp(val, "off")))
-          /* this family was turned off, goto next */
-          continue;
-        
-        PR_snprintf(family_attribute, sizeof(family_attribute),
-                    "%s.nsSslToken", *family);        
-        token =  psetGetAttrSingleValue(pset, 
-                                        family_attribute, 
-                                        &errorCode);
-        PR_snprintf(family_attribute, sizeof(family_attribute),
-                    "%s.nsSslPersonalityssl", *family);        
-        personality =  psetGetAttrSingleValue(pset, 
-                                              family_attribute, 
-                                              &errorCode);
-
-        if((token) && (personality)) {
-          if(strstr(token, "internal")) {
-            PL_strncpyz(cert_name, personality, sizeof(cert_name));
-            current_slot = PK11_GetInternalKeySlot();
-          }
-          else {
-            /* external PKCS #11 token - attach token name */
-            PR_snprintf(cert_name, sizeof(cert_name), "%s:%s",
-                        token, personality);
-            current_slot = PK11_FindSlotByName(token);
-          }
-        }
-        else {
-          servssl_error("Security Initialization: Failed to get cipher family information");
-        }
-
-        /* Step Three.6 - If in FIPS mode, authenticate to the token before doing anything else */
-        if(PK11_IsFIPS()) {
-          PK11_Authenticate(current_slot, PR_FALSE, NULL);
-        }
-
-        PK11_SetSlotPWValues(current_slot, 0, 0);
-
-        /* Step Four -- Locate the server certificate */
-        cert = PK11_FindCertFromNickname(cert_name, NULL);
-        
-        if (cert == NULL) {
-          servssl_error("Security Initialization: Can't find certificate (%s)", personality);
-        }
-
-        /* Step Four.5 -- check that the cert is valid */
-        if(CERT_VerifyCertNow(/*certdb=*/NULL, cert, PR_FALSE, certUsageSSLServer, NULL) != SECSuccess) {
-          servssl_warn("Security Initialization Warning: For certificate (%s) - %s", 
-                       personality, SSL_Strerror(PR_GetError()));
-        }
-
-        /* Step Five -- Get the private key from cert  */
-        key = PK11_FindKeyByAnyCert(cert, NULL);
-        
-        if (key == NULL) {
-          servssl_error("Security Initialization: Unable to retrieve private key (%d)", PR_GetError());
-        }        
-
-        /* Step Six  -- Configure Secure Server Mode  */
-        if(fd) {
-          if(PK11_FortezzaHasKEA(cert) == PR_TRUE)
-            rv = SSL_ConfigSecureServer(fd, cert, key, kt_fortezza);
-          else
-            rv = SSL_ConfigSecureServer(fd, cert, key, kt_rsa);
-        }        
-        if (rv) {
-          servssl_error("Security Initialization: Server key/certificate is bad (%d)", 
-                       PR_GetError());
-        }
-      }
-    }
-
-    /* Step Seven -- Configure Server Session ID Cache  */
-    val = (char *)PR_Malloc(L_tmpnam * sizeof(char));
-#ifdef XP_WIN32
-    if(GetTempPath(L_tmpnam, val) == 0)
-       servssl_error("Security Initialization: Config of server nonce cache failed, "
-                     "cannot find a valid temporary directory! (%d)", GetLastError());
-    rv = SSL_ConfigServerSessionIDCache(0, stimeout, ssl3timeout, val);
-#else
-    rv = SSL_ConfigServerSessionIDCache(0, stimeout, ssl3timeout, dirname(tmpnam(val)));
-#endif
-    PR_Free(val);
-    if (rv) {
-      if (PR_GetError() == ENOSPC) {
-        servssl_error("Security Initialization: Config of server nonce cache failed, "
-                      "out of disk space! Make more room in /tmp "
-                      "and try again.");
-        } 
-        else {
-          servssl_error("Security Initialization: Config of server nonce cache failed (%d)",
-                        PR_GetError());
-        }
-    }
-
-    /* Question- Any house cleaning here???? key, keydb, cert and certdb */
-}
-
-
 /*
  * Modify "security" in adm.conf and DS
  */
 void set_security(PsetHndl pset, 
-                  char *sroot,
-                  char *security, 
-                  char *cert_file, 
-                  char *key_file)
+                  char *securitydir, /* where security files can be found */
+				  char *configdir, /* where config files can be found */
+                  char *security /* security on/off */
+)
 {
-  FILE *f;
-  int i, modified_security=0, modified_cert=0, modified_key=0;
-  static char filename[BIG_LINE];
-  static char inbuf[BIG_LINE];
-  static char buf[BIG_LINE];
-  int linecnt=0;
-  char *col;
-  char *lines[50];
   int rv;
+  AdmldapInfo admInfo = NULL;
   
   /* set security attribute in DS */
   if((pset) && (security) && (*security != '\0')) {
@@ -688,96 +426,21 @@ void set_security(PsetHndl pset,
     }
   }
 
-  /* add/edit security field in adm.conf */
-  for(i=0; i<50; i++)
-    lines[i] = NULL;
-
-  PR_snprintf(filename, sizeof(filename),
-              "%s/admin-serv/config/adm.conf", sroot);
-  
-  f = fopen(filename, "r");
-  if (f==NULL) {
-    fclose(f);
+  /* add/edit security fields in adm.conf */
+  rv = 0;
+  admInfo = admldapBuildInfoOnly(configdir, &rv);
+  if (!admInfo || rv) {
     servssl_error("Can not open adm.conf for reading");
   }
-  
-  while(fgets(inbuf, sizeof(inbuf), f) != NULL) {
-    if ((strstr(inbuf,"security:") == inbuf) &&
-        (security && *security != '\0')) { 
-      /* Line starts with "security" */
-      col = strrchr(inbuf,':');
-      if (col == NULL) {
-        servssl_error("Bad format for adminurl in adm.conf");
-      }
-      *col=0;
-      PR_snprintf(buf, sizeof(buf), "%s: %s\n", inbuf, security);
-      lines[linecnt++] = PL_strdup(buf);
-      modified_security=1;
-    }
-    else if ((strstr(inbuf,"certDBFile:") == inbuf) &&
-             (cert_file && *cert_file != '\0')) { 
-      /* Line starts with "certDBFile" */
-      col = strchr(inbuf,':');
-      if (col == NULL) {
-        servssl_error("Bad format for adminurl in adm.conf");
-      }
-      *col=0;
-      PR_snprintf(buf, sizeof(buf), "%s: %s%c%s\n", 
-                  inbuf, sroot, FILE_PATHSEP, cert_file);
-      lines[linecnt++] = PL_strdup(buf);
-      modified_cert=1;
-    }
-    else if ((strstr(inbuf,"keyDBFile:") == inbuf) &&
-             (key_file && *key_file != '\0')) { 
-      /* Line starts with "keyDBFile" */
-      col = strchr(inbuf,':');
-      if (col == NULL) {
-        servssl_error("Bad format for adminurl in adm.conf");
-      }
-      *col=0;
-      PR_snprintf(buf, sizeof(buf), "%s: %s%c%s\n", 
-                  inbuf, sroot, FILE_PATHSEP, key_file);
-      lines[linecnt++] = PL_strdup(buf);
-      modified_key=1;
-    }
-    else {
-      lines[linecnt++] = PL_strdup(inbuf);
-    }
-  }        
-  fclose(f);
-  
-  if ((!modified_security) &&
-      (security && *security != '\0')) {
-    /* security not found - put it in */
-    PR_snprintf(buf, sizeof(buf), "security: %s\n", security);
-    lines[linecnt++] = PL_strdup(buf);
+
+  if (is_dir_ok(securitydir)) {
+	admldapSetSecurityDir(admInfo, securitydir);
   }
-  if ((!modified_cert) &&
-      (cert_file && *cert_file != '\0')) {
-    /* certDBFile not found - put it in */
-    PR_snprintf(buf, sizeof(buf), "certDBFile: %s%c%s\n", 
-                sroot, FILE_PATHSEP, cert_file);
-    lines[linecnt++] = PL_strdup(buf);
-  }
-  if ((!modified_key) &&
-      (key_file && *key_file != '\0')) {
-    /* keyDBFile not found - put it in */
-    PR_snprintf(buf, sizeof(buf), "keyDBFile: %s%c%s\n", 
-                sroot, FILE_PATHSEP, key_file);
-    lines[linecnt++] = PL_strdup(buf);
-  }
-  
-  f = fopen(filename, "w");
-  if (f==NULL) {
-    fclose(f);
+
+  if (admldapWriteInfoFile(admInfo)) {
     servssl_error("Can not open adm.conf for writing");
   }
-  
-  for (i=0; i < linecnt; i++) {
-    fprintf(f, "%s", lines[i]);
-  }
-  
-  fclose(f);
+  destroyAdmldap(admInfo);
 }
 
 
@@ -920,12 +583,11 @@ SECStatus MyAuthCertificateHook(void *arg, PRFileDesc *fd, PRBool checksig, PRBo
 
 
 PR_IMPLEMENT(PRFileDesc*)
-SSLSocket_init(PRFileDesc *req_socket)
+SSLSocket_init(PRFileDesc *req_socket, const char *configdir, const char *securitydir)
 {
     PRFileDesc *ssl_socket = NULL;
-    char *serverRoot = getenv("NETSITE_ROOT");
 
-    if (ADMSSL_InitSimple() != 0) {
+    if (ADMSSL_InitSimple((char *)configdir, (char *)securitydir) != 0) {
        PR_Close(ssl_socket);
        return NULL;
     }

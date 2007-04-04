@@ -20,7 +20,7 @@
 /*
  * psetc.h
  *
- * $Id: psetc.h,v 1.2 2005/12/06 18:38:31 nhosoi Exp $
+ * $Id: psetc.h,v 1.3 2007/04/04 19:37:41 rmeggins Exp $
  */
 
 #ifndef __PSETC_H__
@@ -61,6 +61,7 @@ typedef void*    PsetHndl;
 #define PSET_PARTIAL_OP  22
 #define PSET_ILLEGAL_OP 23
 #define PSET_NOT_IMPLEMENT 24
+#define PSET_ATTR_NOT_ALLOWED 25
 
 
 /*
@@ -153,7 +154,7 @@ psetGetChildren(PsetHndl pseth, NameType attrName, int* errorcode);
 
 /* Retrieve the object type of one LDAP entry */
 PR_IMPLEMENT(ValueType)
-psetGetObjectType(PsetHndl pseth, NameType name, int* errorcode);
+psetGetObjectClass(PsetHndl pseth, NameType name, int* errorcode);
 
 /* Set the value of given attribute */
 PR_IMPLEMENT(int)
@@ -199,9 +200,32 @@ psetAddEntry(PsetHndl pseth, NameType parent, NameType name,
 PR_IMPLEMENT(int)
 psetDeleteEntry(PsetHndl pseth, NameType name);
 
-/* Generate pset error string by given pset error number */
-PR_IMPLEMENT(const char*)
-psetErrorString(int errorNum, char* lang);
+/* Generate pset error string by given pset error number
+   If buffer is NULL, the return value will be allocated by malloc and
+   must be free'd by the caller.  Even in an error condition, if
+   buffer is NULL, a malloc'd empty string will be returned.  The
+   value will be returned in buffer, if given.  buffer will be
+   properly NULL terminated, even if bufsize is not large enough to
+   accomodate the entire string (i.e. it's truncated).  Buffer will
+   always be NULL terminated, so that even if an error occurred,
+   buffer will be initialized to an empty string, so you do not have
+   to worry about initializing it first.  If buffer is given, the
+   return value will point to buffer, so that you can use the return
+   value directly:
+   char buf[BUFSIZE];
+   int rc = 0;
+   ...
+   fprintf(stderr, "Error: %s\n",
+           psetErrorString(num, lang, buf, sizeof(buf), &rc));
+
+   The rc parameter may be used to determine if there was an overflow
+   condition or some other error.  If rc == 0, the operation was
+   successful.  If rc == 1, an overflow occurred - the given buffer
+   was too small to hold the contents.  If rc == -1 or some other
+   value, some other error occurred,
+ */
+PR_IMPLEMENT(char*)
+psetErrorString(int errorNum, char* lang, char *buffer, size_t bufsize, int *rc);
 
 /* Setting up LDAP referal */
 PR_IMPLEMENT(int)

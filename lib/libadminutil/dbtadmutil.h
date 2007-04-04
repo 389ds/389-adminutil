@@ -20,7 +20,7 @@
 #include "libadminutil/resource.h"
 #define resource_key(a,b)   a b
 
-#define RESOURCE_FILE "libadminutil"
+#define RESOURCE_FILE PACKAGE_NAME
 
 
   /*extracted from errRpt.c*/
@@ -62,6 +62,7 @@
 #define DBT_pset_ILLEGAL_OP 		resource_key(RESOURCE_FILE, "44")
 #define DBT_pset_NOT_IMPLEMENT 		resource_key(RESOURCE_FILE, "45")
 #define DBT_pset_UNKNOWN_ERROR_NO       resource_key(RESOURCE_FILE, "46")
+#define DBT_pset_ATTR_NOT_ALLOWED       resource_key(RESOURCE_FILE, "47")
 
   /*extracted from form_post.c  */
 #define DBT_formPost_Browser_err 	resource_key(RESOURCE_FILE, "61")

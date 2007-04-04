@@ -19,16 +19,32 @@
 # END COPYRIGHT BLOCK
 #
 
-Test Case 1: test an api retrieveSIEs
+In order to run the test cases, you must have a directory server installed.
+The test prefers Fedora DS 1.1 or later, but it could be made to use
+others with minor modifications.  The test script will create an instance
+of the server to use for testing, and it will load the nsroot.ldif data
+set for use.
 
-How to run:
-gmake [ INTERNAL_BUILD=1 ] run [ SERVER_ROOT=<your_directory_server_root> ]
-default SERVER_ROOT: /opt/redhat-ds
+If you want to run the *ssl tests, you must have ssl enabled on the server.
+Edit the setup.sh script to uncomment usessl=1.  You also have to edit
+secport to the correct port number.  Finally, edit secdir to point to
+your key/cert database directory.  One convenience would be for the test
+script to configure the server for ssl, or at least just allow you to pass
+in the CA cert used to issue the server cert, and just create the key/cert
+databases in the test directory.  But for now, just point the secdir at
+the directory server key/cert db directory.
 
-Sample output:
-$ gmake run SERVER_ROOT=/export/servers/ds72
-Server Root: /export/servers/ds72
-cn=slapd-laputa, cn=Fedora Directory Server, cn=Server Group, cn=laputa.sfbay.redhat.com, ou=sfbay.redhat.com, o=NetscapeRoot
-SUCCESS: SIE is retrieved
+To run:
+First, make the tests.  They do not get built by default.  You can use make check-TESTS - this will build the tests and attempt to run them, which will fail because the setup.sh script must be used to run the tests.  If you want to make the tests manually, do
+ make retrieveSIE retrieveSIEssl psetread psetreadssl psetwrite
+Next, setup expects to be able to run from the directory you built in, in order to use libtool to run the tests.
+Next, run setup like this:
+ /path/to/adminutil/tests/setup.sh /path/to/adminutil/tests
+You can also run the tests with gdb or valgrind by editing setup.sh
 
-
+The tests (so far):
+retrieveSIE prints a list of the DNs of the server instances (slapd-localhost, slapd-localhost2, and admin server)
+retrieveSIEssl simulates the sync_task_sie_data() function in mod_admserv
+psetread uses the pset api to read an entry
+psetreadssl is the same as psetread but uses ssl
+psetwrite uses the pset api to modify an entry

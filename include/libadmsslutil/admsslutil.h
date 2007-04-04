@@ -20,7 +20,7 @@
 /*
  * admsslutil.h
  *
- * $Id: admsslutil.h,v 1.2 2005/12/06 18:38:36 nhosoi Exp $
+ * $Id: admsslutil.h,v 1.3 2007/04/04 19:37:46 rmeggins Exp $
  */
 
 #ifndef __ADMSSLUTIL_H__
@@ -39,14 +39,16 @@ PR_IMPLEMENT(int)
 admldapBuildInfoSSL(AdmldapInfo info,  int *errorcode);
 
 PR_IMPLEMENT(int)
-admldapSetAdmGrpUserDirectoryCGI(char* directoryURL,
+admldapSetAdmGrpUserDirectoryCGI(AdmldapInfo info,
+				 char* directoryURL,
 				 char* bindDN, 
 				 char* bindPassword,
 				 char* directoryInfoRef, 
 				 int* error_code);
 
 PR_IMPLEMENT(int)
-admldapSetDomainUserDirectoryCGI(char* directoryURL,
+admldapSetDomainUserDirectoryCGI(AdmldapInfo info,
+				 char* directoryURL,
 				 char* bindDN, 
 				 char* bindPassword,
 				 char* directoryInfoRef, 
@@ -56,16 +58,10 @@ admldapSetDomainUserDirectoryCGI(char* directoryURL,
 void MC_sslSecmodInit(char *path);
 
 PR_IMPLEMENT(int)
-ADMSSL_Init(AdmldapInfo info, char *admroot);
+ADMSSL_Init(AdmldapInfo info, char *securitydir);
 
 PR_IMPLEMENT(int)
-ADMSSL_InitSimple();
-
-PR_IMPLEMENT(int)
-ADMSSL_InitSimple2(char* serverRoot);
-
-PR_IMPLEMENT(void)
-servssl_init(PsetHndl pset, PRFileDesc *fd, char *admroot);
+ADMSSL_InitSimple(char *configdir, char *securitydir);
 
 char *ADM_GetPassword(char *prompt);
 
@@ -74,11 +70,9 @@ char *ADM_GetPassword_wHelp(char *prompt, const char *helpURL);
 #endif
 
 void set_security(PsetHndl pset, 
-		  char *sroot,
-		  char *security, 
-		  char *cert_file, 
-		  char *key_file);
-
+		  char *securitydir, /* where security files (key/cert db) may be found */
+		  char *configdir, /* where config files may be found */
+          char *security); /* on or off */
 
 void _conf_setdefaults(void);
 char *_conf_setciphers(char *ciphers);
@@ -87,7 +81,8 @@ PRStatus SSLPLCY_Install(void);
 
 const char *SSL_Strerror(PRErrorCode errNum);
 
-PR_IMPLEMENT(PRFileDesc*) SSLSocket_init(PRFileDesc *req_socket);
+PR_IMPLEMENT(PRFileDesc*)
+SSLSocket_init(PRFileDesc *req_socket, const char *configdir, const char *securitydir);
 
 #ifdef __cplusplus
 }

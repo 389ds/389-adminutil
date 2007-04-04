@@ -1,7 +1,7 @@
 #                                               -*- Autoconf -*-
 # Process this file with autoconf to produce a configure script.
 AC_PREREQ(2.59)
-AC_INIT([adminutil], [1.1], [http://bugzilla.redhat.com/])
+AC_INIT([adminutil], [1.1.0], [http://bugzilla.redhat.com/])
 AM_INIT_AUTOMAKE([1.9 foreign subdir-objects])
 AM_MAINTAINER_MODE
 AC_CANONICAL_HOST
@@ -82,13 +82,27 @@ AC_ARG_ENABLE(debug, [  --enable-debug         Enable debug features],
 ])
 AC_SUBST([debug_defs])
 
-AC_PREFIX_DEFAULT([/opt/adminutil])
+AC_PREFIX_DEFAULT([/opt/$PACKAGE_NAME])
 
 m4_include(m4/nspr.m4)
 m4_include(m4/nss.m4)
 m4_include(m4/mozldap.m4)
 m4_include(m4/sasl.m4)
 m4_include(m4/icu.m4)
+m4_include(m4/fhs.m4)
+
+# installation paths - by default, configure will just
+# use /usr as the prefix for everything, which means
+# /usr/etc and /usr/var.  FHS sez to use /etc and /var.
+if test "$with_fhs" = "yes"; then
+  ac_default_prefix=/usr
+  prefix=$ac_default_prefix
+  exec_prefix=$prefix
+dnl as opposed to the default /usr/etc
+  sysconfdir='/etc'
+dnl as opposed to the default /usr/var
+  localstatedir='/var'
+fi
 
 # write out paths for binary components
 AC_SUBST(nspr_inc)
@@ -111,7 +125,7 @@ AC_SUBST(icu_bin)
 # cygnus, mingw, or the like and using cmd.exe as the shell
 AM_CONDITIONAL([WINNT], false)
 
-AC_CONFIG_FILES([Makefile])
+AC_CONFIG_FILES([Makefile adminutil.pc])
 AC_CONFIG_FILES([lib/libadminutil/genrb_wrapper])
 
 AC_OUTPUT

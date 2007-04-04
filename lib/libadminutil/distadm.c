@@ -26,6 +26,9 @@
 #ifdef XP_WIN32
 #include <windows.h>
 #endif
+#if HAVE_UNISTD_H == 1
+#include <unistd.h>
+#endif
 
 /* Form new nspr20 */
 #include <nspr.h>
@@ -69,10 +72,7 @@ NTPriv_system_pread(PRFileDesc* fd, char *buf, int BytesToRead)
 PR_IMPLEMENT(int)
 ADMUTIL_Init(void)
 {
-  char *server_root = getenv("NETSITE_ROOT");
   char *lang = getenv("HTTP_ACCEPT_LANGUAGE");
-  char nls_dir[256];
-  char prop_dir[256];
   int errcode;
 
   if(!admutil_initialized)  {
@@ -81,12 +81,7 @@ ADMUTIL_Init(void)
   }
 
   if (!admutil_i18nResource) {
-    if (server_root) {
-      PR_snprintf(nls_dir, sizeof(nls_dir), "%s/lib/nls", server_root);
-      PR_snprintf(prop_dir, sizeof(prop_dir), "%s/lib/property", server_root);
-
-      admutil_i18nResource = res_init_resource(prop_dir, "libadminutil");
-    }
+    admutil_i18nResource = res_find_and_init_resource(PROPERTYDIR, NULL);
     if (lang) admutil_acceptLang = PL_strdup(lang);
   }
 
@@ -94,28 +89,6 @@ ADMUTIL_Init(void)
    */
   ADM_InitializePermissions(&errcode);
 
-  return 0;
-}
-
-PR_IMPLEMENT(int)
-ADMUTIL_InitSimple(char* server_root, char* lang)
-{
-  char nls_dir[256];
-  char prop_dir[256];
-
-  if (!server_root) return -1;
-
-
-  if (!admutil_i18nResource) {
-    if (server_root) {
-
-      PR_snprintf(nls_dir, sizeof(nls_dir), "%s/lib/nls", server_root);
-      PR_snprintf(prop_dir, sizeof(prop_dir), "%s/lib/property", server_root);
-
-      admutil_i18nResource = res_init_resource(prop_dir, "libadminutil");
-    }
-    if (lang) admutil_acceptLang = PL_strdup(lang);
-  }
   return 0;
 }
 
@@ -156,13 +129,17 @@ ADM_InitializePermissions(int *errcode)
     int _ai=ADM_Init();
     */
     char *t = getenv("PASSWORD_PIPE");
-    PRInt32 osfd;
-    PRFileDesc *fd;
+    PRInt32 osfd = 0;
+    PRFileDesc *fd = NULL;
     char *buf;
     PRInt32 bufsize;
     PRInt32 numread = 0;
     PRInt32 totalread = 0;
     char *head, *tail;
+    int retval = 0;
+    int rpterrcode = 0; /* for rpt_err */
+    char *errmsg = NULL, *errdetail = NULL;
+    int needfree = 0;
     
 
     /* No error in this case, because it's expected to happen sometimes */
@@ -170,13 +147,17 @@ ADM_InitializePermissions(int *errcode)
         user = NULL;
         pass = NULL;
         auth = NULL;
-        return 0;
+        return retval;
     }
 
     osfd = atol(t);
-    fd = PR_ImportFile(osfd);
+    if (osfd == STDIN_FILENO) {
+        fd = PR_STDIN;
+    } else {
+        fd = PR_ImportFile(osfd);
+    }
 
-    buf = (char *) MALLOC(BIG_LINE);
+    buf = (char *) PR_Malloc(BIG_LINE);
     bufsize = BIG_LINE;
 
     while(1)  {
@@ -187,32 +168,28 @@ ADM_InitializePermissions(int *errcode)
 #endif
         totalread += numread;
         if(numread < 0)  {
-            PR_Close(fd);
             /* MLM XXX - ERROR CODE */
+            rpterrcode = SYSTEM_ERROR;
+            retval = -1;
 	        if (admutil_i18nResource) {
-	          rpt_err(SYSTEM_ERROR,
-		          (char*)res_getstring(admutil_i18nResource,
+              errmsg = (char*)res_getstring(admutil_i18nResource,
 				        DBT_distadm_pipeErr,
-				        admutil_acceptLang),
-		          (char*)res_getstring(admutil_i18nResource,
+				        admutil_acceptLang, NULL, 0, NULL);
+              errdetail = (char*)res_getstring(admutil_i18nResource,
 				        DBT_distadm_pipeErrDetail,
-				        admutil_acceptLang),
-		          NULL);
+				        admutil_acceptLang, NULL, 0, NULL);
+              needfree = 1;
 	        }
 	        else {
-	          rpt_err(SYSTEM_ERROR, 
-		          "Could not read from pipe",
-		          "Could not read authentication information from pipe.",
-		          NULL);
+              errmsg = "Could not read from pipe";
+              errdetail = "Could not read authentication information from pipe.";
 	        }
-            return -1;
+            goto cleanup;
         }  else  
         if(numread == 0)  {
-            PR_Close(fd);
             break;
         }
         if(buf[numread - 1] == '\0')  {
-            PR_Close(fd);
             break;
         }
     }
@@ -271,7 +248,18 @@ ADM_InitializePermissions(int *errcode)
             }
         }
     }
-    return 0;
+cleanup:
+    if (fd != PR_STDIN) {
+        PR_Close(fd);
+    }
+    if (errmsg) {
+        rpt_err(rpterrcode, errmsg, errdetail, NULL);
+        if (needfree) {
+            PL_strfree(errmsg);
+            PL_strfree(errdetail);
+        }
+    }
+    return retval;
 }
 
 PR_IMPLEMENT(int)

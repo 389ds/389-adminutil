@@ -30,6 +30,7 @@
 #include <prio.h>
 #include "psetc_pvt.h"
 #include "libadminutil/admutil.h"
+#include "libadminutil/distadm.h"
 #include "dbtadmutil.h"
 #include <ldap_ssl.h>
 
@@ -49,6 +50,46 @@
 
 extern Resource *admutil_i18nResource;
 extern char *admutil_acceptLang;
+
+/* returns true if the given path is a valid directory, false otherwise */
+static int
+is_dir_ok(const char *path)
+{
+	PRFileInfo prinfo;
+	int ret = 0;
+
+	if (path && *path &&
+		(PR_SUCCESS == PR_GetFileInfo(path, &prinfo)) &&
+		prinfo.type == PR_FILE_DIRECTORY) {
+		ret = 1;
+	}
+
+	return ret;
+}
+
+/* returns full path and file name if the file was found somewhere, false otherwise
+   file may not yet exist, but we will create it if the dir exists */
+static char *
+find_file_in_paths(
+	const char *filename, /* the base filename to look for */
+	const char *path /* path given by caller */
+)
+{
+	char *retval = NULL;
+    char *adminutilConfDir = getenv(ADMINUTIL_CONFDIR_ENV_VAR);
+
+	/* try given path */
+    if (!is_dir_ok(path)) {
+        if (is_dir_ok(adminutilConfDir)) {
+            path = adminutilConfDir;
+        } else {
+            return retval;
+        }
+    }
+	retval = PR_smprintf("%s/%s", path, filename);
+
+	return retval;
+}
 
 static int LDAP_CALL LDAP_CALLBACK
 pset_ldap_rebind_proc (LDAP *ld, char **whop, char **passwdp,
@@ -117,6 +158,23 @@ psetNodeDestroy(PsetNodePtr target)
   PR_Free(target);
 }
 
+static void
+psetDeletePtr(PsetPtr psetp)
+{
+  if (psetp) {
+    if (psetp->info) psetNodeDestroy(psetp->info);
+    if (psetp->ldapFilter) PR_Free(psetp->ldapFilter);
+    if (psetp->ldunbindf) {
+      if (psetp->ld) ldap_unbind(psetp->ld);
+    }
+    if (psetp->configFile) PR_Free(psetp->configFile);
+    if (psetp->sieDN) PR_Free(psetp->sieDN);
+    if (psetp->binddn) PR_Free(psetp->binddn);
+    if (psetp->bindpw) PR_Free(psetp->bindpw);
+  
+    PR_Free(psetp);
+  }
+}
 
 void
 psetNodeLDAPDestroy(PsetNodePtr target, LDAP *ld)
@@ -198,7 +256,7 @@ psetNodeAddNameMultiValue(PsetNodePtr target, char* name, char** vals)
     targetNode = target->attrFile;
   }
 
-  while (val = *vals++) treeAddValue(targetNode, val);
+  while ((val = *vals++)) treeAddValue(targetNode, val);
 
   return PSET_OP_OK;
 }
@@ -209,7 +267,7 @@ psetNodeModNameValue(PsetNodePtr target, char* name, char* val)
   TreeNodePtr targetNode, resultNode;
 
   if (target->attrFile) {
-    if (targetNode = treeFindNode(target->attrFile, name)) {
+    if ((targetNode = treeFindNode(target->attrFile, name))) {
       listDestroy(targetNode->val);
       targetNode->val = NULL;
       resultNode = treeAddValue(targetNode, val);
@@ -239,13 +297,13 @@ psetNodeModNameMultiValue(PsetNodePtr target, char* name, char** vals)
       (targetNode = treeFindNode(target->attrFile, name))) {
     listDestroy(targetNode->val);
     targetNode->val = NULL;
-    while (val = *vals++) treeAddValue(targetNode, val);
+    while ((val = *vals++)) treeAddValue(targetNode, val);
   }
   else {
     val = *vals++;
     resultNode = createTreeNode(name, val);
     if (resultNode) {
-      while (val = *vals++) treeAddValue(resultNode, val);
+      while ((val = *vals++)) treeAddValue(resultNode, val);
       if (target->attrFile) {
         treeAddNode(target->attrFile, resultNode);
       }
@@ -368,8 +426,8 @@ psetNodeFindNode(PsetNodePtr nodePtr, LDAP *ld, char *name, int* nodeFlag,
   if (!strncasecmp(nodePtr->attrName, name, nodeNameLen)) {
     node = nodePtr->children;
     while (node) {
-      if (result = psetNodeFindNode((PsetNodePtr)(node->val), ld, name,
-                                    nodeFlag, &dummy)) {
+      if ((result = psetNodeFindNode((PsetNodePtr)(node->val), ld, name,
+                                    nodeFlag, &dummy))) {
         *errorcode = PSET_OP_OK;
         return result;
       }
@@ -460,7 +518,7 @@ psetNodeBuildNodes(PsetNodePtr nodePtr, char *nodeName, int* errorcode)
   }
 
   /* figure out the possible name for child  */
-  if (tmpPtr = strchr(newName, '.')) *tmpPtr = '\0';
+  if ((tmpPtr = strchr(newName, '.'))) *tmpPtr = '\0';
       
   node = nodePtr->children;
   while (node) {
@@ -513,7 +571,6 @@ psetNodeGetAll(PsetNodePtr psetNode, LDAP *ld, int deep, int* errorcode)
   NameType            attrName;
   char                **vals;
   ListNodePtr         resultList=NULL, tmpList, node;
-  int                 i=0, j=0;
   char                wholeName[PATH_MAX];
 
   *errorcode = PSET_OP_OK;
@@ -580,7 +637,6 @@ psetNodeGetAllACI(PsetNodePtr psetNode, LDAP *ld, int deep, int* errorcode)
   NameType            attrName;
   char                **vals;
   ListNodePtr         resultList=NULL, tmpList, node;
-  int                 i=0, j=0;
   char                wholeName[PATH_MAX];
 
   *errorcode = PSET_OP_OK;
@@ -657,6 +713,8 @@ psetNodeLDAPUpdate(PsetNodePtr nodePtr, LDAP *ld, char* ldFilter, LDAPMod **mods
 #endif
     ldap_memfree(nodeDN);
     if (ldaperror == LDAP_INSUFFICIENT_ACCESS) return PSET_ACCESS_FAIL;
+    /* attempt to add an attribute not part of the entry's objectclasses/schema */
+    else if (ldaperror == LDAP_OBJECT_CLASS_VIOLATION) return PSET_ATTR_NOT_ALLOWED;
     else return PSET_SYSTEM_ERR; /* error code return here */
   }
 
@@ -711,7 +769,7 @@ psetNodeFileExport(PsetNodePtr nodePtr, LDAP *ld, FILE *fstream)
           }
           PR_snprintf(valBuf, valLen + 1, "%s", valList[i]);
           sptr = valBuf;
-          while (cptr = strchr(sptr, '\n')) {
+          while ((cptr = strchr(sptr, '\n'))) {
             *cptr++ = '\0';
             fprintf(fstream, "%s\n ", sptr);
             sptr=cptr;
@@ -756,12 +814,14 @@ psetLDAPRefresh(PsetPtr pset)
 #ifdef LDAP_DEBUG
     ldap_perror( pset->ld, "ldap_search_s" );
 #endif
+    ldap_msgfree(result);
     if (ldaperror == LDAP_INSUFFICIENT_ACCESS) return PSET_ACCESS_FAIL;
     return PSET_SYSTEM_ERR;
   }
   
   if (ldap_count_entries(pset->ld, result) == 0) {
     /* error return : entry does not exist */
+    ldap_msgfree(result);
     return PSET_ENTRY_NOT_EXIST;
   }
 
@@ -806,8 +866,8 @@ psetFileImportP(PsetPtr pset)
   struct flock        flock_data;
 #endif
   char                linebuf[1024];
-  char                *name, *val, namebuf[128], *valBuf;
-  char                *nodeName, *attrName, *valptr = NULL;
+  char                *name, *val, namebuf[128], *valBuf = NULL;
+  char                *nodeName = NULL, *attrName = NULL, *valptr = NULL;
   int                 valBuf_len = 0;
   PsetNodePtr         lastPsetNode = NULL, target;
   PRStatus            prst = 0;
@@ -1028,7 +1088,7 @@ psetRootFindNode(PsetRootPtr psetRoot, NameType name, PsetPtr* pset,
   }
 
   if (psets) {
-    while (psetl = *psets++) {
+    while ((psetl = *psets++)) {
       target = psetNodeFindNode(psetl->info, 
                                 NULL,
                                 name,
@@ -1083,15 +1143,16 @@ psetRootModAttribute(PsetRootPtr psetRoot, int mode, NameType name,
   case LDAP_MOD_REPLACE:
   case LDAP_MOD_DELETE:
     if (!valsptr) return PSET_ATTR_NOT_EXIST;
-    PR_Free (valsptr);
+    deleteValue (valsptr);
     break;
   case LDAP_MOD_ADD:
     if (valsptr) {
-      PR_Free (valsptr);
+      deleteValue (valsptr);
       return PSET_ATTR_EXIST;
     }
     break;
   default:
+    deleteValue (valsptr);
     return PSET_ILLEGAL_OP;
   }
 
@@ -1132,7 +1193,6 @@ psetRootModAttrList(PsetRootPtr psetRoot, int mode, AttributeList nvl)
   PsetPtr       pset = NULL;
   int           entries = 0, i = 0, errorcode = PSET_OP_OK;
   LDAPMod       **mods;
-  AttributeList nvlptr = nvl;
   PsetNodePtr   target;
   ListNodePtr   updateList = NULL, attrList, nodePtr, attrPtr;
   int           nodeFlag;
@@ -1147,6 +1207,7 @@ psetRootModAttrList(PsetRootPtr psetRoot, int mode, AttributeList nvl)
     if ((pset) && !(pset->info->ldapHolder) && 
         (pset->configFile) && 
         !(pset->fileRW)) {
+      destroyUpdateList(updateList);
       if (partial) return PSET_PARTIAL_OP;
       else return PSET_LOCAL_MODE;
     }
@@ -1168,18 +1229,20 @@ psetRootModAttrList(PsetRootPtr psetRoot, int mode, AttributeList nvl)
             if (partial) return PSET_PARTIAL_OP;
             else return PSET_ATTR_NOT_EXIST;
           }
-          else PR_Free (val);
+          else deleteValue (val);
           break;
         case LDAP_MOD_ADD:
           if (val) {
             /* Attribute already exist */
-            PR_Free (val);
+            deleteValue (val);
             destroyUpdateList(updateList);
             if (partial) return PSET_PARTIAL_OP;
             else return PSET_ATTR_EXIST;
           }
           break;
         default:
+          deleteValue (val);
+          destroyUpdateList(updateList);
           return PSET_ILLEGAL_OP;
         }
         attrPtr = attrPtr->next;
@@ -1232,17 +1295,21 @@ psetRootModAttrList(PsetRootPtr psetRoot, int mode, AttributeList nvl)
     nodePtr=nodePtr->next;
   }
   psetFileExportP(pset);
+  destroyUpdateList(updateList);
   return errorcode;
 }
 
 /*
   PsetHndl
-  psetCreate(LDAPServerPtr srv, char* sieDN, char* userDN, char* passwd,
-           char* configFile, int* errorcode)
+  psetCreate(char *serverID, char* configRoot, char* userDN, char* passwd,
+           int* errorcode)
  */
-/* SIE is in <serverRoot>/<serverID>/config/adm.conf
-   Local cache is <serverRoot>/<serverID>/config/local.conf
-   LDAP is in <serverRoot>/admin-serv/config/ldap.conf
+/*
+   The configRoot directory is expected to contain the adm.conf file
+   which we use to bootstrap our connection to the ldap server, and
+   the local.conf file which holds the read-only cached copy of our real
+   config information stored in the directory.  If the local.conf file is
+   not found there, look for it under NETSITE_ROOT/serverID/config.
  */
 
 PR_IMPLEMENT(PsetHndl)
@@ -1250,12 +1317,11 @@ psetCreate(char* serverID, char* configRoot, char* user, char* passwd,
            int* errorcode)
 {
   PsetHndl      pset;
-  AdmldapInfo   ldapInfo= NULL, admLdapInfo=NULL;
-  char          *serverRoot = getenv("NETSITE_ROOT");
-  char          path[PATH_MAX], *ldapHost=NULL, *sieDN = NULL;
+  AdmldapInfo   ldapInfo= NULL;
+  char          *path, *ldapHost=NULL, *sieDN = NULL;
   char          *userDN = NULL;
   char          *bindPasswd = NULL;
-  int           ldapPort = -1, dummy;
+  int           ldapPort = -1;
   
   ldapInfo = admldapBuildInfo(configRoot, errorcode);
 
@@ -1265,18 +1331,6 @@ psetCreate(char* serverID, char* configRoot, char* user, char* passwd,
   ldapHost = admldapGetHost(ldapInfo);
   ldapPort = admldapGetPort(ldapInfo);
 
-  /* For non-admin server, if no ldap information, get ldap host and port 
-     from admin server  */
-  if (strcasecmp(serverID, "admin-serv")) {
-    if (!ldapHost && serverRoot) {
-      PR_snprintf(path, sizeof(path), "%s%cadmin-serv%cconfig",
-                  serverRoot, FILE_PATHSEP, FILE_PATHSEP);
-      admLdapInfo = admldapBuildInfo(configRoot, &dummy);
-      ldapHost = admldapGetHost(admLdapInfo);
-      ldapPort = admldapGetPort(admLdapInfo);
-    }
-  }
-
   *errorcode = PSET_OP_OK;
 
   if (!ldapHost) ldapHost = PL_strdup("localhost");
@@ -1284,6 +1338,9 @@ psetCreate(char* serverID, char* configRoot, char* user, char* passwd,
 
   /* Get SIE and password  */
   sieDN = admldapGetSIEDN(ldapInfo);
+  if (!user) {
+    ADM_GetUserDNString(errorcode, &user);
+  }
   if (!user) {
     ADM_GetCurrentUsername(errorcode, &user);
   }
@@ -1299,16 +1356,18 @@ psetCreate(char* serverID, char* configRoot, char* user, char* passwd,
     }
   }
 
-  if (configRoot)
-    PR_snprintf(path, sizeof(path), "%s%clocal.conf", configRoot, FILE_PATHSEP);
-  else
-    PR_snprintf(path, sizeof(path), "%s%c%s%cconfig%clocal.conf",
-                serverRoot, FILE_PATHSEP, serverID, FILE_PATHSEP, FILE_PATHSEP);
+  /* find local.conf file */
+  if (!(path = find_file_in_paths("local.conf", configRoot))) {
+      /* error - no valid file or dir could be found */
+      *errorcode = PSET_ENV_ERR;
+  }
 
   pset = psetRealCreate(ldapHost, ldapPort, sieDN, userDN, bindPasswd, path,
                         errorcode);
   PR_Free(ldapHost);
   PR_Free(sieDN);
+  PR_smprintf_free(path);
+  PR_Free(userDN);
   if (!passwd) { if (bindPasswd) PR_Free(bindPasswd); }
   destroyAdmldap(ldapInfo);
   return pset;
@@ -1354,7 +1413,7 @@ psetRealLDAPImport(PsetHndl pseth, char* ldapHost, int ldapPort, char* sieDN,
 {
   LDAP          *ld = NULL;
   int           ldapError, unbindF = 0;
-  PsetHndl      pset;
+  PsetHndl      pset = NULL;
 
   if ((!ldapHost) || (ldapPort < 1) || (!sieDN)) {
     /* set error code to SIEDN not available */
@@ -1375,12 +1434,14 @@ psetRealLDAPImport(PsetHndl pseth, char* ldapHost, int ldapPort, char* sieDN,
   #ifdef LDAP_DEBUG
         ldap_perror( ld, "ldap_simple_bind_s" );
   #endif
+        ldap_unbind(ld);
         *errorcode = PSET_AUTH_FAIL;
         return pset;
       case LDAP_NO_SUCH_OBJECT:
       case LDAP_ALIAS_PROBLEM:
       case LDAP_INVALID_DN_SYNTAX:
         /* Not a good DN */
+        ldap_unbind(ld);
         *errorcode = PSET_ENTRY_NOT_EXIST;
         return pset;
       default:
@@ -1445,7 +1506,7 @@ psetFullLDAPImportRef(PsetHndl pseth, struct ldap *ld, char* sieDN,
 
     /* Retrieve data  */
     pset->info = psetNodeCreate("", NULL);
-    if (*errorcode = psetLDAPRefresh(pset)) {
+    if ((*errorcode = psetLDAPRefresh(pset))) {
       /* error on retrieving data, can I use local config data? 
          Maybe not!!
          */
@@ -1465,7 +1526,7 @@ psetFullLDAPImportRef(PsetHndl pseth, struct ldap *ld, char* sieDN,
     else *errorcode = PSET_LOCAL_OPEN_FAIL;
 
     if (*errorcode && *errorcode != PSET_LOCAL_MODE) {
-        PR_Free(psetRoot->ldapInfo);
+        psetDeletePtr(psetRoot->ldapInfo);        
         psetRoot->ldapInfo = NULL;
     }
   }
@@ -1514,7 +1575,6 @@ psetFileImport(PsetHndl pseth, char* configFile, char* filter, int rw, int* erro
   return (PsetHndl)psetRoot;
 }
 
-
 PR_IMPLEMENT(int)
 psetDelete(PsetHndl pseth)
 {
@@ -1525,30 +1585,19 @@ psetDelete(PsetHndl pseth)
 
   psetRoot = (PsetRootPtr)pseth;
 
-  pset = psetRoot->ldapInfo;
-
-  if (pset) {
-    if (pset->info) psetNodeDestroy(pset->info);
-    if (pset->ldapFilter) PR_Free(pset->ldapFilter);
-    if (pset->ldunbindf) {
-      if (pset->ld) ldap_unbind(pset->ld);
-    }
-    if (pset->configFile) PR_Free(pset->configFile);
-    if (pset->sieDN) PR_Free(pset->sieDN);
-    if (pset->binddn) PR_Free(pset->binddn);
-    if (pset->bindpw) PR_Free(pset->bindpw);
-  
-    PR_Free(pset);
-  }
+  psetDeletePtr(psetRoot->ldapInfo);
+  psetRoot->ldapInfo = NULL;
 
   psets = psetRoot->fileInfo;
 
   if (psets) {
-    while (pset= *psets++) {
+    while ((pset= *psets++)) {
       if (pset->info) psetNodeDestroy(pset->info);
       if (pset->configFile) PR_Free(pset->configFile);
     }
   }
+
+  PR_Free(psetRoot);
   
   return PSET_OP_OK;
 }
@@ -1618,13 +1667,22 @@ PR_IMPLEMENT(ValueType)
 psetGetObjectClass(PsetHndl pseth, NameType name, int* errorcode)
 {
   NameType objectclass;
+  ValueType value;
+  int needFree = 0;
 
   if(strstr(name, ".objectclass")) {
     objectclass = name;
   } else {
     objectclass = (NameType)PR_smprintf("%s.objectclass", name);
+    needFree = 1;
   }
-  return psetGetAttrValue(pseth, objectclass, errorcode);
+  value = psetGetAttrValue(pseth, objectclass, errorcode);
+
+  if (needFree) {
+      PR_smprintf_free(objectclass);
+  }
+
+  return value;
 }
 
 
@@ -1654,8 +1712,6 @@ psetGetAttrList(PsetHndl pseth, AttrNameList nl, int* errorcode)
   PsetRootPtr  psetRoot;
   PsetPtr      pset;
   PsetNodePtr  target;
-  int          entries = 0;
-  int          i = 0, j= 0;
   NameType     name;
   ListNodePtr  resultList = NULL, tmpList;
   AttributeList resultAttrList = NULL;
@@ -1671,7 +1727,7 @@ psetGetAttrList(PsetHndl pseth, AttrNameList nl, int* errorcode)
   }
   psetRoot = (PsetRootPtr)pseth;
 
-  while (name = *nl++) {
+  while ((name = *nl++)) {
     target = psetRootFindNode(psetRoot, name, &pset, &nodeFlag, 
                               &dummyError);
     if (target) {
@@ -1708,7 +1764,6 @@ psetGetAllAttrs(PsetHndl pseth, NameType nodeName, int* errorcode)
   PsetNodePtr         psetNode;
   ListNodePtr         tmpList;
   AttributeList       resultList;
-  int                 i=0, j=0;
   int                 nodeFlag;
 
   *errorcode = PSET_OP_OK;
@@ -1747,7 +1802,6 @@ psetGetAllAttrsACI(PsetHndl pseth, NameType nodeName, int* errorcode)
   PsetNodePtr         psetNode;
   ListNodePtr         tmpList;
   AttributeList       resultList;
-  int                 i=0, j=0;
   int                 nodeFlag;
 
   *errorcode = PSET_OP_OK;
@@ -1785,7 +1839,6 @@ psetGetChildren(PsetHndl pseth, NameType nodeName, int* errorcode)
   PsetRootPtr         psetRoot;
   PsetPtr             pset;
   PsetNodePtr         psetNode;
-  int                 i=0, j=0;
   int                 nodeFlag;
 
   *errorcode = PSET_OP_OK;
@@ -1928,7 +1981,7 @@ psetDeleteteAttrList(PsetHndl pseth, AttrNameList nl)
   nvl = createAttributeList(cnt);
   nlPtr = nl;
   i = 0;
-  while (name = *nlPtr++) addAttribute(nvl, i++, name, NULL);
+  while ((name = *nlPtr++)) addAttribute(nvl, i++, name, NULL);
   return psetRootModAttrList(psetRoot, LDAP_MOD_DELETE, nvl);
 }
 
@@ -1944,7 +1997,6 @@ psetAddEntry(PsetHndl pseth, NameType parent, NameType name,
   char         *dn;
   int          ldaperror, i, cnt, nodeFlag, errorCode;
   char         absAttrName[PATH_MAX], **names, *filter;
-  ListNodePtr  attrList = NULL;
   AttributePtr nv;
   AttributeList nvlPtr;
 
@@ -1969,8 +2021,8 @@ psetAddEntry(PsetHndl pseth, NameType parent, NameType name,
   if (!(pset->info->ldapHolder) &&
       !(pset->fileRW)) return PSET_LOCAL_MODE;
 
-  if (nodePtr = psetNodeFindNode(parentPtr, pset->ld, absAttrName, &nodeFlag,
-                                 &errorCode)) {
+  if ((nodePtr = psetNodeFindNode(parentPtr, pset->ld, absAttrName, &nodeFlag,
+                                 &errorCode))) {
     return PSET_ENTRY_EXIST;
   }
 
@@ -2003,7 +2055,7 @@ psetAddEntry(PsetHndl pseth, NameType parent, NameType name,
 
     nvlPtr = initList;
     i = 2;
-    while (nv = *nvlPtr++)
+    while ((nv = *nvlPtr++))
       mods[i++] = createMod(nv->attrName, nv->attrVal, 0);
     mods[i] = NULL;
 
@@ -2098,171 +2150,188 @@ psetDeleteEntry(PsetHndl pseth, NameType name)
   return psetFileExportP(pset);
 }
 
-PR_IMPLEMENT(const char*)
-psetErrorString(int errorNum, char* lang)
+PR_IMPLEMENT(char*)
+psetErrorString(int errorNum, char* lang, char *buffer, size_t bufsize, int *rc)
 {
   char *acceptLang = lang;
-  const char* errorStr = NULL;
+  char* errorStr = NULL;
+
+  if (buffer) {
+      *buffer = '\0';
+  }
 
   if (!acceptLang) acceptLang = admutil_acceptLang;
 
   switch (errorNum) {
   case PSET_OP_OK:
     if (admutil_i18nResource) 
-      errorStr = res_getstring(admutil_i18nResource, DBT_pset_OP_OK, acceptLang);
+      errorStr = res_getstring(admutil_i18nResource, DBT_pset_OP_OK, acceptLang, buffer, bufsize, rc);
     if (errorStr) return errorStr;
-    else return "Operation OK";
+    else errorStr = "Operation OK";
     break;
   case  PSET_OP_FAIL:
     if (admutil_i18nResource) 
-      errorStr = res_getstring(admutil_i18nResource, DBT_pset_OP_FAIL, acceptLang);
+      errorStr = res_getstring(admutil_i18nResource, DBT_pset_OP_FAIL, acceptLang, buffer, bufsize, rc);
     if (errorStr) return errorStr;
-    else return "Operation failed";
+    else errorStr = "Operation failed";
     break;
   case  PSET_SYSTEM_ERR:
     if (admutil_i18nResource) 
-      errorStr = res_getstring(admutil_i18nResource, DBT_pset_SYSTEM_ERR, acceptLang);
+      errorStr = res_getstring(admutil_i18nResource, DBT_pset_SYSTEM_ERR, acceptLang, buffer, bufsize, rc);
     if (errorStr) return errorStr;
-    else return "System (OS/LDAP) related error";
+    else errorStr = "System (OS/LDAP) related error";
     break;
   case  PSET_ENV_ERR:
     if (admutil_i18nResource) 
-      errorStr = res_getstring(admutil_i18nResource, DBT_pset_ENV_ERR, acceptLang);
+      errorStr = res_getstring(admutil_i18nResource, DBT_pset_ENV_ERR, acceptLang, buffer, bufsize, rc);
     if (errorStr) return errorStr;
-    else return "Environment variable error";
+    else errorStr = "Environment variable error";
     break;
   case  PSET_ARGS_ERROR:
     if (admutil_i18nResource) 
-      errorStr = res_getstring(admutil_i18nResource, DBT_pset_ARGS_ERROR, acceptLang);
+      errorStr = res_getstring(admutil_i18nResource, DBT_pset_ARGS_ERROR, acceptLang, buffer, bufsize, rc);
     if (errorStr) return errorStr;
-    else return "Arguments error";
+    else errorStr = "Arguments error";
     break;
   case  PSET_NULL_HANDLE:
     if (admutil_i18nResource) 
-      errorStr = res_getstring(admutil_i18nResource, DBT_pset_NULL_HANDLE, acceptLang);
+      errorStr = res_getstring(admutil_i18nResource, DBT_pset_NULL_HANDLE, acceptLang, buffer, bufsize, rc);
     if (errorStr) return errorStr;
-    else return "Null handle";
+    else errorStr = "Null handle";
     break;
   case  PSET_LOCAL_MODE:
     if (admutil_i18nResource) 
-      errorStr = res_getstring(admutil_i18nResource, DBT_pset_LOCAL_MODE, acceptLang);
+      errorStr = res_getstring(admutil_i18nResource, DBT_pset_LOCAL_MODE, acceptLang, buffer, bufsize, rc);
     if (errorStr) return errorStr;
-    else return "Operated in local cache mode";
+    else errorStr = "Operated in local cache mode";
     break;
   case  PSET_LOCAL_OPEN_FAIL:
     if (admutil_i18nResource) 
-      errorStr = res_getstring(admutil_i18nResource, DBT_pset_LOCAL_OPEN_FAIL, acceptLang);
+      errorStr = res_getstring(admutil_i18nResource, DBT_pset_LOCAL_OPEN_FAIL, acceptLang, buffer, bufsize, rc);
     if (errorStr) return errorStr;
-    else return "Failed to open local cache";
+    else errorStr = "Failed to open local cache";
     break;
   case  PSET_AUTH_FAIL:
     if (admutil_i18nResource) 
-      errorStr = res_getstring(admutil_i18nResource, DBT_pset_AUTH_FAIL, acceptLang);
+      errorStr = res_getstring(admutil_i18nResource, DBT_pset_AUTH_FAIL, acceptLang, buffer, bufsize, rc);
     if (errorStr) return errorStr;
-    else return "Authentication failed";
+    else errorStr = "Authentication failed";
     break;
   case  PSET_ACCESS_FAIL:
     if (admutil_i18nResource) 
-      errorStr = res_getstring(admutil_i18nResource, DBT_pset_ACCESS_FAIL, acceptLang);
+      errorStr = res_getstring(admutil_i18nResource, DBT_pset_ACCESS_FAIL, acceptLang, buffer, bufsize, rc);
     if (errorStr) return errorStr;
-    else return "Access failed - improper permission";
+    else errorStr = "Access failed - improper permission";
     break;
   case  PSET_ENTRY_NOT_EXIST:
     if (admutil_i18nResource) 
-      errorStr = res_getstring(admutil_i18nResource, DBT_pset_ENTRY_NOT_EXIST, acceptLang);
+      errorStr = res_getstring(admutil_i18nResource, DBT_pset_ENTRY_NOT_EXIST, acceptLang, buffer, bufsize, rc);
     if (errorStr) return errorStr;
-    else return "Entry does not exist";
+    else errorStr = "Entry does not exist";
     break;
   case  PSET_ATTR_NOT_EXIST:
     if (admutil_i18nResource) 
-      errorStr = res_getstring(admutil_i18nResource, DBT_pset_ATTR_NOT_EXIST, acceptLang);
+      errorStr = res_getstring(admutil_i18nResource, DBT_pset_ATTR_NOT_EXIST, acceptLang, buffer, bufsize, rc);
     if (errorStr) return errorStr;
-    else return "Attribute does not exist";
+    else errorStr = "Attribute does not exist";
     break;
   case  PSET_ENTRY_EXIST:
     if (admutil_i18nResource) 
-      errorStr = res_getstring(admutil_i18nResource, DBT_pset_ENTRY_EXIST, acceptLang);
+      errorStr = res_getstring(admutil_i18nResource, DBT_pset_ENTRY_EXIST, acceptLang, buffer, bufsize, rc);
     if (errorStr) return errorStr;
-    else return "Entry exist";
+    else errorStr = "Entry exist";
     break;
   case  PSET_ATTR_EXIST:
     if (admutil_i18nResource) 
-      errorStr = res_getstring(admutil_i18nResource, DBT_pset_ATTR_EXIST, acceptLang);
+      errorStr = res_getstring(admutil_i18nResource, DBT_pset_ATTR_EXIST, acceptLang, buffer, bufsize, rc);
     if (errorStr) return errorStr;
-    else return "Attribute exist";
+    else errorStr = "Attribute exist";
     break;
   case  PSET_NOT_ENTRY:
     if (admutil_i18nResource) 
-      errorStr = res_getstring(admutil_i18nResource, DBT_pset_NOT_ENTRY, acceptLang);
+      errorStr = res_getstring(admutil_i18nResource, DBT_pset_NOT_ENTRY, acceptLang, buffer, bufsize, rc);
     if (errorStr) return errorStr;
-    else return "Not an entry";
+    else errorStr = "Not an entry";
     break;
   case  PSET_NOT_ATTR:
     if (admutil_i18nResource) 
-      errorStr = res_getstring(admutil_i18nResource, DBT_pset_NOT_ATTR, acceptLang);
+      errorStr = res_getstring(admutil_i18nResource, DBT_pset_NOT_ATTR, acceptLang, buffer, bufsize, rc);
     if (errorStr) return errorStr;
-    else return "Not an attribute";
+    else errorStr = "Not an attribute";
     break;
   case  PSET_NO_LDAP_HNDL:
     if (admutil_i18nResource) 
-      errorStr = res_getstring(admutil_i18nResource, DBT_pset_NO_LDAP_HNDL, acceptLang);
+      errorStr = res_getstring(admutil_i18nResource, DBT_pset_NO_LDAP_HNDL, acceptLang, buffer, bufsize, rc);
     if (errorStr) return errorStr;
-    else return "NULL LDAP Handler";
+    else errorStr = "NULL LDAP Handler";
     break;
   case  PSET_NO_DN:
     if (admutil_i18nResource) 
-      errorStr = res_getstring(admutil_i18nResource, DBT_pset_NO_DN, acceptLang);
+      errorStr = res_getstring(admutil_i18nResource, DBT_pset_NO_DN, acceptLang, buffer, bufsize, rc);
     if (errorStr) return errorStr;
-    else return "No Distinguished Name";
+    else errorStr = "No Distinguished Name";
     break;
   case  PSET_NO_DATA:
     if (admutil_i18nResource) 
-      errorStr = res_getstring(admutil_i18nResource, DBT_pset_NO_DATA, acceptLang);
+      errorStr = res_getstring(admutil_i18nResource, DBT_pset_NO_DATA, acceptLang, buffer, bufsize, rc);
     if (errorStr) return errorStr;
-    else return "No data";
+    else errorStr = "No data";
     break;
   case  PSET_NO_VALUE:
     if (admutil_i18nResource) 
-      errorStr = res_getstring(admutil_i18nResource, DBT_pset_NO_VALUE, acceptLang);
+      errorStr = res_getstring(admutil_i18nResource, DBT_pset_NO_VALUE, acceptLang, buffer, bufsize, rc);
     if (errorStr) return errorStr;
-    else return "No value";
+    else errorStr = "No value";
     break;
   case  PSET_NO_PARENT:
     if (admutil_i18nResource) 
-      errorStr = res_getstring(admutil_i18nResource, DBT_pset_NO_PARENT, acceptLang);
+      errorStr = res_getstring(admutil_i18nResource, DBT_pset_NO_PARENT, acceptLang, buffer, bufsize, rc);
     if (errorStr) return errorStr;
-    else return "No parent node";
+    else errorStr = "No parent node";
     break;
   case  PSET_PARTIAL_GET:
     if (admutil_i18nResource) 
-      errorStr = res_getstring(admutil_i18nResource, DBT_pset_PARTIAL_GET, acceptLang);
+      errorStr = res_getstring(admutil_i18nResource, DBT_pset_PARTIAL_GET, acceptLang, buffer, bufsize, rc);
     if (errorStr) return errorStr;
-    else return "Only get partial data";
+    else errorStr = "Only get partial data";
     break;
   case  PSET_PARTIAL_OP:
     if (admutil_i18nResource) 
-      errorStr = res_getstring(admutil_i18nResource, DBT_pset_PARTIAL_OP, acceptLang);
+      errorStr = res_getstring(admutil_i18nResource, DBT_pset_PARTIAL_OP, acceptLang, buffer, bufsize, rc);
     if (errorStr) return errorStr;
-    else return "Operation only success partially, some failed";
+    else errorStr = "Operation only success partially, some failed";
     break;
   case  PSET_ILLEGAL_OP:
     if (admutil_i18nResource) 
-      errorStr = res_getstring(admutil_i18nResource, DBT_pset_ILLEGAL_OP, acceptLang);
+      errorStr = res_getstring(admutil_i18nResource, DBT_pset_ILLEGAL_OP, acceptLang, buffer, bufsize, rc);
     if (errorStr) return errorStr;
-    else return "Illegal operation";
+    else errorStr = "Illegal operation";
     break;
   case  PSET_NOT_IMPLEMENT:
     if (admutil_i18nResource) 
-      errorStr = res_getstring(admutil_i18nResource, DBT_pset_NOT_IMPLEMENT, acceptLang);
+      errorStr = res_getstring(admutil_i18nResource, DBT_pset_NOT_IMPLEMENT, acceptLang, buffer, bufsize, rc);
     if (errorStr) return errorStr;
-    else return "Not implemented yet";
+    else errorStr = "Not implemented yet";
+    break;
+  case  PSET_ATTR_NOT_ALLOWED:
+    if (admutil_i18nResource) 
+      errorStr = res_getstring(admutil_i18nResource, DBT_pset_ATTR_NOT_ALLOWED, acceptLang, buffer, bufsize, rc);
+    if (errorStr) return errorStr;
+    else errorStr = "Attribute disallowed by entry objectclasses";
     break;
   default:
     if (admutil_i18nResource) 
-      errorStr = res_getstring(admutil_i18nResource, DBT_pset_UNKNOWN_ERROR_NO, acceptLang);
+      errorStr = res_getstring(admutil_i18nResource, DBT_pset_UNKNOWN_ERROR_NO, acceptLang, buffer, bufsize, rc);
     if (errorStr) return errorStr;
-    else return "Unknown Error Number";
+    else errorStr = "Unknown Error Number";
   }
+
+  if (buffer) {
+      PL_strncpyz(buffer, errorStr, bufsize);
+      return buffer;
+  }
+
+  return PL_strdup(errorStr);
 }
 
 /* Setting  up LDAP referal */
@@ -2380,6 +2449,8 @@ psetRecursiveReplicate(PsetHndl source, PsetHndl dest, NameType name, char *sour
 
   for(count=0; nodeObjectClass[count] != NULL; count++)
     addName(listName, count, nodeObjectClass[count]);
+  deleteValue(nodeObjectClass);
+  nodeObjectClass = NULL;
 
   count=0;
   temp_list = nodeAttrs;
@@ -2389,7 +2460,7 @@ psetRecursiveReplicate(PsetHndl source, PsetHndl dest, NameType name, char *sour
   temp_list = nodeAttrs;
   count=0;
   while(temp_list && (attrPtr = *temp_list++)) {
-    if(temp_attr_name = strrchr(attrPtr->attrName, '.'))
+    if ((temp_attr_name = strrchr(attrPtr->attrName, '.')))
       temp_attr_name++;
     else
       temp_attr_name = attrPtr->attrName;
@@ -2402,7 +2473,7 @@ psetRecursiveReplicate(PsetHndl source, PsetHndl dest, NameType name, char *sour
   /* install it in the dest tree */
 
   parent = PL_strdup(name);
-  if(temp_node_name = strrchr(parent, '.')) {
+  if ((temp_node_name = strrchr(parent, '.'))) {
     temp_node_name[0] = '\0';
     temp_node_name++;
   }
@@ -2432,7 +2503,7 @@ psetRecursiveReplicate(PsetHndl source, PsetHndl dest, NameType name, char *sour
   /* process the children */
 
   nodeChildren = psetGetChildren(source, name, &errorcode);
-  while(temp_node_name = *nodeChildren++) {
+  while ((temp_node_name = *nodeChildren++)) {
     rv = psetRecursiveReplicate(source, dest, temp_node_name, source_groupDN, dest_groupDN);
     if (rv != PSET_OP_OK) {
         return rv;
@@ -2487,6 +2558,8 @@ psetReplicateSIE(PsetHndl source, PsetHndl dest, char *source_groupDN, char *des
 
   for(count=0; nodeObjectClass[count] != NULL; count++)
     addName(listName, count, nodeObjectClass[count]);
+  deleteValue(nodeObjectClass);
+  nodeObjectClass = NULL;
 
   count=0;
   temp_list = nodeAttrs;

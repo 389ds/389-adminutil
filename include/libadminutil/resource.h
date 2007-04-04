@@ -20,7 +20,7 @@
 /*
  * resource.h
  *
- * $Id: resource.h,v 1.2 2005/12/06 18:38:31 nhosoi Exp $
+ * $Id: resource.h,v 1.3 2007/04/04 19:37:41 rmeggins Exp $
  */
 #ifndef _RESOURCE_H_
 #define _RESOURCE_H_
@@ -43,14 +43,6 @@ typedef struct
 	char *package;
     void *propset;
 } Resource;
-
-/* Set the search root for NLS property file
-   return: 1 - OK
-           0 - Failed
-   */
-PR_IMPLEMENT(int)
-res_init_path(const char* path);
-
 
 /* Initialization routine.  Checks for the existence of a resourcebundle
    with the default encoding -  
@@ -75,17 +67,71 @@ res_init_resource(const char* path, const char* package);
 	     For example, if you have Resdef(my_key, 1, "this is a test") in dbt*.h
 		 file for your source, your key will be my_key.  
 
-	return value: NULL if the property file cannot be located
-				  NULL if any memory allocation fails.
-				  const char* containing the string if all goes well.
+    If buffer is NULL, the return value will be allocated by malloc and must be free'd by
+    the caller.  Even in an error condition, a malloc'd empty string will be returned.
+    The value will be returned in buffer, if given.  buffer will be properly NULL terminated,
+    even if bufsize is not large enough to accomodate the entire string (i.e. it's truncated).
+    Buffer will always be NULL terminated, so that even if an error occurred, buffer will be
+    initialized to an empty string, so you do not have to worry about initializing it first.
+    If buffer is given, the return value will point to buffer, so that you can use the return
+    value directly:
+    char buf[BUFSIZE];
+    int rc = 0;
+    ...
+    fprintf(stderr, "Error: %s\n",
+    	    res_getstring(source, MY_ERROR_KEY, lang, buf, sizeof(buf), &rc));
+
+    The rc parameter may be used to determine if there was an overflow condition or some other error.
+    If rc == 0, the operation was successful.  If rc == 1, an overflow occurred - the given buffer was
+    too small to hold the contents.  If rc == -1 or some other value, some other error occurred, 
 */
-PR_IMPLEMENT(const char*) 
-res_getstring(Resource* source, char *key, char *accept_language);
+PR_IMPLEMENT(char*) 
+res_getstring(Resource* source, char *key, char *accept_language, char *buffer, size_t bufsize, int *rc);
 
 /* frees Resource* from initialization routine.
 */
 PR_IMPLEMENT(void)
 res_destroy_resource(Resource* to_destroy);
+
+/*
+  ----------------------------------------------------------------
+  res_find_and_init_resource
+
+  Initializes a property file path.  Looks for the package directory
+  in a variety of well known locations, in order, and stops after
+  the first successful attempt to stat the directory.
+  1) the given path, if any
+  2) the current working directory + "/property"
+  3) getenv("ADMINUTIL_CONF_DIR") + "/property"
+  It is expected that applications will have their default property
+  directory compiled in (via configure ; make) and that's what they
+  will pass in as their first argument.  The other path lookup stuff
+  is really for legacy apps or apps in which the user wants to change
+  the property directory at runtime.  The package argument may be
+  NULL, if path is already package specific e.g. /usr/share/adminutil,
+  in which case path should contain the .res files.
+  -----------------------------------------------------------------
+ */
+PR_IMPLEMENT(Resource*)
+res_find_and_init_resource(const char *path, const char *package);
+
+/********************/
+/* XP_AccLangList() */
+/********************/
+
+#define MAX_ACCEPT_LANGUAGE 16
+#define MAX_ACCEPT_LENGTH 18
+
+typedef char ACCEPT_LANGUAGE_LIST[MAX_ACCEPT_LANGUAGE][MAX_ACCEPT_LENGTH];
+
+/* Given an AcceptLanguage string in the HTTP_ACCEPT_LANGUAGE format, return
+   an array of languages, sorted by the quality values (if any).  If the given
+   string is empty, the list will consist of one value, "en", the default language.
+*/
+PR_EXTERN( int )
+XP_AccLangList(char* AcceptLanguage,
+               ACCEPT_LANGUAGE_LIST AcceptLanguageList);
+
 
 #ifdef __cplusplus
 }
@@ -141,7 +187,7 @@ typedef struct res_RESOURCE_GLOBAL
  
 #ifdef  RESOURCE_STR
 #define BEGIN_STR(argLibraryName) \
-                          RESOURCE_TABLE argLibraryName[] = { 0, #argLibraryName,
+                          res_RESOURCE_TABLE argLibraryName[] = { 0, #argLibraryName,
 #define ResDef(argToken,argID,argString) \
                           argID, argString,
 #define END_STR(argLibraryName) \

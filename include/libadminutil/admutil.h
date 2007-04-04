@@ -21,7 +21,7 @@
 /*
  * adminutil.h - prototypes for libadminutil
  *
- * $Id: admutil.h,v 1.5 2006/05/11 23:30:31 nhosoi Exp $
+ * $Id: admutil.h,v 1.6 2007/04/04 19:37:41 rmeggins Exp $
  */
 
 #ifndef __ADMUTIL_H__
@@ -54,6 +54,15 @@
 #ifndef BIG_LINE
 #define BIG_LINE 1024
 #endif
+
+/* This environment variable holds the name of the directory
+   containing adm.conf, admpw, and other
+   adminutil config files - if this env var is set,
+   IT WILL OVERRIDE NETSITE_ROOT AND FUNCTION ARGUMENTS to
+   functions such as admGetLocalAdmin and admldapBuildInfo
+   This was done to minimize coding changes to other modules.
+*/
+#define ADMINUTIL_CONFDIR_ENV_VAR "ADMINUTIL_CONF_DIR"
 
 /* safs/cgi.h */
 
@@ -90,6 +99,8 @@ addName(AttrNameList nl, int index, NameType name);
 PR_IMPLEMENT(void)
 deleteAttrNameList(AttrNameList nl);
 
+PR_IMPLEMENT(void)
+deleteValue(ValueType val);
 
 typedef AttributePtr* AttributeList;
 PR_IMPLEMENT(AttributeList)
@@ -116,9 +127,25 @@ admutil_uuencode(unsigned char *src, unsigned char *dst, int srclen);
 
 typedef void* AdmldapInfo;
 
+PR_IMPLEMENT(int)
+admldapWriteInfoFile(AdmldapInfo info);
+
+/*
+ * Just read the ldap information from the file, without also opening a connection
+ */
+PR_IMPLEMENT(AdmldapInfo)
+admldapBuildInfoOnly(char* configRoot, int *errorcode);
+
+/*
+ * Read the ldap info, open a connection, and bind, and specify a callback function
+ * that returns the ldap password
+ */
 PR_IMPLEMENT(AdmldapInfo)
 admldapBuildInfoCbk(char* configRoot, char* (*cbk)(),  int *errorcode);
 
+/*
+ * Read the ldap info, open a connection, and bind
+ */
 PR_IMPLEMENT(AdmldapInfo)
 admldapBuildInfo(char* configRoot, int *errorcode);
 
@@ -135,10 +162,10 @@ PR_IMPLEMENT(int)
 admldapGetSecurity(AdmldapInfo info);
 
 PR_IMPLEMENT(char*)
-admldapGetCertDBFile(AdmldapInfo info);
+admldapGetSecurityDir(AdmldapInfo info);
 
-PR_IMPLEMENT(char*)
-admldapGetKeyDBFile(AdmldapInfo info);
+PR_IMPLEMENT(int)
+admldapSetSecurityDir(AdmldapInfo info, const char *securityDir);
 
 PR_IMPLEMENT(char*)
 admldapGetBaseDN(AdmldapInfo info);
@@ -158,8 +185,44 @@ admldapGetLDAPHndl(AdmldapInfo info);
 PR_IMPLEMENT(char *)
 admldapGetDirectoryURL(AdmldapInfo info);
 
+PR_IMPLEMENT(int)
+admldapSetDirectoryUrl(AdmldapInfo info, const char *ldapurl);
+
+PR_IMPLEMENT(int)
+admldapSetSIEDN(AdmldapInfo info, const char *sieDN);
+
+PR_IMPLEMENT(int)
+admldapSetISIEDN(AdmldapInfo info, const char *isieDN);
+
 PR_IMPLEMENT(char *)
 admldapGetUserDN(AdmldapInfo info, char *uid);
+
+PR_IMPLEMENT(char *)
+admldapGetSysUser(AdmldapInfo info);
+
+PR_IMPLEMENT(char *)
+admldapGetSysGroup(AdmldapInfo info);
+
+PR_IMPLEMENT(char*)
+admldapGetAdminDomain(AdmldapInfo info);
+
+PR_IMPLEMENT(char*)
+admldapGetExpressRefreshRate(AdmldapInfo info);
+
+PR_IMPLEMENT(char*)
+admldapGetExpressCGITimeout(AdmldapInfo info);
+
+PR_IMPLEMENT(char*)
+admldapGetLdapStart(AdmldapInfo info);
+
+PR_IMPLEMENT(char*)
+admldapGetConfigFileName(AdmldapInfo info);
+
+PR_IMPLEMENT(char*)
+admldapGetAdmpwFilePath(AdmldapInfo info);
+
+PR_IMPLEMENT(char*)
+admldapGetLocalAdminName(AdmldapInfo info);
 
 #define UG_OP_OK  0
 #define UG_NO_SSL_SUPPORT 1
@@ -418,73 +481,6 @@ PR_IMPLEMENT(void) compress_spaces(char *source);
 /* Compresses spaces and replaces commas with an or list */
 /* form_post.c */
 PR_IMPLEMENT(char) * compress_and_replace(char *source);
-
-/****************************************************************************/
-/*                                                                          */
-/* Migrate cron_conf related stuff to libadminutil                          */
-/*                                                                          */
-/****************************************************************************/
-
-/* read and write to cron.conf, cron_conf.c */
-/* Alex Feygin, 3/22/96                     */
-typedef struct cron_conf_obj
-{
-  char *name;
-  char *command;
-  char *dir;
-  char *user;
-  char *start_time;
-  char *days;
-} 
-cron_conf_obj;
- 
-typedef struct cron_conf_list
-{
-  char *name;
-  cron_conf_obj *obj;
-  struct cron_conf_list *next;
-} 
-cron_conf_list;
- 
-/* Reads cron.conf to a null terminated list of cron_conf_objects; returns
-   0 if unable to do a read; 1 otherwise */
-PR_IMPLEMENT(int) cron_conf_read();
- 
-/* gets a cron object, NULL if it doesnt exist */
-PR_IMPLEMENT(cron_conf_obj) *cron_conf_get(char *name);
- 
-/* returns a NULL-terminated cron_conf_list of all the cron conf objects */
-PR_IMPLEMENT(cron_conf_list) *cron_conf_get_list();
- 
-/* Creates a cron conf object; all these args get STRDUP'd in the function
-   so make sure to free up the space later if need be */
-PR_IMPLEMENT(cron_conf_obj) *cron_conf_create_obj(char *name, char *command,
-						 char *dir,  char *user, 
-						 char *start_time, char *days);
- 
-/* Puts a cron conf object into list or updates it if it already in there.
-   Returns either the object passed or the object in there already;
-   cco may be FREE'd during this operation so if you need the object
-   back, call it like so:
-   
-   cco = cron_conf_set(cco->name, cco);  
- 
-   calling cron_conf_set with a NULL cco will cause the 'name' object
-   to be deleted.
-*/
-PR_IMPLEMENT(cron_conf_obj) *cron_conf_set(char *name, cron_conf_obj *cco);
- 
-/* write out current list of cron_conf_objects to cron.conf file */
-PR_IMPLEMENT(void) cron_conf_write();
- 
-/* free all cron conf data structures */
-PR_IMPLEMENT(void) cron_conf_free();
-
-/****************************************************************************/
-/*                                                                          */
-/* End of cron_conf related stuff                                           */
-/*                                                                          */
-/****************************************************************************/
 
 #ifdef __cplusplus
 }

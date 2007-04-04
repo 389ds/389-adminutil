@@ -20,7 +20,7 @@
 /*
  * disadm.h
  *
- * $Id: distadm.h,v 1.3 2005/12/06 18:38:31 nhosoi Exp $
+ * $Id: distadm.h,v 1.4 2007/04/04 19:37:41 rmeggins Exp $
  */
 #ifndef __DISTADM_H__
 #define __DISTADM_H__
@@ -52,11 +52,6 @@ extern "C" {
 #ifndef ADM_SIEPWD_STRING
 #define ADM_SIEPWD_STRING "SIEPWD: "
 #endif
-
-/* Initialize libadminutil, for setting up libnls relsted stuff only 
-   Used by non-CGI situation */
-PR_IMPLEMENT(int) 
-ADMUTIL_InitSimple(char* sr, char* lang);
 
 /* Initialize libadminutil.  Should be called by EVERY CGI. */
 /* util.c */

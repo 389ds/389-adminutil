@@ -32,9 +32,9 @@ getServerDNList(AdmldapInfo info)
 {
   char        *domainDN = NULL, *isie = NULL, *sie = NULL;
   char        *ptr = NULL, *adminName = NULL;
+  char        *host = NULL, *siepwd = NULL;
   PsetHndl    domainPset;
   int         errorCode;
-  ListNodePtr dnList=NULL, node=NULL;
   AttrNameList  nl;
 
   isie = admldapGetISIEDN(info);
@@ -63,11 +63,13 @@ getServerDNList(AdmldapInfo info)
   adminName++;
 
   /* Use domainDN to create a pset */
-  domainPset = psetRealCreate(admldapGetHost(info),
+  host = admldapGetHost(info);
+  siepwd = admldapGetSIEPWD(info);
+  domainPset = psetRealCreate(host,
 			      admldapGetPort(info),
 			      domainDN,
 			      sie,
-			      admldapGetSIEPWD(info),
+			      siepwd,
 			      NULL,
 			      &errorCode);
 
@@ -75,14 +77,20 @@ getServerDNList(AdmldapInfo info)
 
   nl = retrieveSIEs(domainPset, domainDN, adminName);
 
-  psetDelete(domainPset);  /* free sie, domainDN, internally */
+  psetDelete(domainPset);
   if (isie) PR_Free(isie);
+  if (sie) PR_Free(sie);
+  if (domainDN) PR_Free(domainDN);
+  if (host) PR_Free(host);
+  if (siepwd) PR_Free(siepwd);
   return nl;
 
 err:
   if (isie) PR_Free(isie);
   if (sie) PR_Free(sie);
   if (domainDN) PR_Free(domainDN);
+  if (host) PR_Free(host);
+  if (siepwd) PR_Free(siepwd);
   return NULL;
 }
 
@@ -98,12 +106,12 @@ retrieveSIEs(PsetHndl domainPset, char* domainDN, char *adminName)
   if (errorCode) return NULL;
 
   nl = childrenList;
-  while (name = *nl++) {
+  while ((name = *nl++)) {
     if (strcasecmp(name, adminName)) {
       sieList = psetGetChildren(domainPset, name, &errorCode);
       nl1 = sieList;
       isieLen = PL_strlen(name);
-      while (sieName = *nl1++) {
+      while ((sieName = *nl1++)) {
 	attrName = sieName+isieLen+1;
 	if (strcasecmp(attrName, "tasks")) {
 	  sieDN = attrName2dn(sieName, domainDN);
@@ -136,39 +144,48 @@ retrieveSIEs(PsetHndl domainPset, char* domainDN, char *adminName)
 PR_IMPLEMENT(AttributeList)
 getInstalledServerDNList(AdmldapInfo info)
 {
-  char          *domainDN, *isie;
-  PsetHndl      domainPset;
-  AttributeList resultList;
-  int           errorCode;
+  char          *domainDN = NULL, *isie = NULL, *sie = NULL;
+  char          *host = NULL, *siepwd = NULL;
+  PsetHndl      domainPset = NULL;
+  AttributeList resultList = NULL;
+  int           errorCode = 0;
 
   isie = admldapGetISIEDN(info);
 
   domainDN=strchr(isie, ',');
-  if (!domainDN) return NULL;
+  if (!domainDN) goto done;
 
   domainDN++;
 
   while (*domainDN == ' ' &&  *domainDN != '\0') domainDN++;
 
-  if (*domainDN == '\0') return NULL;
+  if (*domainDN == '\0') goto done;
 
   /* Use domainDN to create a pset */
 
-  domainPset = psetRealCreate(admldapGetHost(info),
+  host = admldapGetHost(info);
+  sie = admldapGetSIEDN(info);
+  siepwd = admldapGetSIEPWD(info);
+  domainPset = psetRealCreate(host,
 			      admldapGetPort(info),
 			      domainDN,
-			      admldapGetSIEDN(info),
-			      admldapGetSIEPWD(info),
+			      sie,
+			      siepwd,
 			      NULL,
 			      &errorCode);
 
-  if (!domainPset) return NULL;
+  if (!domainPset) goto done;
 
   resultList = retrieveISIEs(domainPset, domainDN);
+
+done:
   psetDelete(domainPset);
+  PL_strfree(host);
+  PL_strfree(sie);
+  PL_strfree(siepwd);
+  PL_strfree(isie);
 
   return resultList;
-
 }
 
 PR_IMPLEMENT(AttributeList)
@@ -177,7 +194,6 @@ retrieveISIEs(PsetHndl domainPset, char* domainDN)
   char          *name;
   int           errorCode, i, cnt = 0;
   ListNodePtr   dnList=NULL, node=NULL;
-  char          dn[1024], attrName[256];
   AttributeList resultList = NULL;
   AttrNameList  childrenList, nl;
   char          *nickName;
@@ -186,16 +202,20 @@ retrieveISIEs(PsetHndl domainPset, char* domainDN)
   if (errorCode) return NULL;
 
   nl = childrenList;
-  while (name = *nl++) {
-    PR_snprintf (attrName, sizeof(attrName), "%s.nsNickName", name);
+  while ((name = *nl++)) {
+    char *attrName = PR_smprintf("%s.nsNickName", name);
     nickName = psetGetAttrSingleValue(domainPset, attrName, &errorCode);
     if (nickName) {
-      PR_snprintf (dn, sizeof(dn), "cn=%s, %s", name, domainDN);
-      node = createListNode(nickName, PL_strdup(dn), 1);
+      ValueType val;
+      char *dn = PR_smprintf("cn=%s, %s", name, domainDN);
+      val = (ValueType)PR_Calloc(2, sizeof(char *));
+      val[0] = dn;
+      node = createListNode(nickName, val, 1);
       if (dnList)  listCat(dnList, node);
       else dnList = node;
       PR_Free(nickName);
     }
+    PR_smprintf_free(attrName);
   }
   deleteAttrNameList(childrenList);
 
