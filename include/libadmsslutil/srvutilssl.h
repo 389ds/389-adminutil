@@ -20,7 +20,7 @@
 /*
  * srvutilssl.h
  *
- * $Id: srvutilssl.h,v 1.2 2005/12/06 18:38:37 nhosoi Exp $
+ * $Id: srvutilssl.h,v 1.3 2007/05/08 19:13:25 rmeggins Exp $
  */
 
 #ifndef __SRVUTILSSL_H__
@@ -37,6 +37,10 @@ getServerDNListSSL(AdmldapInfo info);
 
 PR_IMPLEMENT(AttributeList)
 getInstalledServerDNListSSL(AdmldapInfo info);
+
+/* return the SIE DN for the given server */
+PR_IMPLEMENT(char *)
+findSIEDNByIDSSL(AdmldapInfo info, const char *serverID);
 
 #ifdef __cplusplus
 }

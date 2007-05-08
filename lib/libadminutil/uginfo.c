@@ -85,6 +85,7 @@ admldapGetUserDirectoryInfo(LDAP *ld, char* targetDN, char** directoryURL,
                                  0, 
                                  &result)) 
       != LDAP_SUCCESS ) {
+    ldap_msgfree(result);
 #ifdef LDAP_DEBUG
     ldap_perror(ld, "ldap_search_s");
 #endif
@@ -104,6 +105,7 @@ admldapGetUserDirectoryInfo(LDAP *ld, char* targetDN, char** directoryURL,
   if (ldap_count_entries(ld, result) == 0) {
     /* error return : entry does not exist */
     *error_code =  UG_ENTRY_NOT_EXIST;
+    ldap_msgfree(result);
     return 0;
   }
 
@@ -128,10 +130,10 @@ admldapGetUserDirectoryInfo(LDAP *ld, char* targetDN, char** directoryURL,
       } else {
         PR_snprintf(buffer, sizeof(buffer), "%s %s", directoryURLVals[0], s[0]);
       }
-      ldap_value_free(s);
     } else {
       PR_snprintf(buffer, sizeof(buffer), "%s", directoryURLVals[0]);
     }
+    ldap_value_free(s);
     
     *directoryURL = PL_strdup(buffer);
     ldap_value_free(directoryURLVals);
@@ -149,6 +151,7 @@ admldapGetUserDirectoryInfo(LDAP *ld, char* targetDN, char** directoryURL,
     ldap_value_free(directoryInfoRefVals);
   }
   
+  ldap_msgfree(result);
   return 1;
   
 }
@@ -158,20 +161,20 @@ admldapGetAdmGroupUGDN(char* sieDN)
 {
   char**  dnList;
   int    dnLen = 0;
-  char   dnbuf[1024];
+  char   *dnbuf = NULL;
 
   dnList = ldap_explode_dn(sieDN, 0);
-  while (dnList[dnLen]) dnLen++;
+  while (dnList && dnList[dnLen]) dnLen++;
 
-  if (dnLen <5) return NULL;
-  PR_snprintf(dnbuf, sizeof(dnbuf),
-              "%s,%s,%s,%s", 
+  if (dnLen >= 5) {
+    dnbuf = PR_smprintf("%s,%s,%s,%s", 
               dnList[dnLen-4],
               dnList[dnLen-3],
               dnList[dnLen-2],
               dnList[dnLen-1]);
-
-  return PL_strdup(dnbuf);
+  }
+  ldap_value_free(dnList);
+  return dnbuf;
 }
 
 static char*
@@ -179,18 +182,19 @@ admldapGetDomainUGDN(char* sieDN)
 {
   char**  dnList;
   int    dnLen = 0;
-  char   dnbuf[1024];
+  char   *dnbuf = NULL;
 
   dnList = ldap_explode_dn(sieDN, 0);
-  while (dnList[dnLen]) dnLen++;
+  while (dnList && dnList[dnLen]) dnLen++;
 
-  if (dnLen < 3) return NULL;
-  PR_snprintf(dnbuf, sizeof(dnbuf),
-              "cn=UserDirectory, ou=Global Preferences,%s,%s", 
+  if (dnLen >= 3) {
+    dnbuf = PR_smprintf("cn=UserDirectory, ou=Global Preferences,%s,%s", 
               dnList[dnLen-2],
               dnList[dnLen-1]);
+  }
+  ldap_value_free(dnList);
 
-  return PL_strdup(dnbuf);
+  return dnbuf;
 }
 
 

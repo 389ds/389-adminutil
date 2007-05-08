@@ -29,16 +29,42 @@
 #include "libadminutil/admutil.h"
 #include "libadminutil/srvutil.h"
 
+static void
+dump_pset_node(PsetHndl pset, char *nodeName)
+{
+    char buf[BUFSIZ];
+    int rval = 0;
+    AttributeList iter;
+    AttributePtr attrPtr = NULL;
+    AttributeList nodeAttrs = psetGetAllAttrsACI(pset, nodeName, &rval);
+
+    fprintf(stderr, "pset operation returned [%d: %s]\n", rval, psetErrorString(rval, NULL, buf, sizeof(buf), NULL));
+    if (!nodeAttrs) {
+        goto localdone;
+    }
+
+    iter = nodeAttrs;
+    while (attrPtr = *iter++) {
+        char *p = NULL;
+        int ii = 0;
+        for (p = attrPtr->attrVal[0]; attrPtr->attrVal && attrPtr->attrVal[ii];
+             p = attrPtr->attrVal[++ii]) {
+            fprintf(stderr, "%s: %s\n", attrPtr->attrName, attrPtr->attrVal[ii]);
+        }            
+    }
+
+localdone:
+    deleteAttributeList(nodeAttrs);
+
+    return;
+}
+
 main(int ac, char **av)
 {
     int _ai=ADMUTIL_Init();
     PsetHndl pset = NULL;
     char *configdir = NULL;
     int rval = 0;
-    AttributeList nodeAttrs = NULL;
-    AttributeList iter = NULL;
-    char *nodeName = NULL;
-    AttributePtr attrPtr = NULL;
     char buf[BUFSIZ];
 
     if (ac > 1) {
@@ -55,53 +81,25 @@ main(int ac, char **av)
 
     pset = psetCreate("slapd-localhost", configdir, NULL, NULL, &rval);
     fprintf(stderr, "pset operation returned [%d: %s]\n", rval, psetErrorString(rval, NULL, buf, sizeof(buf), NULL));
-    if (!pset || rval) {
+    if (!pset || (rval && (rval != PSET_LOCAL_OPEN_FAIL))) { /* no local file for slapd - OK */
         goto done;
     }
 
-    nodeName = PL_strdup("");
+    dump_pset_node(pset, "");
+    dump_pset_node(pset, "configuration");
 
-    nodeAttrs = psetGetAllAttrsACI(pset, nodeName, &rval);
+    psetDelete(pset);
+    pset = psetCreate(NULL, configdir, NULL, NULL, &rval); /* admin-serv */
     fprintf(stderr, "pset operation returned [%d: %s]\n", rval, psetErrorString(rval, NULL, buf, sizeof(buf), NULL));
-    if (!nodeAttrs) {
+    if (!pset || (rval && (rval != PSET_LOCAL_OPEN_FAIL))) { /* no local file for slapd - OK */
         goto done;
     }
 
-    iter = nodeAttrs;
-    while (attrPtr = *iter++) {
-        char *p = NULL;
-        int ii = 0;
-        for (p = attrPtr->attrVal[0]; attrPtr->attrVal && attrPtr->attrVal[ii];
-             p = attrPtr->attrVal[++ii]) {
-            fprintf(stderr, "%s: %s\n", attrPtr->attrName, attrPtr->attrVal[ii]);
-        }            
-    }
-    deleteAttributeList(nodeAttrs);
-    nodeAttrs = NULL;
-
-    PL_strfree(nodeName);
-    nodeName = PL_strdup("configuration");
-
-    nodeAttrs = psetGetAllAttrsACI(pset, nodeName, &rval);
-    fprintf(stderr, "pset operation returned [%d: %s]\n", rval, psetErrorString(rval, NULL, buf, sizeof(buf), NULL));
-    if (!nodeAttrs) {
-        goto done;
-    }
-
-    iter = nodeAttrs;
-    while (attrPtr = *iter++) {
-        char *p = NULL;
-        int ii = 0;
-        for (p = attrPtr->attrVal[0]; attrPtr->attrVal && attrPtr->attrVal[ii];
-             p = attrPtr->attrVal[++ii]) {
-            fprintf(stderr, "%s: %s\n", attrPtr->attrName, attrPtr->attrVal[ii]);
-        }            
-    }
+    dump_pset_node(pset, "");
+    dump_pset_node(pset, "configuration");
 
 done:
-    deleteAttributeList(nodeAttrs);
     psetDelete(pset);
     free(configdir);
-    PL_strfree(nodeName);
     exit(rval);
 }

@@ -71,7 +71,7 @@ main(int ac, char **av)
         fprintf(stdout, "%s: securitydir: %s\n", *av, securitydir);
     }
 
-    rval = ADMSSL_InitSimple(configdir, securitydir);
+    rval = ADMSSL_InitSimple(configdir, securitydir, 0);
     if (rval) {
         fprintf(stderr, "ADMSSL_InitSimple(%s,%s) failed: %d\n", configdir, securitydir, rval);
         exit(1);

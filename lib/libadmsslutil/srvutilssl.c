@@ -145,3 +145,35 @@ err:
 
 }
 
+#define IS_A_DELIMITER(x) ((x == ',') || (x == ' ') || (x == '+') || (x == '\0'))
+
+PR_IMPLEMENT(char *)
+findSIEDNByIDSSL(AdmldapInfo info, const char *serverID)
+{
+  char *retval = NULL;
+  AttrNameList nl = getServerDNListSSL(info);
+
+  if (nl) {
+    size_t len = strlen(serverID);
+    AttrNameList nlptr = nl;
+    while (retval = *nlptr++) {
+      /* nl is a list of DNs like this:
+	 cn=slapd-foo, ...
+	 cn=slapd-bar,...
+	 cn=admin-serv-localhost,
+	 ...
+	 serverID is the value of the cn - we have to look for the trailing
+	 delimiter to distinguish between slapd-foo slapd-foo2
+      */
+      if ((len <= strlen(retval+3)) &&
+	  !PL_strncasecmp(retval+3, serverID, len) &&
+	  (IS_A_DELIMITER(retval[3+len]))) {
+	retval = PL_strdup(retval);
+	break;
+      }
+    }
+    deleteAttrNameList(nl);
+  }
+
+  return retval;
+}

@@ -20,7 +20,7 @@
 /*
  * admsslutil.h
  *
- * $Id: admsslutil.h,v 1.3 2007/04/04 19:37:46 rmeggins Exp $
+ * $Id: admsslutil.h,v 1.4 2007/05/08 19:13:25 rmeggins Exp $
  */
 
 #ifndef __ADMSSLUTIL_H__
@@ -55,13 +55,13 @@ admldapSetDomainUserDirectoryCGI(AdmldapInfo info,
 				 int* error_code);
 
 
-void MC_sslSecmodInit(char *path);
-
+/* force means init NSS even if SSL is not being used - for hashing, etc. */
 PR_IMPLEMENT(int)
-ADMSSL_Init(AdmldapInfo info, char *securitydir);
+ADMSSL_Init(AdmldapInfo info, char *securitydir, int force);
 
+/* force means init NSS even if SSL is not being used - for hashing, etc. */
 PR_IMPLEMENT(int)
-ADMSSL_InitSimple(char *configdir, char *securitydir);
+ADMSSL_InitSimple(char *configdir, char *securitydir, int force);
 
 char *ADM_GetPassword(char *prompt);
 
@@ -70,7 +70,6 @@ char *ADM_GetPassword_wHelp(char *prompt, const char *helpURL);
 #endif
 
 void set_security(PsetHndl pset, 
-		  char *securitydir, /* where security files (key/cert db) may be found */
 		  char *configdir, /* where config files may be found */
           char *security); /* on or off */
 

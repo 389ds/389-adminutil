@@ -192,7 +192,7 @@ res_getstring(Resource* resource, char *key, char *locale, char *buffer, size_t 
                 there may be truncation/overflow - see below */
              msglen = (int32_t)bufsize;
              u_strToUTF8(buffer, msglen, &msglen, umsg, umsglen, &status);
-             buffer[bufsize] = '\0'; /* ensure null termination */
+             buffer[bufsize-1] = '\0'; /* ensure null termination */
          } else {
              /* Get first the required buffer size */
              u_strToUTF8(NULL, 0, &msglen, umsg, umsglen, &status);
@@ -204,7 +204,10 @@ res_getstring(Resource* resource, char *key, char *locale, char *buffer, size_t 
                      /* now the real conversion with allocated buffer */
                      u_strToUTF8((char*)result, msglen+1, &msglen, umsg, umsglen, &status);
                      if (!U_SUCCESS(status)) {
+                         PR_Free(result);
                          result = NULL;
+                     } else {
+                         result[msglen] = '\0';
                      }
                  }
              }

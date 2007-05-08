@@ -2,6 +2,7 @@ version: 1
 
 # entry-id: 1
 dn: o=NetscapeRoot
+nsUniqueId: 5131a203-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: organization
 o: NetscapeRoot
@@ -9,13 +10,13 @@ creatorsName: cn=directory manager
 modifiersName: cn=directory manager
 createTimestamp: 20070307172853Z
 modifyTimestamp: 20070307172853Z
-nsUniqueId: 5131a203-1dd211b2-8008e98c-0e470000
 aci: (targetattr="*")(version 3.0; acl "Enable Configuration Administrator Group modification"; allow (all) groupdn="ldap:///cn=Configuration Administrators, ou=Groups, ou=TopologyManagement, o=NetscapeRoot";)
 aci: (targetattr="*")(targetfilter=(o=NetscapeRoot))(version 3.0; acl "Default anonymous access"; allow (read, search) userdn="ldap:///anyone";)
 aci: (targetattr="*")(version 3.0; acl "Enable Group Expansion"; allow (read, search, compare) groupdnattr="uniquemember";)
 
 # entry-id: 2
 dn: ou=TopologyManagement, o=NetscapeRoot
+nsUniqueId: 5131a204-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: organizationalunit
 ou: TopologyManagement
@@ -24,11 +25,11 @@ creatorsName: cn=directory manager
 modifiersName: cn=directory manager
 createTimestamp: 20070307172853Z
 modifyTimestamp: 20070307172853Z
-nsUniqueId: 5131a204-1dd211b2-8008e98c-0e470000
 aci: (targetattr!="userPassword")(version 3.0; acl "Enable anonymous access"; allow (read, search, compare)userdn="ldap:///anyone";)
 
 # entry-id: 3
 dn: ou=Groups, ou=TopologyManagement, o=NetscapeRoot
+nsUniqueId: 5131a205-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: organizationalunit
 ou: Groups
@@ -37,10 +38,10 @@ creatorsName: cn=directory manager
 modifiersName: cn=directory manager
 createTimestamp: 20070307172853Z
 modifyTimestamp: 20070307172853Z
-nsUniqueId: 5131a205-1dd211b2-8008e98c-0e470000
 
 # entry-id: 4
 dn: ou=Administrators, ou=TopologyManagement, o=NetscapeRoot
+nsUniqueId: 5131a206-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: organizationalunit
 ou: Administrators
@@ -49,10 +50,10 @@ creatorsName: cn=directory manager
 modifiersName: cn=directory manager
 createTimestamp: 20070307172853Z
 modifyTimestamp: 20070307172853Z
-nsUniqueId: 5131a206-1dd211b2-8008e98c-0e470000
 
 # entry-id: 5
 dn: cn=Configuration Administrators, ou=Groups, ou=TopologyManagement, o=NetscapeRoot
+nsUniqueId: 5131a207-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: groupofuniquenames
 cn: Configuration Administrators
@@ -60,11 +61,11 @@ creatorsName: cn=directory manager
 modifiersName: cn=directory manager
 createTimestamp: 20070307172853Z
 modifyTimestamp: 20070307172853Z
-nsUniqueId: 5131a207-1dd211b2-8008e98c-0e470000
 uniqueMember: uid=admin,ou=Administrators, ou=TopologyManagement, o=NetscapeRoot
 
 # entry-id: 6
 dn: uid=admin, ou=Administrators, ou=TopologyManagement, o=NetscapeRoot
+nsUniqueId: 5131a208-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: person
 objectClass: organizationalperson
@@ -79,10 +80,10 @@ creatorsName: cn=directory manager
 modifiersName: cn=directory manager
 createTimestamp: 20070307172853Z
 modifyTimestamp: 20070307172853Z
-nsUniqueId: 5131a208-1dd211b2-8008e98c-0e470000
 
 # entry-id: 7
 dn: ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a209-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: organizationalunit
 objectClass: nsadmindomain
@@ -93,11 +94,11 @@ creatorsName: cn=directory manager
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172853Z
 modifyTimestamp: 20070307172952Z
-nsUniqueId: 5131a209-1dd211b2-8008e98c-0e470000
 aci: (targetattr=*)(targetfilter=(ou=localdomain))(version 3.0; acl "Enable anonymous access"; allow(read,search) userdn="ldap:///anyone";)
 
 # entry-id: 8
 dn: ou=Global Preferences, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a20a-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: organizationalunit
 ou: Global Preferences
@@ -105,12 +106,12 @@ creatorsName: cn=directory manager
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172853Z
 modifyTimestamp: 20070307174048Z
-nsUniqueId: 5131a20a-1dd211b2-8008e98c-0e470000
 aci: (targetattr=*)(version 3.0; acl "Enable anonymous access"; allow(read,search) userdn="ldap:///anyone";)
 description: Default branch for Fedora Server Products Global Preferences
 
 # entry-id: 9
 dn: ou=Host Preferences, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a20b-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: organizationalunit
 ou: Host Preferences
@@ -118,10 +119,10 @@ creatorsName: cn=directory manager
 modifiersName: cn=directory manager
 createTimestamp: 20070307172853Z
 modifyTimestamp: 20070307172853Z
-nsUniqueId: 5131a20b-1dd211b2-8008e98c-0e470000
 
 # entry-id: 10
 dn: cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a20c-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: nsHost
 objectClass: groupOfUniqueNames
@@ -134,11 +135,11 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172853Z
 modifyTimestamp: 20070307172853Z
-nsUniqueId: 5131a20c-1dd211b2-8008e98c-0e470000
 uniqueMember: cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
 
 # entry-id: 11
 dn: cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a20d-1dd211b2-8008e98c-0e470000
 objectClass: nsAdminGroup
 objectClass: groupOfUniqueNames
 objectClass: nsDirectoryInfo
@@ -154,12 +155,12 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172853Z
 modifyTimestamp: 20070307172854Z
-nsUniqueId: 5131a20d-1dd211b2-8008e98c-0e470000
 uniqueMember: cn=Fedora Directory Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
 uniqueMember: cn=Fedora Administration Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
 
 # entry-id: 12
 dn: cn=Fedora Directory Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a20e-1dd211b2-8008e98c-0e470000
 objectClass: nsApplication
 objectClass: groupOfUniqueNames
 objectClass: top
@@ -178,13 +179,13 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172853Z
 modifyTimestamp: 20070307172853Z
-nsUniqueId: 5131a20e-1dd211b2-8008e98c-0e470000
 uniqueMember: cn=slapd-localhost, cn=Fedora Directory Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
 nsServerMigrationClassname: com.netscape.admin.dirserv.task.MigrateCreate@ds11.jar@cn=admin-serv-localhost, cn=Fedora Administration Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
 nsServerCreationClassname: com.netscape.admin.dirserv.task.MigrateCreate@ds11.jar@cn=admin-serv-localhost, cn=Fedora Administration Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
 
 # entry-id: 13
 dn: cn=slapd-localhost, cn=Fedora Directory Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a20f-1dd211b2-8008e98c-0e470000
 objectClass: netscapeServer
 objectClass: nsDirectoryServer
 objectClass: nsResourceRef
@@ -213,10 +214,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172853Z
 modifyTimestamp: 20070307172853Z
-nsUniqueId: 5131a20f-1dd211b2-8008e98c-0e470000
 
 # entry-id: 14
 dn: cn=configuration,cn=slapd-localhost, cn=Fedora Directory Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a210-1dd211b2-8008e98c-0e470000
 objectClass: nsResourceRef
 objectClass: nsAdminObject
 objectClass: nsDirectoryInfo
@@ -230,10 +231,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172853Z
 modifyTimestamp: 20070307172853Z
-nsUniqueId: 5131a210-1dd211b2-8008e98c-0e470000
 
 # entry-id: 15
 dn: cn=Tasks, cn=slapd-localhost, cn=Fedora Directory Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a211-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: nsResourceRef
 cn: Tasks
@@ -241,10 +242,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172853Z
 modifyTimestamp: 20070307172853Z
-nsUniqueId: 5131a211-1dd211b2-8008e98c-0e470000
 
 # entry-id: 16
 dn: cn=Operation, cn=Tasks, cn=slapd-localhost, cn=Fedora Directory Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a212-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: nstaskgroup
 nsTaskLabel: Operation Tasks Group
@@ -253,10 +254,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172853Z
 modifyTimestamp: 20070307172853Z
-nsUniqueId: 5131a212-1dd211b2-8008e98c-0e470000
 
 # entry-id: 17
 dn: cn=task summary, cn=Operation, cn=Tasks, cn=slapd-localhost, cn=Fedora Directory Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a213-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: nsConfig
 description: start stop restart Backup Restore KeyCert Authenticate CompleteImport CompleteExport
@@ -265,10 +266,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172853Z
 modifyTimestamp: 20070307172853Z
-nsUniqueId: 5131a213-1dd211b2-8008e98c-0e470000
 
 # entry-id: 18
 dn: cn=start, cn=Operation, cn=Tasks, cn=slapd-localhost, cn=Fedora Directory Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a214-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: nstask
 objectClass: nsAdminObject
@@ -279,10 +280,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172853Z
 modifyTimestamp: 20070307172853Z
-nsUniqueId: 5131a214-1dd211b2-8008e98c-0e470000
 
 # entry-id: 19
 dn: cn=stop, cn=Operation, cn=Tasks, cn=slapd-localhost, cn=Fedora Directory Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a215-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: nstask
 objectClass: nsAdminObject
@@ -293,10 +294,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172853Z
 modifyTimestamp: 20070307172853Z
-nsUniqueId: 5131a215-1dd211b2-8008e98c-0e470000
 
 # entry-id: 20
 dn: cn=restart, cn=Operation, cn=Tasks, cn=slapd-localhost, cn=Fedora Directory Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a216-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: nstask
 objectClass: nsAdminObject
@@ -307,10 +308,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172853Z
 modifyTimestamp: 20070307172853Z
-nsUniqueId: 5131a216-1dd211b2-8008e98c-0e470000
 
 # entry-id: 21
 dn: cn=Backup, cn=operation, cn=Tasks, cn=slapd-localhost, cn=Fedora Directory Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a217-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: nstask
 objectClass: nsAdminObject
@@ -321,10 +322,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172853Z
 modifyTimestamp: 20070307172853Z
-nsUniqueId: 5131a217-1dd211b2-8008e98c-0e470000
 
 # entry-id: 22
 dn: cn=Restore, cn=operation, cn=Tasks, cn=slapd-localhost, cn=Fedora Directory Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a218-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: nstask
 objectClass: nsAdminObject
@@ -335,10 +336,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172853Z
 modifyTimestamp: 20070307172853Z
-nsUniqueId: 5131a218-1dd211b2-8008e98c-0e470000
 
 # entry-id: 23
 dn: cn=KeyCert, cn=operation, cn=Tasks, cn=slapd-localhost, cn=Fedora Directory Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a219-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: nstask
 objectClass: nsAdminObject
@@ -348,10 +349,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172854Z
 modifyTimestamp: 20070307172854Z
-nsUniqueId: 5131a219-1dd211b2-8008e98c-0e470000
 
 # entry-id: 24
 dn: cn=Authenticate, cn=operation, cn=Tasks, cn=slapd-localhost, cn=Fedora Directory Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a21a-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: nstask
 objectClass: nsAdminObject
@@ -361,10 +362,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172854Z
 modifyTimestamp: 20070307172854Z
-nsUniqueId: 5131a21a-1dd211b2-8008e98c-0e470000
 
 # entry-id: 25
 dn: cn=CompleteImport, cn=operation, cn=Tasks, cn=slapd-localhost, cn=Fedora Directory Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a21b-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: nstask
 objectClass: nsAdminObject
@@ -374,10 +375,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172854Z
 modifyTimestamp: 20070307172854Z
-nsUniqueId: 5131a21b-1dd211b2-8008e98c-0e470000
 
 # entry-id: 26
 dn: cn=CompleteExport, cn=operation, cn=Tasks, cn=slapd-localhost, cn=Fedora Directory Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a21c-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: nstask
 objectClass: nsAdminObject
@@ -387,10 +388,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172854Z
 modifyTimestamp: 20070307172854Z
-nsUniqueId: 5131a21c-1dd211b2-8008e98c-0e470000
 
 # entry-id: 27
 dn: cn=Export, cn=operation, cn=Tasks, cn=slapd-localhost, cn=Fedora Directory Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a21d-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: nstask
 objectClass: nsAdminObject
@@ -400,10 +401,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172854Z
 modifyTimestamp: 20070307172854Z
-nsUniqueId: 5131a21d-1dd211b2-8008e98c-0e470000
 
 # entry-id: 28
 dn: cn=Import, cn=operation, cn=Tasks, cn=slapd-localhost, cn=Fedora Directory Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a21e-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: nstask
 objectClass: nsAdminObject
@@ -413,10 +414,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172854Z
 modifyTimestamp: 20070307172854Z
-nsUniqueId: 5131a21e-1dd211b2-8008e98c-0e470000
 
 # entry-id: 29
 dn: cn=ViewLog, cn=operation, cn=Tasks, cn=slapd-localhost, cn=Fedora Directory Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a21f-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: nstask
 objectClass: nsAdminObject
@@ -426,10 +427,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172854Z
 modifyTimestamp: 20070307172854Z
-nsUniqueId: 5131a21f-1dd211b2-8008e98c-0e470000
 
 # entry-id: 30
 dn: cn=ListBackups, cn=operation, cn=Tasks, cn=slapd-localhost, cn=Fedora Directory Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a220-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: nstask
 objectClass: nsAdminObject
@@ -439,10 +440,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172854Z
 modifyTimestamp: 20070307172854Z
-nsUniqueId: 5131a220-1dd211b2-8008e98c-0e470000
 
 # entry-id: 31
 dn: cn=Remove, cn=operation, cn=Tasks, cn=slapd-localhost, cn=Fedora Directory Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a221-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: nstask
 objectClass: nsAdminObject
@@ -452,10 +453,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172854Z
 modifyTimestamp: 20070307172854Z
-nsUniqueId: 5131a221-1dd211b2-8008e98c-0e470000
 
 # entry-id: 32
 dn: cn=CreateVLVIndex, cn=operation, cn=Tasks, cn=slapd-localhost, cn=Fedora Directory Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a222-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: nstask
 objectClass: nsAdminObject
@@ -465,10 +466,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172854Z
 modifyTimestamp: 20070307172854Z
-nsUniqueId: 5131a222-1dd211b2-8008e98c-0e470000
 
 # entry-id: 33
 dn: cn=AddIndex, cn=operation, cn=Tasks, cn=slapd-localhost, cn=Fedora Directory Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a223-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: nstask
 objectClass: nsAdminObject
@@ -478,10 +479,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172854Z
 modifyTimestamp: 20070307172854Z
-nsUniqueId: 5131a223-1dd211b2-8008e98c-0e470000
 
 # entry-id: 34
 dn: cn=SNMPCtrl, cn=operation, cn=Tasks, cn=slapd-localhost, cn=Fedora Directory Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a224-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: nstask
 objectClass: nsAdminObject
@@ -491,10 +492,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172854Z
 modifyTimestamp: 20070307172854Z
-nsUniqueId: 5131a224-1dd211b2-8008e98c-0e470000
 
 # entry-id: 35
 dn: cn=Tasks, cn=Fedora Directory Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a225-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: nsResourceRef
 cn: Tasks
@@ -502,10 +503,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172854Z
 modifyTimestamp: 20070307172854Z
-nsUniqueId: 5131a225-1dd211b2-8008e98c-0e470000
 
 # entry-id: 36
 dn: cn=Operation, cn=Tasks, cn=Fedora Directory Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a226-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: nstaskgroup
 nsTaskLabel: Operation Tasks Group
@@ -514,10 +515,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172854Z
 modifyTimestamp: 20070307172854Z
-nsUniqueId: 5131a226-1dd211b2-8008e98c-0e470000
 
 # entry-id: 37
 dn: cn=Migrate, cn=Operation, cn=Tasks, cn=Fedora Directory Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a227-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: nstask
 objectClass: nsAdminObject
@@ -527,10 +528,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172854Z
 modifyTimestamp: 20070307172854Z
-nsUniqueId: 5131a227-1dd211b2-8008e98c-0e470000
 
 # entry-id: 38
 dn: cn=Create, cn=Operation, cn=Tasks, cn=Fedora Directory Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a228-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: nstask
 objectClass: nsAdminObject
@@ -540,10 +541,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172854Z
 modifyTimestamp: 20070307172854Z
-nsUniqueId: 5131a228-1dd211b2-8008e98c-0e470000
 
 # entry-id: 39
 dn: cn=GetConfigInfo, cn=Operation, cn=Tasks, cn=Fedora Directory Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a229-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: nstask
 objectClass: nsAdminObject
@@ -553,10 +554,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172854Z
 modifyTimestamp: 20070307172854Z
-nsUniqueId: 5131a229-1dd211b2-8008e98c-0e470000
 
 # entry-id: 40
 dn: cn=MigrateLocalDB, cn=Operation, cn=Tasks, cn=Fedora Directory Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a22a-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: nstask
 objectClass: nsAdminObject
@@ -566,10 +567,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172854Z
 modifyTimestamp: 20070307172854Z
-nsUniqueId: 5131a22a-1dd211b2-8008e98c-0e470000
 
 # entry-id: 41
 dn: ou=Admin, ou=Global Preferences, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a22b-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: organizationalUnit
 objectClass: extensibleObject
@@ -579,10 +580,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172854Z
 modifyTimestamp: 20070307174048Z
-nsUniqueId: 5131a22b-1dd211b2-8008e98c-0e470000
 
 # entry-id: 42
 dn: ou=4.0, ou=Admin, ou=Global Preferences, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a22c-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: organizationalunit
 objectClass: extensibleObject
@@ -592,10 +593,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172854Z
 modifyTimestamp: 20070307174048Z
-nsUniqueId: 5131a22c-1dd211b2-8008e98c-0e470000
 
 # entry-id: 43
 dn: cn=ResourceEditorExtension, ou=4.0, ou=Admin, ou=Global Preferences, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a22d-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: nsResourceRef
 objectClass: extensibleObject
@@ -605,10 +606,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172854Z
 modifyTimestamp: 20070307174048Z
-nsUniqueId: 5131a22d-1dd211b2-8008e98c-0e470000
 
 # entry-id: 44
 dn: cn=nsroledefinition, cn=ResourceEditorExtension, ou=4.0, ou=Admin, ou=Global Preferences, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a22e-1dd211b2-8008e98c-0e470000
 cn: nsroledefinition
 objectClass: top
 objectClass: extensibleObject
@@ -623,10 +624,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172854Z
 modifyTimestamp: 20070307174048Z
-nsUniqueId: 5131a22e-1dd211b2-8008e98c-0e470000
 
 # entry-id: 45
 dn: cn=cossuperdefinition, cn=ResourceEditorExtension, ou=4.0, ou=Admin, ou=Global Preferences, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a22f-1dd211b2-8008e98c-0e470000
 cn: cossuperdefinition
 objectClass: top
 objectClass: extensibleObject
@@ -641,10 +642,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172854Z
 modifyTimestamp: 20070307174048Z
-nsUniqueId: 5131a22f-1dd211b2-8008e98c-0e470000
 
 # entry-id: 46
 dn: cn=UserDirectory, ou=Global Preferences, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a230-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: nsDirectoryInfo
 cn: UserDirectory
@@ -654,10 +655,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172854Z
 modifyTimestamp: 20070307172854Z
-nsUniqueId: 5131a230-1dd211b2-8008e98c-0e470000
 
 # entry-id: 47
 dn: cn=Fedora Administration Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a238-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: nsApplication
 objectClass: groupOfUniqueNames
@@ -676,11 +677,11 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172854Z
 modifyTimestamp: 20070307172854Z
-nsUniqueId: 5131a238-1dd211b2-8008e98c-0e470000
 uniqueMember: cn=admin-serv-localhost, cn=Fedora Administration Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
 
 # entry-id: 48
 dn: cn=admin-serv-localhost, cn=Fedora Administration Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a239-1dd211b2-8008e98c-0e470000
 passwordExpirationTime: 20380118031417
 objectClass: top
 objectClass: netscapeServer
@@ -701,10 +702,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172854Z
 modifyTimestamp: 20070307172854Z
-nsUniqueId: 5131a239-1dd211b2-8008e98c-0e470000
 
 # entry-id: 49
 dn: cn=configuration, cn=admin-serv-localhost, cn=Fedora Administration Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a23a-1dd211b2-8008e98c-0e470000
 objectClass: nsConfig
 objectClass: nsAdminConfig
 objectClass: nsAdminObject
@@ -714,16 +715,16 @@ cn: Configuration
 nsServerPort: 32348
 nsSuiteSpotUser: root
 nsServerAddress:
-nsAdminEnableEnduser: on
-nsAdminEnableDSGW: on
+nsAdminEnableEnduser: new value
+nsAdminEnableDSGW: new value
 nsDirectoryInfoRef: cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
 nsAdminUsers: admin-serv/config/admpw
 nsErrorLog: admin-serv/logs/error
 nsPidLog: admin-serv/logs/pid
 nsAccessLog: admin-serv/logs/access
-nsAdminCacheLifetime: 600
-nsAdminAccessHosts: *.localdomain
-nsAdminAccessAddresses: *
+nsAdminCacheLifetime: new value
+nsAdminAccessHosts: new value
+nsAdminAccessAddresses: new value
 nsAdminOneACLDir: adminacl
 aci: (targetattr=*)(version 3.0; acl "Enable delegated admin to access configuration"; allow (read,search) groupdn="ldap:///cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot";)
 aci: (targetattr=*)(version 3.0; acl "Enable Server configuration"; allow (all) groupdn="ldap:///cn=admin-serv-localhost, cn=Fedora Administration Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot";)
@@ -732,11 +733,11 @@ nsClassname: com.netscape.management.admserv.AdminServer@admserv70.jar@cn=admin-
 creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172854Z
-modifyTimestamp: 20070307172854Z
-nsUniqueId: 5131a23a-1dd211b2-8008e98c-0e470000
+modifyTimestamp: 20070418172330Z
 
 # entry-id: 50
 dn: cn=Tasks, cn=admin-serv-localhost, cn=Fedora Administration Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a23b-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: nsResourceRef
 cn: Tasks
@@ -744,10 +745,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172854Z
 modifyTimestamp: 20070307172854Z
-nsUniqueId: 5131a23b-1dd211b2-8008e98c-0e470000
 
 # entry-id: 51
 dn: cn=Operation, cn=Tasks, cn=admin-serv-localhost, cn=Fedora Administration Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a23c-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: nstaskgroup
 nsTaskLabel: Operation Tasks Group
@@ -756,10 +757,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172854Z
 modifyTimestamp: 20070307172854Z
-nsUniqueId: 5131a23c-1dd211b2-8008e98c-0e470000
 
 # entry-id: 52
 dn: cn=Stop, cn=Operation, cn=Tasks, cn=admin-serv-localhost, cn=Fedora Administration Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a23d-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: nstask
 objectClass: nsAdminObject
@@ -771,10 +772,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172854Z
 modifyTimestamp: 20070307172854Z
-nsUniqueId: 5131a23d-1dd211b2-8008e98c-0e470000
 
 # entry-id: 53
 dn: cn=Restart, cn=Operation, cn=Tasks, cn=admin-serv-localhost, cn=Fedora Administration Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a23e-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: nstask
 objectClass: nsAdminObject
@@ -786,10 +787,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172854Z
 modifyTimestamp: 20070307172854Z
-nsUniqueId: 5131a23e-1dd211b2-8008e98c-0e470000
 
 # entry-id: 54
 dn: cn=Authenticate, cn=Operation, cn=Tasks, cn=admin-serv-localhost, cn=Fedora Administration Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a23f-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: nstask
 nsHelpRef: admin/userauth.html
@@ -799,10 +800,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172854Z
 modifyTimestamp: 20070307172854Z
-nsUniqueId: 5131a23f-1dd211b2-8008e98c-0e470000
 
 # entry-id: 55
 dn: cn=ListOldServers, cn=Operation, cn=Tasks, cn=admin-serv-localhost, cn=Fedora Administration Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a240-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: nstask
 objectClass: nsAdminObject
@@ -812,10 +813,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172854Z
 modifyTimestamp: 20070307172854Z
-nsUniqueId: 5131a240-1dd211b2-8008e98c-0e470000
 
 # entry-id: 56
 dn: cn=StartConfigDS, cn=Operation, cn=Tasks, cn=admin-serv-localhost, cn=Fedora Administration Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a241-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: nstask
 nsExecRef: start_config_ds
@@ -824,10 +825,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172854Z
 modifyTimestamp: 20070307172854Z
-nsUniqueId: 5131a241-1dd211b2-8008e98c-0e470000
 
 # entry-id: 57
 dn: cn=MigrateConfig, cn=Operation, cn=Tasks, cn=admin-serv-localhost, cn=Fedora Administration Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a242-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: nstask
 objectClass: nsAdminObject
@@ -837,10 +838,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172854Z
 modifyTimestamp: 20070307172854Z
-nsUniqueId: 5131a242-1dd211b2-8008e98c-0e470000
 
 # entry-id: 58
 dn: cn=MergeConfig, cn=Operation, cn=Tasks, cn=admin-serv-localhost, cn=Fedora Administration Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a243-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: nstask
 objectClass: nsAdminObject
@@ -850,10 +851,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172854Z
 modifyTimestamp: 20070307172854Z
-nsUniqueId: 5131a243-1dd211b2-8008e98c-0e470000
 
 # entry-id: 59
 dn: cn=StatusPing, cn=Operation, cn=Tasks, cn=admin-serv-localhost, cn=Fedora Administration Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a244-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: nstask
 objectClass: nsAdminObject
@@ -864,10 +865,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172854Z
 modifyTimestamp: 20070307172854Z
-nsUniqueId: 5131a244-1dd211b2-8008e98c-0e470000
 
 # entry-id: 60
 dn: cn=Configuration, cn=Tasks, cn=admin-serv-localhost, cn=Fedora Administration Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a245-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: nstaskgroup
 nsTaskLabel: Configuration Tasks Group
@@ -876,10 +877,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172854Z
 modifyTimestamp: 20070307172854Z
-nsUniqueId: 5131a245-1dd211b2-8008e98c-0e470000
 
 # entry-id: 61
 dn: cn=ServerSetup, cn=configuration, cn=Tasks, cn=admin-serv-localhost, cn=Fedora Administration Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a246-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: nstask
 objectClass: nsAdminObject
@@ -890,10 +891,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172854Z
 modifyTimestamp: 20070307172854Z
-nsUniqueId: 5131a246-1dd211b2-8008e98c-0e470000
 
 # entry-id: 62
 dn: cn=DirectorySetup, cn=configuration, cn=Tasks, cn=admin-serv-localhost, cn=Fedora Administration Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a247-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: nstask
 objectClass: nsAdminObject
@@ -903,10 +904,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172854Z
 modifyTimestamp: 20070307172854Z
-nsUniqueId: 5131a247-1dd211b2-8008e98c-0e470000
 
 # entry-id: 63
 dn: cn=UGDirectorySetup, cn=configuration, cn=Tasks, cn=admin-serv-localhost, cn=Fedora Administration Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a248-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: nstask
 objectClass: nsAdminObject
@@ -916,10 +917,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172854Z
 modifyTimestamp: 20070307172854Z
-nsUniqueId: 5131a248-1dd211b2-8008e98c-0e470000
 
 # entry-id: 64
 dn: cn=AccessSetup, cn=configuration, cn=Tasks, cn=admin-serv-localhost, cn=Fedora Administration Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a249-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: nstask
 objectClass: nsAdminObject
@@ -929,10 +930,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172854Z
 modifyTimestamp: 20070307172854Z
-nsUniqueId: 5131a249-1dd211b2-8008e98c-0e470000
 
 # entry-id: 65
 dn: cn=Logging, cn=configuration, cn=Tasks, cn=admin-serv-localhost, cn=Fedora Administration Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a24a-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: nstask
 objectClass: nsAdminObject
@@ -944,10 +945,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172854Z
 modifyTimestamp: 20070307172854Z
-nsUniqueId: 5131a24a-1dd211b2-8008e98c-0e470000
 
 # entry-id: 66
 dn: cn=SecurityOp, cn=configuration, cn=Tasks, cn=admin-serv-localhost, cn=Fedora Administration Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a24b-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: nstask
 objectClass: nsAdminObject
@@ -957,10 +958,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172854Z
 modifyTimestamp: 20070307172854Z
-nsUniqueId: 5131a24b-1dd211b2-8008e98c-0e470000
 
 # entry-id: 67
 dn: cn=CertSetup, cn=configuration, cn=Tasks, cn=admin-serv-localhost, cn=Fedora Administration Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a24c-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: nstask
 objectClass: nsAdminObject
@@ -971,10 +972,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172854Z
 modifyTimestamp: 20070307172854Z
-nsUniqueId: 5131a24c-1dd211b2-8008e98c-0e470000
 
 # entry-id: 68
 dn: cn=SSLActivate, cn=configuration, cn=Tasks, cn=admin-serv-localhost, cn=Fedora Administration Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a24d-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: nstask
 objectClass: nsAdminObject
@@ -985,10 +986,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172854Z
 modifyTimestamp: 20070307172854Z
-nsUniqueId: 5131a24d-1dd211b2-8008e98c-0e470000
 
 # entry-id: 69
 dn: cn=ReadLog, cn=configuration, cn=Tasks, cn=admin-serv-localhost, cn=Fedora Administration Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a24e-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: nstask
 objectClass: nsAdminObject
@@ -999,10 +1000,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172854Z
 modifyTimestamp: 20070307172854Z
-nsUniqueId: 5131a24e-1dd211b2-8008e98c-0e470000
 
 # entry-id: 70
 dn: cn=HTMLAdmin, cn=configuration, cn=Tasks, cn=admin-serv-localhost, cn=Fedora Administration Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a24f-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: nstask
 objectClass: nsAdminObject
@@ -1013,10 +1014,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172854Z
 modifyTimestamp: 20070307172854Z
-nsUniqueId: 5131a24f-1dd211b2-8008e98c-0e470000
 
 # entry-id: 71
 dn: cn=StatPingServ, cn=configuration, cn=Tasks, cn=admin-serv-localhost, cn=Fedora Administration Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a250-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: nstask
 objectClass: nsAdminObject
@@ -1027,10 +1028,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172854Z
 modifyTimestamp: 20070307172854Z
-nsUniqueId: 5131a250-1dd211b2-8008e98c-0e470000
 
 # entry-id: 72
 dn: cn=ViewData, cn=configuration, cn=Tasks, cn=admin-serv-localhost, cn=Fedora Administration Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a251-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: nstask
 objectClass: nsAdminObject
@@ -1041,10 +1042,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172854Z
 modifyTimestamp: 20070307172854Z
-nsUniqueId: 5131a251-1dd211b2-8008e98c-0e470000
 
 # entry-id: 73
 dn: cn=ViewLog, cn=configuration, cn=Tasks, cn=admin-serv-localhost, cn=Fedora Administration Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a252-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: nstask
 objectClass: nsAdminObject
@@ -1055,10 +1056,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172854Z
 modifyTimestamp: 20070307172854Z
-nsUniqueId: 5131a252-1dd211b2-8008e98c-0e470000
 
 # entry-id: 74
 dn: cn=MonReplication, cn=configuration, cn=Tasks, cn=admin-serv-localhost, cn=Fedora Administration Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a253-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: nstask
 objectClass: nsAdminObject
@@ -1069,10 +1070,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172854Z
 modifyTimestamp: 20070307172854Z
-nsUniqueId: 5131a253-1dd211b2-8008e98c-0e470000
 
 # entry-id: 75
 dn: cn=repl-monitor-cgi.pl, cn=configuration, cn=Tasks, cn=admin-serv-localhost, cn=Fedora Administration Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a254-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: nstask
 objectClass: nsAdminObject
@@ -1083,10 +1084,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172854Z
 modifyTimestamp: 20070307172854Z
-nsUniqueId: 5131a254-1dd211b2-8008e98c-0e470000
 
 # entry-id: 76
 dn: cn=Commands, cn=admin-serv-localhost, cn=Fedora Administration Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a255-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: nsResourceRef
 cn: Commands
@@ -1094,10 +1095,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172854Z
 modifyTimestamp: 20070307172854Z
-nsUniqueId: 5131a255-1dd211b2-8008e98c-0e470000
 
 # entry-id: 77
 dn: cn=sync-task-sie-data, cn=Commands, cn=admin-serv-localhost, cn=Fedora Administration Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a256-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: nstask
 nsHelpRef: admin/sync-task-sie-data.html
@@ -1107,10 +1108,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172854Z
 modifyTimestamp: 20070307172854Z
-nsUniqueId: 5131a256-1dd211b2-8008e98c-0e470000
 
 # entry-id: 78
 dn: cn=change-sie-password, cn=Commands, cn=admin-serv-localhost, cn=Fedora Administration Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a257-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: nstask
 nsExecRef: runtime
@@ -1119,10 +1120,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172854Z
 modifyTimestamp: 20070307172854Z
-nsUniqueId: 5131a257-1dd211b2-8008e98c-0e470000
 
 # entry-id: 79
 dn: ou=UserPreferences, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a258-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: organizationalUnit
 ou: UserPreferences
@@ -1131,10 +1132,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172854Z
 modifyTimestamp: 20070307172854Z
-nsUniqueId: 5131a258-1dd211b2-8008e98c-0e470000
 
 # entry-id: 80
 dn: cn=Common, ou=Global Preferences, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a259-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: nsResourceRef
 objectClass: nsGlobalParameters
@@ -1152,10 +1153,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172854Z
 modifyTimestamp: 20070307172854Z
-nsUniqueId: 5131a259-1dd211b2-8008e98c-0e470000
 
 # entry-id: 81
 dn: cn=Client, ou=Admin, ou=Global Preferences, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a25a-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: nsResourceRef
 objectClass: nsAdminGlobalParameters
@@ -1180,10 +1181,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172854Z
 modifyTimestamp: 20070307172854Z
-nsUniqueId: 5131a25a-1dd211b2-8008e98c-0e470000
 
 # entry-id: 82
 dn: cn=PublicViews, ou=4.0, ou=Admin, ou=Global Preferences, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a25b-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: nsAdminConsoleUser
 cn: PublicViews
@@ -1192,10 +1193,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172854Z
 modifyTimestamp: 20070307172854Z
-nsUniqueId: 5131a25b-1dd211b2-8008e98c-0e470000
 
 # entry-id: 83
 dn: cn=CustomView, ou=4.0, ou=Admin, ou=Global Preferences, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a25c-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: nsResourceRef
 cn: CustomView
@@ -1203,10 +1204,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172854Z
 modifyTimestamp: 20070307172854Z
-nsUniqueId: 5131a25c-1dd211b2-8008e98c-0e470000
 
 # entry-id: 84
 dn: cn=inetorgPerson, cn=ResourceEditorExtension, ou=4.0, ou=Admin, ou=Global Preferences, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a25d-1dd211b2-8008e98c-0e470000
 cn: inetorgPerson
 objectClass: nsResourceRef
 objectClass: nsAdminResourceEditorExtension
@@ -1223,10 +1224,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172854Z
 modifyTimestamp: 20070307172854Z
-nsUniqueId: 5131a25d-1dd211b2-8008e98c-0e470000
 
 # entry-id: 85
 dn: cn=organizationalPerson, cn=ResourceEditorExtension, ou=4.0, ou=Admin, ou=Global Preferences, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a25e-1dd211b2-8008e98c-0e470000
 cn: organizationalPerson
 objectClass: nsResourceRef
 objectClass: nsAdminResourceEditorExtension
@@ -1241,10 +1242,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172854Z
 modifyTimestamp: 20070307172854Z
-nsUniqueId: 5131a25e-1dd211b2-8008e98c-0e470000
 
 # entry-id: 86
 dn: cn=groupofuniquenames, cn=ResourceEditorExtension, ou=4.0, ou=Admin, ou=Global Preferences, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a25f-1dd211b2-8008e98c-0e470000
 cn: groupofuniquenames
 objectClass: nsResourceRef
 objectClass: nsAdminResourceEditorExtension
@@ -1260,10 +1261,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172854Z
 modifyTimestamp: 20070307172854Z
-nsUniqueId: 5131a25f-1dd211b2-8008e98c-0e470000
 
 # entry-id: 87
 dn: cn=organizationalunit, cn=ResourceEditorExtension, ou=4.0, ou=Admin, ou=Global Preferences, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a260-1dd211b2-8008e98c-0e470000
 cn: organizationalunit
 objectClass: nsResourceRef
 objectClass: nsAdminResourceEditorExtension
@@ -1277,10 +1278,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172854Z
 modifyTimestamp: 20070307172854Z
-nsUniqueId: 5131a260-1dd211b2-8008e98c-0e470000
 
 # entry-id: 88
 dn: cn=defaultObjectClassesContainer, ou=4.0, ou=Admin, ou=Global Preferences, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a261-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: nsResourceRef
 cn: DefaultObjectClassesContainer
@@ -1288,10 +1289,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172854Z
 modifyTimestamp: 20070307172854Z
-nsUniqueId: 5131a261-1dd211b2-8008e98c-0e470000
 
 # entry-id: 89
 dn: cn=user, cn=defaultObjectClassesContainer, ou=4.0, ou=Admin, ou=Global Preferences, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a262-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: nsResourceRef
 objectClass: nsdefaultObjectClasses
@@ -1304,10 +1305,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172854Z
 modifyTimestamp: 20070307172854Z
-nsUniqueId: 5131a262-1dd211b2-8008e98c-0e470000
 
 # entry-id: 90
 dn: cn=group, cn=defaultObjectClassesContainer, ou=4.0, ou=Admin, ou=Global Preferences, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a263-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: nsResourceRef
 objectClass: nsdefaultObjectClasses
@@ -1318,10 +1319,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172854Z
 modifyTimestamp: 20070307172854Z
-nsUniqueId: 5131a263-1dd211b2-8008e98c-0e470000
 
 # entry-id: 91
 dn: cn=ou, cn=defaultObjectClassesContainer, ou=4.0, ou=Admin, ou=Global Preferences, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a264-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: nsResourceRef
 objectClass: nsdefaultObjectClasses
@@ -1332,10 +1333,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172854Z
 modifyTimestamp: 20070307172854Z
-nsUniqueId: 5131a264-1dd211b2-8008e98c-0e470000
 
 # entry-id: 92
 dn: cn=topologyplugin, ou=4.0, ou=Admin, ou=Global Preferences, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a265-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: nsResourceRef
 objectClass: extensibleObject
@@ -1345,10 +1346,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172854Z
 modifyTimestamp: 20070307172854Z
-nsUniqueId: 5131a265-1dd211b2-8008e98c-0e470000
 
 # entry-id: 93
 dn: cn=defaultplugin, cn=topologyplugin, ou=4.0, ou=Admin, ou=Global Preferences, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a266-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: nstopologyplugin
 objectClass: extensibleObject
@@ -1360,10 +1361,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172854Z
 modifyTimestamp: 20070307172854Z
-nsUniqueId: 5131a266-1dd211b2-8008e98c-0e470000
 
 # entry-id: 94
 dn: ou="uid=admin, ou=Administrators, ou=TopologyManagement, o=NetscapeRoot",ou=UserPreferences, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a267-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: organizationalUnit
 aci: (targetattr=*)(version 3.0; acl "UserDNControl"; allow (all) userdnattr="creatorsname";)
@@ -1372,10 +1373,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172916Z
 modifyTimestamp: 20070307172916Z
-nsUniqueId: 5131a267-1dd211b2-8008e98c-0e470000
 
 # entry-id: 95
 dn: cn=UI,ou=4.0, ou=admin, ou=Global Preferences, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a268-1dd211b2-8008e98c-0e470000
 cn: UI
 objectClass: top
 objectClass: nsAdminConsoleUser
@@ -1383,10 +1384,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172916Z
 modifyTimestamp: 20070307172916Z
-nsUniqueId: 5131a268-1dd211b2-8008e98c-0e470000
 
 # entry-id: 96
 dn: ou=Console,ou="uid=admin, ou=Administrators, ou=TopologyManagement, o=NetscapeRoot",ou=UserPreferences, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a269-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: organizationalUnit
 ou: Console
@@ -1394,10 +1395,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172916Z
 modifyTimestamp: 20070307172916Z
-nsUniqueId: 5131a269-1dd211b2-8008e98c-0e470000
 
 # entry-id: 97
 dn: ou=4.0,ou=Console,ou="uid=admin, ou=Administrators, ou=TopologyManagement, o=NetscapeRoot",ou=UserPreferences, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a26a-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: organizationalUnit
 ou: 4.0
@@ -1405,10 +1406,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172916Z
 modifyTimestamp: 20070307172916Z
-nsUniqueId: 5131a26a-1dd211b2-8008e98c-0e470000
 
 # entry-id: 98
 dn: cn=General,ou=4.0,ou=Console,ou="uid=admin, ou=Administrators, ou=TopologyManagement, o=NetscapeRoot",ou=UserPreferences, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a26b-1dd211b2-8008e98c-0e470000
 cn: General
 objectClass: top
 objectClass: nsAdminConsoleUser
@@ -1416,11 +1417,11 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172916Z
 modifyTimestamp: 20070307174343Z
-nsUniqueId: 5131a26b-1dd211b2-8008e98c-0e470000
 nsPreference:: IwojV2VkIE1hciAwNyAxMDo0Mzo0NCBNU1QgMjAwNwpXaWR0aD03NTAKU2hvd1N0YXR1c0Jhcj10cnVlClNob3dCYW5uZXJCYXI9dHJ1ZQpZPTE4NQpYPTIwMwpIZWlnaHQ9NTMwCg==
 
 # entry-id: 99
 dn: cn=Fonts,ou=4.0,ou=Console,ou="uid=admin, ou=Administrators, ou=TopologyManagement, o=NetscapeRoot",ou=UserPreferences, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a26c-1dd211b2-8008e98c-0e470000
 cn: Fonts
 objectClass: top
 objectClass: nsAdminConsoleUser
@@ -1428,10 +1429,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172916Z
 modifyTimestamp: 20070307172916Z
-nsUniqueId: 5131a26c-1dd211b2-8008e98c-0e470000
 
 # entry-id: 100
 dn: cn=ResourcePage,ou=4.0,ou=Console,ou="uid=admin, ou=Administrators, ou=TopologyManagement, o=NetscapeRoot",ou=UserPreferences, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a26d-1dd211b2-8008e98c-0e470000
 cn: ResourcePage
 objectClass: top
 objectClass: nsAdminConsoleUser
@@ -1439,11 +1440,11 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172916Z
 modifyTimestamp: 20070307174343Z
-nsUniqueId: 5131a26d-1dd211b2-8008e98c-0e470000
 nsPreference:: IwojV2VkIE1hciAwNyAxMDo0Mzo0NCBNU1QgMjAwNwpTaG93VHJlZT10cnVlCg==
 
 # entry-id: 101
 dn: cn=CustomViews,ou=4.0,ou=Console,ou="uid=admin, ou=Administrators, ou=TopologyManagement, o=NetscapeRoot",ou=UserPreferences, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 5131a26e-1dd211b2-8008e98c-0e470000
 cn: CustomViews
 objectClass: top
 objectClass: nsAdminConsoleUser
@@ -1451,10 +1452,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172916Z
 modifyTimestamp: 20070307172916Z
-nsUniqueId: 5131a26e-1dd211b2-8008e98c-0e470000
 
-# entry-id: 105
+# entry-id: 102
 dn: cn=slapd-localhost2, cn=Fedora Directory Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 73c3bb04-1dd211b2-8008e98c-0e470000
 objectClass: netscapeServer
 objectClass: nsDirectoryServer
 objectClass: nsResourceRef
@@ -1483,11 +1484,11 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: cn=server,cn=plugins,cn=config
 createTimestamp: 20070307172952Z
 modifyTimestamp: 20070307174048Z
-nsUniqueId: 73c3bb04-1dd211b2-8008e98c-0e470000
 passwordGraceUserTime: 0
 
-# entry-id: 106
+# entry-id: 103
 dn: cn=configuration,cn=slapd-localhost2, cn=Fedora Directory Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 73c3bb05-1dd211b2-8008e98c-0e470000
 objectClass: nsResourceRef
 objectClass: nsAdminObject
 objectClass: nsDirectoryInfo
@@ -1501,10 +1502,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172952Z
 modifyTimestamp: 20070307174048Z
-nsUniqueId: 73c3bb05-1dd211b2-8008e98c-0e470000
 
-# entry-id: 107
+# entry-id: 104
 dn: cn=Tasks, cn=slapd-localhost2, cn=Fedora Directory Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 73c3bb06-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: nsResourceRef
 cn: Tasks
@@ -1512,10 +1513,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172952Z
 modifyTimestamp: 20070307174048Z
-nsUniqueId: 73c3bb06-1dd211b2-8008e98c-0e470000
 
-# entry-id: 108
+# entry-id: 105
 dn: cn=Operation, cn=Tasks, cn=slapd-localhost2, cn=Fedora Directory Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 73c3bb07-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: nstaskgroup
 nsTaskLabel: Operation Tasks Group
@@ -1524,10 +1525,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172952Z
 modifyTimestamp: 20070307174048Z
-nsUniqueId: 73c3bb07-1dd211b2-8008e98c-0e470000
 
-# entry-id: 109
+# entry-id: 106
 dn: cn=task summary, cn=Operation, cn=Tasks, cn=slapd-localhost2, cn=Fedora Directory Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 73c3bb08-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: nsConfig
 description: start stop restart Backup Restore KeyCert Authenticate CompleteImport CompleteExport
@@ -1536,10 +1537,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172952Z
 modifyTimestamp: 20070307174048Z
-nsUniqueId: 73c3bb08-1dd211b2-8008e98c-0e470000
 
-# entry-id: 110
+# entry-id: 107
 dn: cn=start, cn=Operation, cn=Tasks, cn=slapd-localhost2, cn=Fedora Directory Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 73c3bb09-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: nstask
 objectClass: nsAdminObject
@@ -1550,10 +1551,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172952Z
 modifyTimestamp: 20070307174048Z
-nsUniqueId: 73c3bb09-1dd211b2-8008e98c-0e470000
 
-# entry-id: 111
+# entry-id: 108
 dn: cn=stop, cn=Operation, cn=Tasks, cn=slapd-localhost2, cn=Fedora Directory Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 73c3bb0a-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: nstask
 objectClass: nsAdminObject
@@ -1564,10 +1565,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172952Z
 modifyTimestamp: 20070307174048Z
-nsUniqueId: 73c3bb0a-1dd211b2-8008e98c-0e470000
 
-# entry-id: 112
+# entry-id: 109
 dn: cn=restart, cn=Operation, cn=Tasks, cn=slapd-localhost2, cn=Fedora Directory Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 73c3bb0b-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: nstask
 objectClass: nsAdminObject
@@ -1578,10 +1579,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172952Z
 modifyTimestamp: 20070307174048Z
-nsUniqueId: 73c3bb0b-1dd211b2-8008e98c-0e470000
 
-# entry-id: 113
+# entry-id: 110
 dn: cn=Backup, cn=operation, cn=Tasks, cn=slapd-localhost2, cn=Fedora Directory Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 73c3bb0c-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: nstask
 objectClass: nsAdminObject
@@ -1592,10 +1593,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172952Z
 modifyTimestamp: 20070307174048Z
-nsUniqueId: 73c3bb0c-1dd211b2-8008e98c-0e470000
 
-# entry-id: 114
+# entry-id: 111
 dn: cn=Restore, cn=operation, cn=Tasks, cn=slapd-localhost2, cn=Fedora Directory Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 73c3bb0d-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: nstask
 objectClass: nsAdminObject
@@ -1606,10 +1607,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172952Z
 modifyTimestamp: 20070307174048Z
-nsUniqueId: 73c3bb0d-1dd211b2-8008e98c-0e470000
 
-# entry-id: 115
+# entry-id: 112
 dn: cn=KeyCert, cn=operation, cn=Tasks, cn=slapd-localhost2, cn=Fedora Directory Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 73c3bb0e-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: nstask
 objectClass: nsAdminObject
@@ -1619,10 +1620,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172952Z
 modifyTimestamp: 20070307174048Z
-nsUniqueId: 73c3bb0e-1dd211b2-8008e98c-0e470000
 
-# entry-id: 116
+# entry-id: 113
 dn: cn=Authenticate, cn=operation, cn=Tasks, cn=slapd-localhost2, cn=Fedora Directory Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 73c3bb0f-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: nstask
 objectClass: nsAdminObject
@@ -1632,10 +1633,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172952Z
 modifyTimestamp: 20070307174048Z
-nsUniqueId: 73c3bb0f-1dd211b2-8008e98c-0e470000
 
-# entry-id: 117
+# entry-id: 114
 dn: cn=CompleteImport, cn=operation, cn=Tasks, cn=slapd-localhost2, cn=Fedora Directory Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 73c3bb10-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: nstask
 objectClass: nsAdminObject
@@ -1645,10 +1646,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172952Z
 modifyTimestamp: 20070307174048Z
-nsUniqueId: 73c3bb10-1dd211b2-8008e98c-0e470000
 
-# entry-id: 118
+# entry-id: 115
 dn: cn=CompleteExport, cn=operation, cn=Tasks, cn=slapd-localhost2, cn=Fedora Directory Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 73c3bb11-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: nstask
 objectClass: nsAdminObject
@@ -1658,10 +1659,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172952Z
 modifyTimestamp: 20070307174048Z
-nsUniqueId: 73c3bb11-1dd211b2-8008e98c-0e470000
 
-# entry-id: 119
+# entry-id: 116
 dn: cn=Export, cn=operation, cn=Tasks, cn=slapd-localhost2, cn=Fedora Directory Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 73c3bb12-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: nstask
 objectClass: nsAdminObject
@@ -1671,10 +1672,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172952Z
 modifyTimestamp: 20070307174048Z
-nsUniqueId: 73c3bb12-1dd211b2-8008e98c-0e470000
 
-# entry-id: 120
+# entry-id: 117
 dn: cn=Import, cn=operation, cn=Tasks, cn=slapd-localhost2, cn=Fedora Directory Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 73c3bb13-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: nstask
 objectClass: nsAdminObject
@@ -1684,10 +1685,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172952Z
 modifyTimestamp: 20070307174048Z
-nsUniqueId: 73c3bb13-1dd211b2-8008e98c-0e470000
 
-# entry-id: 121
+# entry-id: 118
 dn: cn=ViewLog, cn=operation, cn=Tasks, cn=slapd-localhost2, cn=Fedora Directory Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 73c3bb14-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: nstask
 objectClass: nsAdminObject
@@ -1697,10 +1698,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172952Z
 modifyTimestamp: 20070307174048Z
-nsUniqueId: 73c3bb14-1dd211b2-8008e98c-0e470000
 
-# entry-id: 122
+# entry-id: 119
 dn: cn=ListBackups, cn=operation, cn=Tasks, cn=slapd-localhost2, cn=Fedora Directory Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 73c3bb15-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: nstask
 objectClass: nsAdminObject
@@ -1710,10 +1711,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172952Z
 modifyTimestamp: 20070307174048Z
-nsUniqueId: 73c3bb15-1dd211b2-8008e98c-0e470000
 
-# entry-id: 123
+# entry-id: 120
 dn: cn=Remove, cn=operation, cn=Tasks, cn=slapd-localhost2, cn=Fedora Directory Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 73c3bb16-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: nstask
 objectClass: nsAdminObject
@@ -1723,10 +1724,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172952Z
 modifyTimestamp: 20070307174048Z
-nsUniqueId: 73c3bb16-1dd211b2-8008e98c-0e470000
 
-# entry-id: 124
+# entry-id: 121
 dn: cn=CreateVLVIndex, cn=operation, cn=Tasks, cn=slapd-localhost2, cn=Fedora Directory Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 73c3bb17-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: nstask
 objectClass: nsAdminObject
@@ -1736,10 +1737,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172952Z
 modifyTimestamp: 20070307174048Z
-nsUniqueId: 73c3bb17-1dd211b2-8008e98c-0e470000
 
-# entry-id: 125
+# entry-id: 122
 dn: cn=AddIndex, cn=operation, cn=Tasks, cn=slapd-localhost2, cn=Fedora Directory Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 73c3bb18-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: nstask
 objectClass: nsAdminObject
@@ -1749,10 +1750,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172952Z
 modifyTimestamp: 20070307174048Z
-nsUniqueId: 73c3bb18-1dd211b2-8008e98c-0e470000
 
-# entry-id: 126
+# entry-id: 123
 dn: cn=SNMPCtrl, cn=operation, cn=Tasks, cn=slapd-localhost2, cn=Fedora Directory Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 73c3bb19-1dd211b2-8008e98c-0e470000
 objectClass: top
 objectClass: nstask
 objectClass: nsAdminObject
@@ -1762,85 +1763,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307172952Z
 modifyTimestamp: 20070307174048Z
-nsUniqueId: 73c3bb19-1dd211b2-8008e98c-0e470000
 
 # entry-id: 127
-dn: cn=Tasks, cn=Fedora Directory Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
-objectClass: top
-objectClass: nsResourceRef
-cn: Tasks
-creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
-modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
-createTimestamp: 20070307172952Z
-modifyTimestamp: 20070307174048Z
-nsUniqueId: 73c3bb1a-1dd211b2-8008e98c-0e470000
-
-# entry-id: 128
-dn: cn=Operation, cn=Tasks, cn=Fedora Directory Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
-objectClass: top
-objectClass: nstaskgroup
-nsTaskLabel: Operation Tasks Group
-cn: Operation
-creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
-modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
-createTimestamp: 20070307172952Z
-modifyTimestamp: 20070307174048Z
-nsUniqueId: 73c3bb1b-1dd211b2-8008e98c-0e470000
-
-# entry-id: 129
-dn: cn=Migrate, cn=Operation, cn=Tasks, cn=Fedora Directory Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
-objectClass: top
-objectClass: nstask
-objectClass: nsAdminObject
-nsExecRef: perl?migrateInstance
-cn: Migrate
-creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
-modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
-createTimestamp: 20070307172952Z
-modifyTimestamp: 20070307174048Z
-nsUniqueId: 73c3bb1c-1dd211b2-8008e98c-0e470000
-
-# entry-id: 130
-dn: cn=Create, cn=Operation, cn=Tasks, cn=Fedora Directory Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
-objectClass: top
-objectClass: nstask
-objectClass: nsAdminObject
-nsExecRef: ds_create
-cn: Create
-creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
-modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
-createTimestamp: 20070307172952Z
-modifyTimestamp: 20070307174048Z
-nsUniqueId: 73c3bb1d-1dd211b2-8008e98c-0e470000
-
-# entry-id: 131
-dn: cn=GetConfigInfo, cn=Operation, cn=Tasks, cn=Fedora Directory Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
-objectClass: top
-objectClass: nstask
-objectClass: nsAdminObject
-nsExecRef: perl?getConfigInfo
-cn: GetConfigInfo
-creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
-modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
-createTimestamp: 20070307172953Z
-modifyTimestamp: 20070307174048Z
-nsUniqueId: 73c3bb1e-1dd211b2-8008e98c-0e470000
-
-# entry-id: 132
-dn: cn=MigrateLocalDB, cn=Operation, cn=Tasks, cn=Fedora Directory Server, cn=Server Group, cn=localhost.localdomain, ou=localdomain, o=NetscapeRoot
-objectClass: top
-objectClass: nstask
-objectClass: nsAdminObject
-nsExecRef: perl?migrateLocalDB
-cn: MigrateLocalDB
-creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
-modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
-createTimestamp: 20070307172953Z
-modifyTimestamp: 20070307174048Z
-nsUniqueId: 73c3bb1f-1dd211b2-8008e98c-0e470000
-
-# entry-id: 133
 dn: cn=DS_MISCELLANEOUS,ou=4.0,ou=Console,ou="uid=admin, ou=Administrators, ou=TopologyManagement, o=NetscapeRoot",ou=UserPreferences, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 73c3bb20-1dd211b2-8008e98c-0e470000
 cn: DS_MISCELLANEOUS
 objectClass: top
 objectClass: nsAdminConsoleUser
@@ -1848,10 +1774,10 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307173028Z
 modifyTimestamp: 20070307173028Z
-nsUniqueId: 73c3bb20-1dd211b2-8008e98c-0e470000
 
-# entry-id: 134
+# entry-id: 128
 dn: cn=TaskTab,ou=4.0,ou=Console,ou="uid=admin, ou=Administrators, ou=TopologyManagement, o=NetscapeRoot",ou=UserPreferences, ou=localdomain, o=NetscapeRoot
+nsUniqueId: 73c3bb21-1dd211b2-8008e98c-0e470000
 cn: TaskTab
 objectClass: top
 objectClass: nsAdminConsoleUser
@@ -1859,5 +1785,4 @@ creatorsName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 modifiersName: uid=admin,ou=administrators,ou=topologymanagement,o=netscaperoot
 createTimestamp: 20070307173030Z
 modifyTimestamp: 20070307173030Z
-nsUniqueId: 73c3bb21-1dd211b2-8008e98c-0e470000
 

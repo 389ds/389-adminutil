@@ -31,6 +31,7 @@
 #include "psetc_pvt.h"
 #include "libadminutil/admutil.h"
 #include "libadminutil/distadm.h"
+#include "libadminutil/srvutil.h"
 #include "dbtadmutil.h"
 #include <ldap_ssl.h>
 
@@ -1316,12 +1317,13 @@ PR_IMPLEMENT(PsetHndl)
 psetCreate(char* serverID, char* configRoot, char* user, char* passwd,
            int* errorcode)
 {
-  PsetHndl      pset;
+  PsetHndl      pset = NULL;
   AdmldapInfo   ldapInfo= NULL;
-  char          *path, *ldapHost=NULL, *sieDN = NULL;
+  char          *path = NULL, *ldapHost=NULL, *sieDN = NULL;
   char          *userDN = NULL;
   char          *bindPasswd = NULL;
   int           ldapPort = -1;
+  int           useLocalConf = 1;
   
   ldapInfo = admldapBuildInfo(configRoot, errorcode);
 
@@ -1336,8 +1338,20 @@ psetCreate(char* serverID, char* configRoot, char* user, char* passwd,
   if (!ldapHost) ldapHost = PL_strdup("localhost");
   if (ldapPort < 0) ldapPort = 389;
 
-  /* Get SIE and password  */
-  sieDN = admldapGetSIEDN(ldapInfo);
+  /* if server is admin-serv, then the ldapInfo sieDN is the correct sieDN */
+  if (!serverID || !PL_strncasecmp(serverID, "admin-serv", strlen("admin-serv"))) {
+    sieDN = admldapGetSIEDN(ldapInfo);
+  } else { /* given other serverID */
+    sieDN = findSIEDNByID(ldapInfo, serverID);
+    if (!sieDN) {
+      *errorcode = PSET_ENTRY_NOT_EXIST;
+      goto done;
+    }
+    useLocalConf = 0; /* disallow local.conf creation - will overwrite admin server one */
+    /* use psetRealCreate to pass in a conf file */
+  }
+
+  /* Get user dn and password  */
   if (!user) {
     ADM_GetUserDNString(errorcode, &user);
   }
@@ -1357,13 +1371,15 @@ psetCreate(char* serverID, char* configRoot, char* user, char* passwd,
   }
 
   /* find local.conf file */
-  if (!(path = find_file_in_paths("local.conf", configRoot))) {
+  if (useLocalConf &&
+      !(path = find_file_in_paths("local.conf", configRoot))) {
       /* error - no valid file or dir could be found */
       *errorcode = PSET_ENV_ERR;
   }
 
   pset = psetRealCreate(ldapHost, ldapPort, sieDN, userDN, bindPasswd, path,
                         errorcode);
+done:
   PR_Free(ldapHost);
   PR_Free(sieDN);
   PR_smprintf_free(path);

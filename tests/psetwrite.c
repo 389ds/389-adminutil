@@ -30,16 +30,43 @@
 #include "libadminutil/admutil.h"
 #include "libadminutil/srvutil.h"
 
+static void
+dump_pset_node(PsetHndl pset, char *nodeName)
+{
+    char buf[BUFSIZ];
+    int rval = 0;
+    AttributeList iter;
+    AttributePtr attrPtr = NULL;
+    AttributeList nodeAttrs = psetGetAllAttrsACI(pset, nodeName, &rval);
+
+    fprintf(stderr, "pset operation returned [%d: %s]\n", rval, psetErrorString(rval, NULL, buf, sizeof(buf), NULL));
+    if (!nodeAttrs) {
+        goto localdone;
+    }
+
+    iter = nodeAttrs;
+    while (attrPtr = *iter++) {
+        char *p = NULL;
+        int ii = 0;
+        for (p = attrPtr->attrVal[0]; attrPtr->attrVal && attrPtr->attrVal[ii];
+             p = attrPtr->attrVal[++ii]) {
+            fprintf(stderr, "%s: %s\n", attrPtr->attrName, attrPtr->attrVal[ii]);
+        }            
+    }
+
+localdone:
+    deleteAttributeList(nodeAttrs);
+
+    return;
+}
+
+int
 main(int ac, char **av)
 {
     int _ai=ADMUTIL_Init();
     PsetHndl pset = NULL;
     char *configdir = NULL;
     int rval = 0;
-    AttributeList nodeAttrs = NULL;
-    AttributeList iter = NULL;
-    char *nodeName = NULL;
-    AttributePtr attrPtr = NULL;
     AttributeList updateList = NULL, addList = NULL;
     char *attrs[] = {
         "configuration.nsAdminCacheLifetime",
@@ -74,31 +101,13 @@ main(int ac, char **av)
         fprintf(stdout, "%s: configdir: %s\n", *av, configdir);
     }
 
-    pset = psetCreate("slapd-localhost", configdir, NULL, NULL, &rval);
+    pset = psetCreate(NULL, configdir, NULL, NULL, &rval);
     fprintf(stderr, "pset operation returned [%d: %s]\n", rval, psetErrorString(rval, NULL, buf, sizeof(buf), NULL));
     if (!pset || rval) {
         goto done;
     }
 
-    nodeName = PL_strdup("configuration");
-
-    nodeAttrs = psetGetAllAttrsACI(pset, nodeName, &rval);
-    fprintf(stderr, "pset operation returned [%d: %s]\n", rval, psetErrorString(rval, NULL, buf, sizeof(buf), NULL));
-    if (!nodeAttrs) {
-        goto done;
-    }
-
-    iter = nodeAttrs;
-    while (attrPtr = *iter++) {
-        char *p = NULL;
-        int ii = 0;
-        for (p = attrPtr->attrVal[0]; attrPtr->attrVal && attrPtr->attrVal[ii];
-             p = attrPtr->attrVal[++ii]) {
-            fprintf(stderr, "%s: %s\n", attrPtr->attrName, attrPtr->attrVal[ii]);
-        }            
-    }
-    deleteAttributeList(nodeAttrs);
-    nodeAttrs = NULL;
+    dump_pset_node(pset, "configuration");
 
     updateList = createAttributeList(nattrs);
     while (ii < nattrs) {
@@ -115,7 +124,7 @@ main(int ac, char **av)
     deleteAttributeList(updateList);
     updateList = NULL;
 
-    nodeObjectClass = psetGetObjectClass(pset, nodeName, &rval);
+    nodeObjectClass = psetGetObjectClass(pset, "configuration", &rval);
     if (rval) {
         psetDelete(pset);
         fprintf(stderr, "PSET_ERROR_NUMBER: %d\nPSET_ERROR_INFO: %s\n", 
@@ -144,11 +153,15 @@ main(int ac, char **av)
         goto done;
     }
 
+    fprintf(stderr, "After adding objectclass extensibleObject: \n");
+    dump_pset_node(pset, "configuration");
+
     ii = 0;
     while (ii < nnewattrs) {
         rval = psetAddSingleValueAttribute(pset, newattrs[ii], "new value");
         if (rval) {
-            fprintf(stderr, "PSET_ERROR_NUMBER: %d\nPSET_ERROR_INFO: %s\n", 
+            fprintf(stderr, "Could not add attribute [%s]: PSET_ERROR_NUMBER: %d\nPSET_ERROR_INFO: %s\n",
+		    newattrs[ii],
                     rval,
                     psetErrorString(rval, NULL, buf, sizeof(buf), NULL));
             goto done;
@@ -156,28 +169,13 @@ main(int ac, char **av)
         ++ii;
     }
 
-    nodeAttrs = psetGetAllAttrsACI(pset, nodeName, &rval);
-    fprintf(stderr, "pset operation returned [%d: %s]\n", rval, psetErrorString(rval, NULL, buf, sizeof(buf), NULL));
-    if (!nodeAttrs) {
-        goto done;
-    }
-
-    iter = nodeAttrs;
-    while (attrPtr = *iter++) {
-        char *p = NULL;
-        int ii = 0;
-        for (p = attrPtr->attrVal[0]; attrPtr->attrVal && attrPtr->attrVal[ii];
-             p = attrPtr->attrVal[++ii]) {
-            fprintf(stderr, "%s: %s\n", attrPtr->attrName, attrPtr->attrVal[ii]);
-        }            
-    }
+    fprintf(stderr, "After adding bogus attributes\n");
+    dump_pset_node(pset, "configuration");
 
 done:
     free(configdir);
     psetDelete(pset);
-    PL_strfree(nodeName);
     deleteValue(nodeObjectClass);
-    deleteAttributeList(nodeAttrs);
     deleteAttributeList(updateList);
     deleteAttrNameList(ocList);
     exit(rval);

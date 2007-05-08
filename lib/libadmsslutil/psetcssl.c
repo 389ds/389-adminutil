@@ -27,6 +27,7 @@
 #include "ldap_ssl.h"
 #include "libadminutil/distadm.h"
 #include "libadmsslutil/psetcssl.h"
+#include "libadmsslutil/srvutilssl.h"
 
 #ifdef XP_WIN32
 #define strcasecmp stricmp
@@ -153,11 +154,12 @@ PR_IMPLEMENT(PsetHndl)
 psetCreateSSL(char* serverID, char* configRoot, char* user, char* passwd,
               int* errorcode)
 {
-  PsetHndl      pset;
+  PsetHndl      pset = NULL;
   AdmldapInfo   ldapInfo= NULL;
-  char          *path = NULL, *ldapHost=NULL, *sieDN, *bindPasswd = NULL;
+  char          *path = NULL, *ldapHost=NULL, *sieDN = NULL, *bindPasswd = NULL;
   char          *userDN = NULL;
   int           ldapPort = -1, secure = 0;
+  int           useLocalConf = 1;
   
   ldapInfo = admldapBuildInfo(configRoot, errorcode);
 
@@ -178,8 +180,21 @@ psetCreateSSL(char* serverID, char* configRoot, char* user, char* passwd,
     if (ldapPort < 0) ldapPort = 389;
   }
 
-  /* Get SIE and password  */
-  sieDN = admldapGetSIEDN(ldapInfo);
+  /* Get SIE */
+  /* if server is admin-serv, then the ldapInfo sieDN is the correct sieDN */
+  if (!serverID || !PL_strncasecmp(serverID, "admin-serv", strlen("admin-serv"))) {
+    sieDN = admldapGetSIEDN(ldapInfo);
+  } else { /* given other serverID */
+    sieDN = findSIEDNByIDSSL(ldapInfo, serverID);
+    if (!sieDN) {
+      *errorcode = PSET_ENTRY_NOT_EXIST;
+      goto done;
+    }
+    useLocalConf = 0; /* disallow local.conf creation - will overwrite admin server one */
+    /* use psetRealCreateSSL to pass in a conf file */
+  }
+
+  /* get user dn and password */
   if (!user) {
     ADM_GetUserDNString(errorcode, &user);
   }
@@ -199,13 +214,15 @@ psetCreateSSL(char* serverID, char* configRoot, char* user, char* passwd,
   }
 
   /* find local.conf file */
-  if (!(path = find_file_in_paths("local.conf", configRoot))) {
+  if (useLocalConf &&
+      !(path = find_file_in_paths("local.conf", configRoot))) {
       /* error - no valid file or dir could be found */
       *errorcode = PSET_ENV_ERR;
   }
 
   pset = psetRealCreateSSL(ldapHost, ldapPort, secure, sieDN, userDN,
                            bindPasswd, path, errorcode);
+done:
   destroyAdmldap(ldapInfo);
   PR_Free(userDN);
   PR_Free(ldapHost);

@@ -152,6 +152,7 @@ post_begin(FILE *in)
     vars[cl] = '\0';
 
     input = string_to_vec(vars);
+    PL_strfree(vars); /* string_to_vec dups it */
 }
 
 PR_IMPLEMENT(void)

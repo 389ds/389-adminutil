@@ -168,7 +168,7 @@ static int initNSS(const char *securitydir, AdmldapInfo info)
                        /*minPwdLen=*/8, /*pwdRequired=*/1);
  
   /* init NSS */ 
-  if (NSS_Initialize(securitydir, NULL, NULL, "secmod.db", flags)) {
+  if (NSS_Initialize(securitydir, NULL, NULL, SECMOD_DB, flags)) {
       return -1;
   }
 
@@ -198,16 +198,16 @@ static int initNSS(const char *securitydir, AdmldapInfo info)
 
 
 PR_IMPLEMENT(int)
-ADMSSL_InitSimple(char* configdir, char *securitydir)
+ADMSSL_InitSimple(char* configdir, char *securitydir, int force)
 {
   AdmldapInfo   admLdapInfo=NULL;
   int  error;
 
   admLdapInfo = admldapBuildInfo(configdir, &error);
-  if (!admLdapInfo) return -1;
+  if (!admLdapInfo && !force) return -1;
 
-  if (admldapGetSecurity(admLdapInfo)) {
-      error = ADMSSL_Init(admLdapInfo, securitydir);
+  if (force || admldapGetSecurity(admLdapInfo)) {
+      error = ADMSSL_Init(admLdapInfo, securitydir, force);
   } else {
       error = 0;
   }
@@ -218,14 +218,18 @@ ADMSSL_InitSimple(char* configdir, char *securitydir)
 
 /* set minimum SSL stuff for LDAP/SSL to work */
 PR_IMPLEMENT(int)
-ADMSSL_Init(AdmldapInfo info, char *securitydir)
+ADMSSL_Init(AdmldapInfo info, char *securitydir, int force)
 {
-  int   secure;
+  int   secure = 0;
   char *dirURL, *bindDN, *bindPwd, *dirInfoRef; 
   int errCode;
   int needfree = 0;
 
-  secure = admldapGetSecurity(info);
+  if (force) {
+    secure = 1;
+  } else {
+    secure = admldapGetSecurity(info);
+  }
 
   if (!secure) {
     admldapGetLocalUserDirectory(info,
@@ -239,7 +243,7 @@ ADMSSL_Init(AdmldapInfo info, char *securitydir)
         return 0;
   }
 
-  if (!securitydir) {
+  if (!securitydir && info) {
     securitydir = admldapGetSecurityDir(info);
     needfree = 1;
   }
@@ -402,13 +406,11 @@ SSLPLCY_Install(void)
  * Modify "security" in adm.conf and DS
  */
 void set_security(PsetHndl pset, 
-                  char *securitydir, /* where security files can be found */
-				  char *configdir, /* where config files can be found */
+		  char *configdir, /* where config files can be found */
                   char *security /* security on/off */
 )
 {
   int rv;
-  AdmldapInfo admInfo = NULL;
   
   /* set security attribute in DS */
   if((pset) && (security) && (*security != '\0')) {
@@ -425,22 +427,6 @@ void set_security(PsetHndl pset,
         servssl_error("PSET attribute modification failed!");
     }
   }
-
-  /* add/edit security fields in adm.conf */
-  rv = 0;
-  admInfo = admldapBuildInfoOnly(configdir, &rv);
-  if (!admInfo || rv) {
-    servssl_error("Can not open adm.conf for reading");
-  }
-
-  if (is_dir_ok(securitydir)) {
-	admldapSetSecurityDir(admInfo, securitydir);
-  }
-
-  if (admldapWriteInfoFile(admInfo)) {
-    servssl_error("Can not open adm.conf for writing");
-  }
-  destroyAdmldap(admInfo);
 }
 
 
@@ -587,7 +573,7 @@ SSLSocket_init(PRFileDesc *req_socket, const char *configdir, const char *securi
 {
     PRFileDesc *ssl_socket = NULL;
 
-    if (ADMSSL_InitSimple((char *)configdir, (char *)securitydir) != 0) {
+    if (ADMSSL_InitSimple((char *)configdir, (char *)securitydir, 0) != 0) {
        PR_Close(ssl_socket);
        return NULL;
     }

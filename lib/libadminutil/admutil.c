@@ -77,11 +77,13 @@ find_file_in_paths(
 	const char *path /* path given by caller */
 )
 {
-	char *retval = NULL;
+    char *retval = NULL;
     char *adminutilConfDir = getenv(ADMINUTIL_CONFDIR_ENV_VAR);
 
-	/* try given path */
-	retval = PR_smprintf("%s/%s", path, filename);
+    /* try given path */
+    if (path) {
+        retval = PR_smprintf("%s/%s", path, filename);
+    }
     if (!is_file_ok(retval) && adminutilConfDir) {
         PR_smprintf_free(retval);
         retval = PR_smprintf("%s/%s", adminutilConfDir, filename);
@@ -91,7 +93,7 @@ find_file_in_paths(
         }
     }
 
-	return retval;
+    return retval;
 }
 
 /* Copy from libadmin.....  */
@@ -848,16 +850,20 @@ treeRemoveNode(TreeNodePtr node, char* name, int* removeFlag) {
   else if (result > 0) {
     if (node->left) {
       flag = treeRemoveNode(node->left, name, &remove);
-      if (remove) PR_Free(node->left);
-      node->left = NULL;
+      if (remove) {
+	PR_Free(node->left);
+	node->left = NULL;
+      }
     }
     else flag = ADMUTIL_OP_FAIL; /* Can't  find the node  */
   }
   else {
     if (node->right) {
       flag = treeRemoveNode(node->right, name, &remove);
-      if (remove) PR_Free(node->right);
-      node->right = NULL;
+      if (remove) {
+	PR_Free(node->right);
+	node->right = NULL;
+      }
     }
     else flag = ADMUTIL_OP_FAIL;  /* Can't  find the node  */
   }

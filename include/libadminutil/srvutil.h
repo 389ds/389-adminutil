@@ -20,7 +20,7 @@
 /*
  * srvutil.h
  *
- * $Id: srvutil.h,v 1.3 2005/12/06 18:38:31 nhosoi Exp $
+ * $Id: srvutil.h,v 1.4 2007/05/08 19:13:25 rmeggins Exp $
  */
 
 #ifndef __SRVUTIL_H__
@@ -43,6 +43,10 @@ retrieveISIEs(PsetHndl domainPset, char* domainDN);
 
 PR_IMPLEMENT(AttributeList)
 getInstalledServerDNList(AdmldapInfo info);
+
+/* return the SIE DN for the given server */
+PR_IMPLEMENT(char *)
+findSIEDNByID(AdmldapInfo info, const char *serverID);
 
 #ifdef __cplusplus
 }
