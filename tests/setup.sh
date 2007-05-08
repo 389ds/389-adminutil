@@ -1,7 +1,8 @@
 #!/bin/sh
 
 testdir="$1"
-sroot=/home/$USER/11srv
+#sroot=/home/$USER/11srv
+sroot=/export/rmeggins/11srv
 port=1100
 secport=1101
 rootdn="cn=directory manager"
@@ -12,6 +13,8 @@ adminpw=admin
 needdata=1
 #usessl=1
 secdir=/path/to/etc/fedora-ds/slapd-localhost
+PATH=/usr/lib64/mozldap:$PATH
+export PATH
 
 if [ "$needinstance" ] ; then
 $sroot/bin/ds_newinst.pl - <<EOF
@@ -73,8 +76,8 @@ break main
 run $dir/testtmp $secdir < $pwpfile
 EOF
 
-#VALGRIND="valgrind --log-file=/var/tmp/vg.out --tool=memcheck --leak-check=yes --suppressions=/path/to/valgrind.supp --num-callers=40 "
-#GDB="gdb -x .gdbinit "
+VALGRIND="valgrind --log-file=/var/tmp/vg.out --tool=memcheck --leak-check=yes --suppressions=/home/rmeggins/valgrind.supp --num-callers=40 "
+GDB="gdb -x .gdbinit "
 
 NOSSLTESTS="retrieveSIE psetread psetwrite"
 SSLTESTS="retrieveSIEssl psetreadssl"
@@ -84,7 +87,7 @@ else
     TESTS="$NOSSLTESTS"
 fi
 for test in $TESTS ; do
-#	./libtool --mode execute $GDB ./$test
+#    ./libtool --mode execute $GDB ./$test
     cat $pwpfile | ./libtool --mode execute $VALGRIND ./$test $dir/testtmp $secdir
 done
 
