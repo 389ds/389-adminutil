@@ -21,7 +21,7 @@
 /*
  * adminutil.h - prototypes for libadminutil
  *
- * $Id: admutil.h,v 1.6 2007/04/04 19:37:41 rmeggins Exp $
+ * $Id: admutil.h,v 1.7 2007/05/15 00:53:33 nhosoi Exp $
  */
 
 #ifndef __ADMUTIL_H__
@@ -429,10 +429,14 @@ PR_IMPLEMENT(char) *alert_wrd_wrap(char *str, int width, char *linefeed);
 /* form_post.c */
 PR_IMPLEMENT(char) **get_input_ptr(void);
  
-/* Unescape an encoded form variable. */
+/* Unescape an %-encoded form variable. */
 /* form_post.c */
 PR_IMPLEMENT(void) form_unescape(char *str);
  
+/* Unescape an %-encoded form variable; escape <, >, &, ", ' */
+/* form_post.c */
+PR_IMPLEMENT(char *) form_unescape_url_escape_html(char *str);
+
 /* Initialize a form "post" using the GET method.  Send this fn the QS
  * directly.*/
 /* form_post.c */
