@@ -18,6 +18,8 @@ BuildRequires:    svrcore-devel >= %{svrcore_version}
 BuildRequires:    mozldap-devel >= %{mozldap_version}
 BuildRequires:    libicu-devel >= %{icu_version}
 BuildRequires:    icu >= %{icu_version}
+# cyrus-sasl-devel is required because mozldap uses it
+BuildRequires:    cyrus-sasl-devel
 BuildRequires:    pkgconfig
 
 Source0:          http://directory.fedoraproject.org/sources/%{name}-%{version}.tar.bz2
@@ -86,8 +88,9 @@ rm -f $RPM_BUILD_ROOT%{_libdir}/lib*.la
 %{_includedir}/libadmsslutil
 
 %changelog
-* Tue May  8 2007 Rich Megginson <rmeggins@redhat.com> - 1.1.1-1
+* Thu May 17 2007 Rich Megginson <rmeggins@redhat.com> - 1.1.1-1
 - Many bug fixes - bumped version to 1.1.1
+- fixed concerns from Fedora package review
 
 * Wed Mar 28 2007 Rich Megginson <rmeggins@redhat.com> - 1.1.0-1
 - Initial version - based largely on svrcore.spec

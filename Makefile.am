@@ -109,6 +109,7 @@ libadminutil_la_SOURCES = lib/libadminutil/acclanglist.c \
 
 libadminutil_la_CPPFLAGS =  $(AM_CPPFLAGS) @nspr_inc@ @ldapsdk_inc@ @icu_inc@
 libadminutil_la_LIBADD =  $(NSPR_LINK) $(NSS_LINK) $(LDAPSDK_LINK) $(SASL_LINK) $(ICU_LINK)
+libadminutil_la_LDFLAGS = -version-number $(subst .,:,$(PACKAGE_VERSION))
 
 #------------------------
 # libadmsslutil
@@ -123,3 +124,4 @@ libadmsslutil_la_SOURCES = lib/libadmsslutil/admsslutil.c \
 
 libadmsslutil_la_CPPFLAGS = $(AM_CPPFLAGS) @nspr_inc@ @ldapsdk_inc@ @icu_inc@
 libadmsslutil_la_LIBADD = $(NSPR_LINK) $(NSS_LINK) $(LDAPSDK_LINK) $(SASL_LINK) $(ICU_LINK)
+libadmsslutil_la_LDFLAGS = -version-number $(subst .,:,$(PACKAGE_VERSION))
