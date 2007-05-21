@@ -7,11 +7,12 @@
 Summary:          Utility library for directory server administration
 Name:             adminutil
 Version:          1.1.1
-Release:          1%{?dist}
+Release:          2%{?dist}
 License:          LGPL
 URL:              http://directory.fedoraproject.org/wiki/AdminUtil
 Group:            Development/Libraries
 BuildRoot:        %{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
+Requires:         pkgconfig
 BuildRequires:    nspr-devel >= %{nspr_version}
 BuildRequires:    nss-devel >= %{nss_version}
 BuildRequires:    svrcore-devel >= %{svrcore_version}
@@ -20,7 +21,6 @@ BuildRequires:    libicu-devel >= %{icu_version}
 BuildRequires:    icu >= %{icu_version}
 # cyrus-sasl-devel is required because mozldap uses it
 BuildRequires:    cyrus-sasl-devel
-BuildRequires:    pkgconfig
 
 Source0:          http://directory.fedoraproject.org/sources/%{name}-%{version}.tar.bz2
 
@@ -88,6 +88,9 @@ rm -f $RPM_BUILD_ROOT%{_libdir}/lib*.la
 %{_includedir}/libadmsslutil
 
 %changelog
+* Fri May 18 2007 Rich Megginson <rmeggins@redhat.com> - 1.1.1-2
+- pkgconfig is a requires not a build requires
+
 * Thu May 17 2007 Rich Megginson <rmeggins@redhat.com> - 1.1.1-1
 - Many bug fixes - bumped version to 1.1.1
 - fixed concerns from Fedora package review
