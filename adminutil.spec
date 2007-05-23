@@ -12,15 +12,12 @@ License:          LGPL
 URL:              http://directory.fedoraproject.org/wiki/AdminUtil
 Group:            Development/Libraries
 BuildRoot:        %{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
-Requires:         pkgconfig
 BuildRequires:    nspr-devel >= %{nspr_version}
 BuildRequires:    nss-devel >= %{nss_version}
 BuildRequires:    svrcore-devel >= %{svrcore_version}
 BuildRequires:    mozldap-devel >= %{mozldap_version}
 BuildRequires:    libicu-devel >= %{icu_version}
 BuildRequires:    icu >= %{icu_version}
-# cyrus-sasl-devel is required because mozldap uses it
-BuildRequires:    cyrus-sasl-devel
 
 Source0:          http://directory.fedoraproject.org/sources/%{name}-%{version}.tar.bz2
 
@@ -41,13 +38,13 @@ well as resource handling (ICU ures API).
 Summary: Development and header files for %{name}
 Group: Development/Libraries
 Requires: %{name} = %{version}-%{release}
+Requires:      pkgconfig
 BuildRequires: nspr-devel >= %{nspr_version}
 BuildRequires: nss-devel >= %{nss_version}
 BuildRequires: svrcore-devel >= %{svrcore_version}
 BuildRequires: mozldap-devel >= %{mozldap_version}
 BuildRequires: libicu-devel >= %{icu_version}
 BuildRequires: icu >= %{icu_version}
-BuildRequires: pkgconfig
 
 %description devel
 Development files and header files necessary to build applications
