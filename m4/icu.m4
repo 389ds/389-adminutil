@@ -100,3 +100,7 @@ if test -z "$icu_lib"; then
     AC_MSG_ERROR([ICU not found, specify with --with-icu.])
   fi
 fi
+
+if test ! -f "$icu_bin/genrb" ; then
+    AC_MSG_ERROR([genrb not found in $icu_bin - please specify ICU bin directory])
+fi

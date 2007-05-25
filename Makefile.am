@@ -17,7 +17,9 @@ AM_CPPFLAGS = $(PLATFORM_DEFINES) $(DEBUG_DEFINES) $(ADMINUTIL_DEFINES) $(ADMINU
 NSPR_LINK = @nspr_lib@ -lplc4 -lplds4 -lnspr4
 NSS_LINK = @nss_lib@ -lssl3 -lnss3 -lsoftokn3
 LDAPSDK_LINK = @ldapsdk_lib@ -lssldap60 -lldap60 -lprldap60 -lldif60
+if enable_tests
 SASL_LINK = @sasl_lib@ -lsasl2
+endif
 ICU_LINK = @icu_lib@ -licui18n -licuuc -licudata
 
 #------------------------
@@ -26,6 +28,7 @@ ICU_LINK = @icu_lib@ -licui18n -licuuc -licudata
 lib_LTLIBRARIES = libadminutil.la libadmsslutil.la
 pkgdata_DATA = root.res en.res en_US.res
 
+if enable_tests
 check_PROGRAMS = retrieveSIE retrieveSIEssl psetread psetreadssl psetwrite
 TESTS = retrieveSIE retrieveSIEssl psetread psetreadssl psetwrite
 
@@ -51,6 +54,7 @@ psetreadssl_LDADD = $(TEST_LDADD)
 psetwrite_SOURCES = tests/psetwrite.c
 psetwrite_CPPFLAGS = $(TEST_CPPFLAGS)
 psetwrite_LDADD = $(TEST_LDADD)
+endif
 
 #------------------------
 # Installed Files
@@ -123,5 +127,5 @@ libadmsslutil_la_SOURCES = lib/libadmsslutil/admsslutil.c \
 	lib/libadmsslutil/uginfossl.c
 
 libadmsslutil_la_CPPFLAGS = $(AM_CPPFLAGS) @nspr_inc@ @ldapsdk_inc@ @icu_inc@
-libadmsslutil_la_LIBADD = $(NSPR_LINK) $(NSS_LINK) $(LDAPSDK_LINK) $(SASL_LINK) $(ICU_LINK)
+libadmsslutil_la_LIBADD = libadminutil.la $(NSPR_LINK) $(NSS_LINK) $(LDAPSDK_LINK) $(SASL_LINK) $(ICU_LINK)
 libadmsslutil_la_LDFLAGS = -version-number $(subst .,:,$(PACKAGE_VERSION))

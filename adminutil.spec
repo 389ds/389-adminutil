@@ -7,7 +7,7 @@
 Summary:          Utility library for directory server administration
 Name:             adminutil
 Version:          1.1.1
-Release:          2%{?dist}
+Release:          3%{?dist}
 License:          LGPL
 URL:              http://directory.fedoraproject.org/wiki/AdminUtil
 Group:            Development/Libraries
@@ -35,16 +35,15 @@ directory server management, containing GET/POST processing code as
 well as resource handling (ICU ures API).
 
 %package devel
-Summary: Development and header files for %{name}
-Group: Development/Libraries
+Summary:  Development and header files for %{name}
+Group:    Development/Libraries
 Requires: %{name} = %{version}-%{release}
-Requires:      pkgconfig
-BuildRequires: nspr-devel >= %{nspr_version}
-BuildRequires: nss-devel >= %{nss_version}
-BuildRequires: svrcore-devel >= %{svrcore_version}
-BuildRequires: mozldap-devel >= %{mozldap_version}
-BuildRequires: libicu-devel >= %{icu_version}
-BuildRequires: icu >= %{icu_version}
+Requires: pkgconfig
+Requires: nspr-devel >= %{nspr_version}
+Requires: nss-devel >= %{nss_version}
+Requires: svrcore-devel >= %{svrcore_version}
+Requires: mozldap-devel >= %{mozldap_version}
+Requires: libicu-devel >= %{icu_version}
 
 %description devel
 Development files and header files necessary to build applications
@@ -55,15 +54,15 @@ that use %{name}.
 
 %build
 
-%configure
-make
+%configure --disable-tests
+%{__make} %{?_smp_mflags}
 
 %install
 %{__rm} -rf $RPM_BUILD_ROOT
 
-make install DESTDIR=$RPM_BUILD_ROOT
-rm -f $RPM_BUILD_ROOT%{_libdir}/lib*.a
-rm -f $RPM_BUILD_ROOT%{_libdir}/lib*.la
+%{__make} install DESTDIR=$RPM_BUILD_ROOT INSTALL="%{__install} -p"
+%{__rm} -f $RPM_BUILD_ROOT%{_libdir}/lib*.a
+%{__rm} -f $RPM_BUILD_ROOT%{_libdir}/lib*.la
 
 %clean
 %{__rm} -rf $RPM_BUILD_ROOT
@@ -85,6 +84,12 @@ rm -f $RPM_BUILD_ROOT%{_libdir}/lib*.la
 %{_includedir}/libadmsslutil
 
 %changelog
+* Wed May 23 2007 Rich Megginson <rmeggins@redhat.com> - 1.1.1-3
+- more fedora review stuff - use macros consistently
+- make sure install preserves timestamps
+- use lgpl instead of gpl for acclanglist.c
+- fix undefined weak symbols in libadmsslutil
+
 * Fri May 18 2007 Rich Megginson <rmeggins@redhat.com> - 1.1.1-2
 - pkgconfig is a requires not a build requires
 

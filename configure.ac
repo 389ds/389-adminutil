@@ -71,7 +71,8 @@ esac
 AC_SUBST([platform_defs])
 
 AC_MSG_CHECKING(for --enable-debug)
-AC_ARG_ENABLE(debug, [  --enable-debug         Enable debug features],
+AC_ARG_ENABLE(debug,
+              AS_HELP_STRING([--enable-debug], [Enable debug features]),
 [
   AC_MSG_RESULT(yes)
   debug_defs="-DLDAP_DEBUG"
@@ -82,12 +83,27 @@ AC_ARG_ENABLE(debug, [  --enable-debug         Enable debug features],
 ])
 AC_SUBST([debug_defs])
 
+if test -z "$enable_tests" ; then
+   enable_tests=yes # default is on - --disable-tests to disable
+fi
+AC_MSG_CHECKING(for --enable-tests)
+AC_ARG_ENABLE(tests,
+              AS_HELP_STRING([--enable-tests], [Enable tests to be built (default: yes)]))
+if test "$enable_tests" = "yes" ; then
+  AC_MSG_RESULT(yes)
+else
+  AC_MSG_RESULT(no)
+fi
+AM_CONDITIONAL(enable_tests,test "$enable_tests" = "yes")
+
 AC_PREFIX_DEFAULT([/opt/$PACKAGE_NAME])
 
 m4_include(m4/nspr.m4)
 m4_include(m4/nss.m4)
 m4_include(m4/mozldap.m4)
+if test "$enable_tests" = "yes" ; then
 m4_include(m4/sasl.m4)
+fi
 m4_include(m4/icu.m4)
 m4_include(m4/fhs.m4)
 

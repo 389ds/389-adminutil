@@ -37,8 +37,9 @@ PRE_UNINSTALL = :
 POST_UNINSTALL = :
 build_triplet = @build@
 host_triplet = @host@
-check_PROGRAMS = retrieveSIE$(EXEEXT) retrieveSIEssl$(EXEEXT) \
-	psetread$(EXEEXT) psetreadssl$(EXEEXT) psetwrite$(EXEEXT)
+@enable_tests_TRUE@check_PROGRAMS = retrieveSIE$(EXEEXT) \
+@enable_tests_TRUE@	retrieveSIEssl$(EXEEXT) psetread$(EXEEXT) \
+@enable_tests_TRUE@	psetreadssl$(EXEEXT) psetwrite$(EXEEXT)
 DIST_COMMON = README $(am__configure_deps) $(srcdir)/Makefile.am \
 	$(srcdir)/Makefile.in $(srcdir)/adminutil.pc.in \
 	$(top_srcdir)/configure \
@@ -84,7 +85,7 @@ am_libadminutil_la_OBJECTS =  \
 	lib/libadminutil/libadminutil_la-strlist.lo \
 	lib/libadminutil/libadminutil_la-uginfo.lo
 libadminutil_la_OBJECTS = $(am_libadminutil_la_OBJECTS)
-libadmsslutil_la_DEPENDENCIES = $(am__DEPENDENCIES_1) \
+libadmsslutil_la_DEPENDENCIES = libadminutil.la $(am__DEPENDENCIES_1) \
 	$(am__DEPENDENCIES_1) $(am__DEPENDENCIES_1) \
 	$(am__DEPENDENCIES_1) $(am__DEPENDENCIES_1)
 am_libadmsslutil_la_OBJECTS =  \
@@ -96,26 +97,35 @@ am_libadmsslutil_la_OBJECTS =  \
 	lib/libadmsslutil/libadmsslutil_la-sslerror.lo \
 	lib/libadmsslutil/libadmsslutil_la-uginfossl.lo
 libadmsslutil_la_OBJECTS = $(am_libadmsslutil_la_OBJECTS)
-am_psetread_OBJECTS = tests/psetread-psetread.$(OBJEXT)
+am__psetread_SOURCES_DIST = tests/psetread.c
+@enable_tests_TRUE@am_psetread_OBJECTS =  \
+@enable_tests_TRUE@	tests/psetread-psetread.$(OBJEXT)
 psetread_OBJECTS = $(am_psetread_OBJECTS)
-am__DEPENDENCIES_2 = libadmsslutil.la libadminutil.la \
-	$(am__DEPENDENCIES_1) $(am__DEPENDENCIES_1) \
-	$(am__DEPENDENCIES_1) $(am__DEPENDENCIES_1) \
-	$(am__DEPENDENCIES_1)
-psetread_DEPENDENCIES = $(am__DEPENDENCIES_2)
-am_psetreadssl_OBJECTS = tests/psetreadssl-psetreadssl.$(OBJEXT)
+@enable_tests_TRUE@am__DEPENDENCIES_2 = libadmsslutil.la \
+@enable_tests_TRUE@	libadminutil.la $(am__DEPENDENCIES_1) \
+@enable_tests_TRUE@	$(am__DEPENDENCIES_1) $(am__DEPENDENCIES_1) \
+@enable_tests_TRUE@	$(am__DEPENDENCIES_1) $(am__DEPENDENCIES_1)
+@enable_tests_TRUE@psetread_DEPENDENCIES = $(am__DEPENDENCIES_2)
+am__psetreadssl_SOURCES_DIST = tests/psetreadssl.c
+@enable_tests_TRUE@am_psetreadssl_OBJECTS =  \
+@enable_tests_TRUE@	tests/psetreadssl-psetreadssl.$(OBJEXT)
 psetreadssl_OBJECTS = $(am_psetreadssl_OBJECTS)
-psetreadssl_DEPENDENCIES = $(am__DEPENDENCIES_2)
-am_psetwrite_OBJECTS = tests/psetwrite-psetwrite.$(OBJEXT)
+@enable_tests_TRUE@psetreadssl_DEPENDENCIES = $(am__DEPENDENCIES_2)
+am__psetwrite_SOURCES_DIST = tests/psetwrite.c
+@enable_tests_TRUE@am_psetwrite_OBJECTS =  \
+@enable_tests_TRUE@	tests/psetwrite-psetwrite.$(OBJEXT)
 psetwrite_OBJECTS = $(am_psetwrite_OBJECTS)
-psetwrite_DEPENDENCIES = $(am__DEPENDENCIES_2)
-am_retrieveSIE_OBJECTS = tests/retrieveSIE-retrieveSIE.$(OBJEXT)
+@enable_tests_TRUE@psetwrite_DEPENDENCIES = $(am__DEPENDENCIES_2)
+am__retrieveSIE_SOURCES_DIST = tests/retrieveSIE.c
+@enable_tests_TRUE@am_retrieveSIE_OBJECTS =  \
+@enable_tests_TRUE@	tests/retrieveSIE-retrieveSIE.$(OBJEXT)
 retrieveSIE_OBJECTS = $(am_retrieveSIE_OBJECTS)
-retrieveSIE_DEPENDENCIES = $(am__DEPENDENCIES_2)
-am_retrieveSIEssl_OBJECTS =  \
-	tests/retrieveSIEssl-retrieveSIEssl.$(OBJEXT)
+@enable_tests_TRUE@retrieveSIE_DEPENDENCIES = $(am__DEPENDENCIES_2)
+am__retrieveSIEssl_SOURCES_DIST = tests/retrieveSIEssl.c
+@enable_tests_TRUE@am_retrieveSIEssl_OBJECTS = tests/retrieveSIEssl-retrieveSIEssl.$(OBJEXT)
 retrieveSIEssl_OBJECTS = $(am_retrieveSIEssl_OBJECTS)
-retrieveSIEssl_DEPENDENCIES = $(am__DEPENDENCIES_2)
+@enable_tests_TRUE@retrieveSIEssl_DEPENDENCIES =  \
+@enable_tests_TRUE@	$(am__DEPENDENCIES_2)
 DEFAULT_INCLUDES = -I. -I$(srcdir)
 depcomp = $(SHELL) $(top_srcdir)/depcomp
 am__depfiles_maybe = depfiles
@@ -132,9 +142,9 @@ SOURCES = $(libadminutil_la_SOURCES) $(libadmsslutil_la_SOURCES) \
 	$(psetwrite_SOURCES) $(retrieveSIE_SOURCES) \
 	$(retrieveSIEssl_SOURCES)
 DIST_SOURCES = $(libadminutil_la_SOURCES) $(libadmsslutil_la_SOURCES) \
-	$(psetread_SOURCES) $(psetreadssl_SOURCES) \
-	$(psetwrite_SOURCES) $(retrieveSIE_SOURCES) \
-	$(retrieveSIEssl_SOURCES)
+	$(am__psetread_SOURCES_DIST) $(am__psetreadssl_SOURCES_DIST) \
+	$(am__psetwrite_SOURCES_DIST) $(am__retrieveSIE_SOURCES_DIST) \
+	$(am__retrieveSIEssl_SOURCES_DIST)
 adminincDATA_INSTALL = $(INSTALL_DATA)
 admsslincDATA_INSTALL = $(INSTALL_DATA)
 pkgconfigDATA_INSTALL = $(INSTALL_DATA)
@@ -238,6 +248,8 @@ build_os = @build_os@
 build_vendor = @build_vendor@
 datadir = @datadir@
 debug_defs = @debug_defs@
+enable_tests_FALSE = @enable_tests_FALSE@
+enable_tests_TRUE = @enable_tests_TRUE@
 exec_prefix = @exec_prefix@
 host = @host@
 host_alias = @host_alias@
@@ -295,7 +307,7 @@ AM_CPPFLAGS = $(PLATFORM_DEFINES) $(DEBUG_DEFINES) $(ADMINUTIL_DEFINES) $(ADMINU
 NSPR_LINK = @nspr_lib@ -lplc4 -lplds4 -lnspr4
 NSS_LINK = @nss_lib@ -lssl3 -lnss3 -lsoftokn3
 LDAPSDK_LINK = @ldapsdk_lib@ -lssldap60 -lldap60 -lprldap60 -lldif60
-SASL_LINK = @sasl_lib@ -lsasl2
+@enable_tests_TRUE@SASL_LINK = @sasl_lib@ -lsasl2
 ICU_LINK = @icu_lib@ -licui18n -licuuc -licudata
 
 #------------------------
@@ -303,24 +315,24 @@ ICU_LINK = @icu_lib@ -licui18n -licuuc -licudata
 #------------------------
 lib_LTLIBRARIES = libadminutil.la libadmsslutil.la
 pkgdata_DATA = root.res en.res en_US.res
-TESTS = retrieveSIE retrieveSIEssl psetread psetreadssl psetwrite
-TEST_CPPFLAGS = $(AM_CPPFLAGS) -I$(srcdir)/include @nspr_inc@ @ldapsdk_inc@ @icu_inc@
-TEST_LDADD = libadmsslutil.la libadminutil.la $(NSPR_LINK) $(NSS_LINK) $(LDAPSDK_LINK) $(SASL_LINK) $(ICU_LINK)
-retrieveSIE_SOURCES = tests/retrieveSIE.c
-retrieveSIE_CPPFLAGS = $(TEST_CPPFLAGS)
-retrieveSIE_LDADD = $(TEST_LDADD)
-retrieveSIEssl_SOURCES = tests/retrieveSIEssl.c
-retrieveSIEssl_CPPFLAGS = $(TEST_CPPFLAGS)
-retrieveSIEssl_LDADD = $(TEST_LDADD)
-psetread_SOURCES = tests/psetread.c
-psetread_CPPFLAGS = $(TEST_CPPFLAGS)
-psetread_LDADD = $(TEST_LDADD)
-psetreadssl_SOURCES = tests/psetreadssl.c
-psetreadssl_CPPFLAGS = $(TEST_CPPFLAGS)
-psetreadssl_LDADD = $(TEST_LDADD)
-psetwrite_SOURCES = tests/psetwrite.c
-psetwrite_CPPFLAGS = $(TEST_CPPFLAGS)
-psetwrite_LDADD = $(TEST_LDADD)
+@enable_tests_TRUE@TESTS = retrieveSIE retrieveSIEssl psetread psetreadssl psetwrite
+@enable_tests_TRUE@TEST_CPPFLAGS = $(AM_CPPFLAGS) -I$(srcdir)/include @nspr_inc@ @ldapsdk_inc@ @icu_inc@
+@enable_tests_TRUE@TEST_LDADD = libadmsslutil.la libadminutil.la $(NSPR_LINK) $(NSS_LINK) $(LDAPSDK_LINK) $(SASL_LINK) $(ICU_LINK)
+@enable_tests_TRUE@retrieveSIE_SOURCES = tests/retrieveSIE.c
+@enable_tests_TRUE@retrieveSIE_CPPFLAGS = $(TEST_CPPFLAGS)
+@enable_tests_TRUE@retrieveSIE_LDADD = $(TEST_LDADD)
+@enable_tests_TRUE@retrieveSIEssl_SOURCES = tests/retrieveSIEssl.c
+@enable_tests_TRUE@retrieveSIEssl_CPPFLAGS = $(TEST_CPPFLAGS)
+@enable_tests_TRUE@retrieveSIEssl_LDADD = $(TEST_LDADD)
+@enable_tests_TRUE@psetread_SOURCES = tests/psetread.c
+@enable_tests_TRUE@psetread_CPPFLAGS = $(TEST_CPPFLAGS)
+@enable_tests_TRUE@psetread_LDADD = $(TEST_LDADD)
+@enable_tests_TRUE@psetreadssl_SOURCES = tests/psetreadssl.c
+@enable_tests_TRUE@psetreadssl_CPPFLAGS = $(TEST_CPPFLAGS)
+@enable_tests_TRUE@psetreadssl_LDADD = $(TEST_LDADD)
+@enable_tests_TRUE@psetwrite_SOURCES = tests/psetwrite.c
+@enable_tests_TRUE@psetwrite_CPPFLAGS = $(TEST_CPPFLAGS)
+@enable_tests_TRUE@psetwrite_LDADD = $(TEST_LDADD)
 
 #------------------------
 # Installed Files
@@ -380,7 +392,7 @@ libadmsslutil_la_SOURCES = lib/libadmsslutil/admsslutil.c \
 	lib/libadmsslutil/uginfossl.c
 
 libadmsslutil_la_CPPFLAGS = $(AM_CPPFLAGS) @nspr_inc@ @ldapsdk_inc@ @icu_inc@
-libadmsslutil_la_LIBADD = $(NSPR_LINK) $(NSS_LINK) $(LDAPSDK_LINK) $(SASL_LINK) $(ICU_LINK)
+libadmsslutil_la_LIBADD = libadminutil.la $(NSPR_LINK) $(NSS_LINK) $(LDAPSDK_LINK) $(SASL_LINK) $(ICU_LINK)
 libadmsslutil_la_LDFLAGS = -version-number $(subst .,:,$(PACKAGE_VERSION))
 all: all-am
 
