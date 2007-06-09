@@ -176,13 +176,14 @@ form_unescape_url_escape_html(char *str)
     return rstr;
 }
 
-PR_IMPLEMENT(void)
+PR_IMPLEMENT(int)
 post_begin(FILE *in) 
 {
     char *vars = NULL, *tmp = NULL;
     int cl;
     char buf1[BUFSIZ];
     char buf2[BUFSIZ];
+    int rc = 0;
 
     if(!(tmp = getenv("CONTENT_LENGTH"))) {
         if (admutil_i18nResource) {
@@ -201,6 +202,7 @@ post_begin(FILE *in)
                     "Your browser sent no content length with a POST command. Please be sure to use a fully compliant browser.",
                     NULL);
         }
+        rc = 1;
     }
         
     cl = atoi(tmp);
@@ -220,6 +222,7 @@ post_begin(FILE *in)
                 "Could not allocate enough memory to read in the POST parameters.",
                 NULL);
       }
+      rc = 1;
     }        
 
     if( !(fread(vars, 1, cl, in)) ) {
@@ -237,12 +240,14 @@ post_begin(FILE *in)
                 "The POST variables could not be read from stdin.",
                 NULL);
       }
+      rc = 1;
     }
 
     vars[cl] = '\0';
 
     input = string_to_vec(vars);
     PL_strfree(vars); /* string_to_vec dups it */
+    return rc;
 }
 
 PR_IMPLEMENT(void)

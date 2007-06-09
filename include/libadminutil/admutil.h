@@ -21,7 +21,7 @@
 /*
  * adminutil.h - prototypes for libadminutil
  *
- * $Id: admutil.h,v 1.7 2007/05/15 00:53:33 nhosoi Exp $
+ * $Id: admutil.h,v 1.8 2007/06/09 00:27:19 nhosoi Exp $
  */
 
 #ifndef __ADMUTIL_H__
@@ -444,7 +444,7 @@ PR_IMPLEMENT(void) get_begin(char *qs);
  
 /* Initialize a form "post" using the POST method.  Send this fn "stdin". */
 /* form_post.c */
-PR_IMPLEMENT(void) post_begin(FILE *in);
+PR_IMPLEMENT(int) post_begin(FILE *in);
  
 /* Turn a variable string into a vars vector. */
 /* form_post.c */
