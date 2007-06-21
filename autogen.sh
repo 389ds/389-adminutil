@@ -33,6 +33,9 @@ esac
 # Check automake version
 AM_VERSION=`automake --version | grep '^automake' | sed 's/.*) *//'`
 case $AM_VERSION in
+1.1*)
+    echo "Found automake version $AM_VERSION"
+    ;; # ok
 '' | 0.* | 1.[0-8]* | 1.9.[0-1]* )
     echo "You must have automake version 1.9.2 or later installed (found version $AM_VERSION)."
     exit 1

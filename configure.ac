@@ -45,6 +45,7 @@ AC_FUNC_STRFTIME
 AC_FUNC_VPRINTF
 AC_CHECK_FUNCS([setrlimit endpwent ftruncate getcwd gethostbyname inet_ntoa localtime_r memmove memset mkdir munmap putenv rmdir socket strcasecmp strchr strcspn strdup strerror strncasecmp strpbrk strrchr strstr strtol tzset])
 
+CXXLINK_REQUIRED=0
 # Deal with platform dependent defines
 case $host in
   *-*-linux*)
@@ -62,6 +63,12 @@ case $host in
   sparc-sun-solaris*)
     platform_defs="-DXP_UNIX"
     platform="solaris"
+dnl Cstd and Crun are required to link any C++ related code (ICU)
+    LIBCSTD=-lCstd
+    AC_SUBST([LIBCSTD], [$LIBCSTD])
+    LIBCRUN=-lCrun
+    AC_SUBST([LIBCRUN], [$LIBCRUN])
+    CXXLINK_REQUIRED=1
     ;;
   *)
     platform_defs=""
@@ -69,6 +76,7 @@ case $host in
     ;;
 esac
 AC_SUBST([platform_defs])
+AM_CONDITIONAL(CXXLINK_REQUIRED,test "$CXXLINK_REQUIRED" = 1)
 
 AC_MSG_CHECKING(for --enable-debug)
 AC_ARG_ENABLE(debug,

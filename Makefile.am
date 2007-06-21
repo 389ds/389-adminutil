@@ -1,6 +1,9 @@
 # look for included m4 files in the ./m4/ directory
 ACLOCAL_AMFLAGS = -I m4
 
+LIBCSTD=@LIBCSTD@
+LIBCRUN=@LIBCRUN@
+
 #------------------------
 # Compiler Flags
 #------------------------
@@ -20,13 +23,21 @@ LDAPSDK_LINK = @ldapsdk_lib@ -lssldap60 -lldap60 -lprldap60 -lldif60
 if enable_tests
 SASL_LINK = @sasl_lib@ -lsasl2
 endif
-ICU_LINK = @icu_lib@ -licui18n -licuuc -licudata
+ICU_LINK = @icu_lib@ -licui18n -licuuc -licudata $(LIBCSTD) $(LIBCRUN)
 
 #------------------------
 # Build Products
 #------------------------
 lib_LTLIBRARIES = libadminutil.la libadmsslutil.la
 pkgdata_DATA = root.res en.res en_US.res
+
+# this is just a dummy to make automake define
+# the CXXLINK macro
+if CXXLINK_REQUIRED
+noinst_PROGRAMS = dummy
+dummy_SOURCES = lib/dummy.cpp
+dummy_LINK = $(CXXLINK)
+endif
 
 if enable_tests
 check_PROGRAMS = retrieveSIE retrieveSIEssl psetread psetreadssl psetwrite
@@ -114,6 +125,9 @@ libadminutil_la_SOURCES = lib/libadminutil/acclanglist.c \
 libadminutil_la_CPPFLAGS =  $(AM_CPPFLAGS) @nspr_inc@ @ldapsdk_inc@ @icu_inc@
 libadminutil_la_LIBADD =  $(NSPR_LINK) $(NSS_LINK) $(LDAPSDK_LINK) $(SASL_LINK) $(ICU_LINK)
 libadminutil_la_LDFLAGS = -version-number $(subst .,:,$(PACKAGE_VERSION))
+if CXXLINK_REQUIRED
+libadminutil_la_LINK = $(CXXLINK)
+endif
 
 #------------------------
 # libadmsslutil
@@ -129,3 +143,6 @@ libadmsslutil_la_SOURCES = lib/libadmsslutil/admsslutil.c \
 libadmsslutil_la_CPPFLAGS = $(AM_CPPFLAGS) @nspr_inc@ @ldapsdk_inc@ @icu_inc@
 libadmsslutil_la_LIBADD = libadminutil.la $(NSPR_LINK) $(NSS_LINK) $(LDAPSDK_LINK) $(SASL_LINK) $(ICU_LINK)
 libadmsslutil_la_LDFLAGS = -version-number $(subst .,:,$(PACKAGE_VERSION))
+if CXXLINK_REQUIRED
+libadmsslutil_la_LINK = $(CXXLINK)
+endif

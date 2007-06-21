@@ -76,10 +76,10 @@ if test -z "$ldapsdk_inc" -o -z "$ldapsdk_lib" -o -z "$ldapsdk_libdir"; then
   AC_MSG_CHECKING(for mozldap with pkg-config)
   AC_PATH_PROG(PKG_CONFIG, pkg-config)
   if test -n "$PKG_CONFIG"; then
-    if $PKG_CONFIG --exists mozldap; then
-      ldapsdk_name=mozldap
-    elif $PKG_CONFIG --exists mozldap6; then
+    if $PKG_CONFIG --exists mozldap6; then
       ldapsdk_name=mozldap6
+    elif $PKG_CONFIG --exists mozldap; then
+      ldapsdk_name=mozldap
     else
       AC_MSG_ERROR([LDAPSDK not found, specify with --with-ldapsdk[-inc|-lib].])
     fi
