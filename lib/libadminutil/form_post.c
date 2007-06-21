@@ -156,7 +156,7 @@ form_unescape_url_escape_html(char *str)
         } else if ('<' == str[x]) {
             memcpy(&rstr[y], "&lt;", 4);
             y += 3;
-        } else if ('<' == str[x]) {
+        } else if ('>' == str[x]) {
             memcpy(&rstr[y], "&gt;", 4);
             y += 3;
         } else if ('&' == str[x]) {
