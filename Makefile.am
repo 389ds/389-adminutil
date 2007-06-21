@@ -127,6 +127,8 @@ libadminutil_la_LIBADD =  $(NSPR_LINK) $(NSS_LINK) $(LDAPSDK_LINK) $(SASL_LINK) 
 libadminutil_la_LDFLAGS = -version-number $(subst .,:,$(PACKAGE_VERSION))
 if CXXLINK_REQUIRED
 libadminutil_la_LINK = $(CXXLINK)
+else
+libadminutil_la_LINK = $(LINK)
 endif
 
 #------------------------
@@ -145,4 +147,6 @@ libadmsslutil_la_LIBADD = libadminutil.la $(NSPR_LINK) $(NSS_LINK) $(LDAPSDK_LIN
 libadmsslutil_la_LDFLAGS = -version-number $(subst .,:,$(PACKAGE_VERSION))
 if CXXLINK_REQUIRED
 libadmsslutil_la_LINK = $(CXXLINK)
+else
+libadmsslutil_la_LINK = $(LINK)
 endif
