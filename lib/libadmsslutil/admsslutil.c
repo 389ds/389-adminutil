@@ -166,6 +166,8 @@ static int initNSS(const char *securitydir, AdmldapInfo info)
 
   PK11_ConfigurePKCS11(NULL,NULL,NULL,db_name,NULL, NULL,NULL,NULL,
                        /*minPwdLen=*/8, /*pwdRequired=*/1);
+  PL_strfree(db_name);
+  db_name = NULL;
  
   /* init NSS */ 
   if (NSS_Initialize(securitydir, NULL, NULL, SECMOD_DB, flags)) {

@@ -228,7 +228,7 @@ retrieveISIEs(PsetHndl domainPset, char* domainDN)
       addSingleValueAttribute(resultList, 
 			      i++, 
 			      node->name,
-			      (char*)(node->val));
+			      ((char**)node->val)[0]);
       node = node->next;
     }
   }

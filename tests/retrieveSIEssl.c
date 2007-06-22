@@ -48,6 +48,8 @@ main(int ac, char **av)
     char *siedn = NULL;
     char *siepwd = NULL;
     char buf[BUFSIZ];
+    char *userdn;
+    char *passwd;
 
     if (ac > 1) {
         configdir = strdup(*(av+1));
@@ -87,6 +89,12 @@ main(int ac, char **av)
         goto done;
     }
 
+    siedn = admldapGetSIEDN(ldapInfo);
+    ADM_GetUserDNString(&rval, &userdn);
+    ADM_GetCurrentPassword(&rval, &passwd);
+
+    admldapSetSIEDN(ldapInfo, userdn);
+    admSetCachedSIEPWD(passwd);
     /*
      * get servers' DNs belonging to the Admin Server
      */
@@ -97,9 +105,9 @@ main(int ac, char **av)
         goto done;
     }
 
+    admldapSetSIEDN(ldapInfo, siedn);
+
     host = admldapGetHost(ldapInfo);
-    siedn = admldapGetSIEDN(ldapInfo);
-    siepwd = admldapGetSIEPWD(ldapInfo);
     for (p = nameList; p && *p; p++) {
         PsetHndl pset = NULL;
         fprintf(stdout, "%s\n", *p);
@@ -112,8 +120,8 @@ main(int ac, char **av)
                                  admldapGetPort(ldapInfo),
                                  admldapGetSecurity(ldapInfo),
                                  *p,
-                                 siedn,
-                                 siepwd,
+                                 userdn,
+                                 passwd,
                                  NULL,
                                  &rval);
         if (rval && (rval != PSET_LOCAL_OPEN_FAIL)) {
@@ -145,13 +153,13 @@ main(int ac, char **av)
         fprintf(stdout, "FAILURE: SIE is not retrieved\n");
     }
     PL_strfree(host);
-    PL_strfree(siedn);
-    PL_strfree(siepwd);
 
     /*
      * get servers' DNs belonging to the Admin Server
      */
+    admldapSetSIEDN(ldapInfo, userdn);
     isieList = getInstalledServerDNListSSL(ldapInfo);
+    admldapSetSIEDN(ldapInfo, siedn);
     if (NULL == isieList) {
         fprintf(stderr, "ERROR: empty isieList\n");
         rval = 1;
@@ -159,7 +167,8 @@ main(int ac, char **av)
     }
 
     for (siecnt = 0; isieList[siecnt]; siecnt++) {
-        fprintf(stdout, "%s\n", isieList[siecnt]->attrName);
+        fprintf(stdout, "productID = %s\n", isieList[siecnt]->attrName);
+        fprintf(stdout, "productDN = %s\n", isieList[siecnt]->attrVal[0]);
     }
     deleteAttributeList(isieList);
     if (siecnt > 0) {
