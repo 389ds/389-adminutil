@@ -6,8 +6,8 @@
 
 Summary:          Utility library for directory server administration
 Name:             adminutil
-Version:          1.1.1
-Release:          3%{?dist}
+Version:          1.1.2
+Release:          1%{?dist}
 License:          LGPL
 URL:              http://directory.fedoraproject.org/wiki/AdminUtil
 Group:            Development/Libraries
@@ -84,6 +84,11 @@ that use %{name}.
 %{_includedir}/libadmsslutil
 
 %changelog
+* Fri Jun 22 2007 Rich Megginson <rmeggins@redhat.com> - 1.1.2-1
+- Updated version to 1.1.2
+- This version fixes some memory leaks and invalid memory use
+- issues
+
 * Wed May 23 2007 Rich Megginson <rmeggins@redhat.com> - 1.1.1-3
 - more fedora review stuff - use macros consistently
 - make sure install preserves timestamps
