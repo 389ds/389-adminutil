@@ -151,7 +151,27 @@ PR_IMPLEMENT(char *)
 findSIEDNByIDSSL(AdmldapInfo info, const char *serverID)
 {
   char *retval = NULL;
+  char *siedn = NULL;
+  char *userdn = NULL;
+  char *passwd = NULL;
+  int rval = 0;
+
+  siedn = admldapGetSIEDN(info);
+  ADM_GetUserDNString(&rval, &userdn);
+  ADM_GetCurrentPassword(&rval, &passwd);
+
+  /* HACK HACK HACK */
+  /* getServerDNListSSL uses the siedn as the binddn - so we temporarily
+     replace the siedn with the userdn - fortunately it doesn't use the
+     siedn as the SIE DN */
+  admldapSetSIEDN(info, userdn);
+  admSetCachedSIEPWD(passwd);
+
   AttrNameList nl = getServerDNListSSL(info);
+
+  /* HACK HACK HACK - reset after getServerDNListSSL */
+  admldapSetSIEDN(info, siedn);
+  PL_strfree(siedn);
 
   if (nl) {
     size_t len = strlen(serverID);
