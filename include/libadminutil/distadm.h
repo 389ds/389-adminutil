@@ -20,7 +20,7 @@
 /*
  * disadm.h
  *
- * $Id: distadm.h,v 1.4 2007/04/04 19:37:41 rmeggins Exp $
+ * $Id: distadm.h,v 1.5 2007/07/05 21:12:54 nkinder Exp $
  */
 #ifndef __DISTADM_H__
 #define __DISTADM_H__
@@ -51,6 +51,9 @@ extern "C" {
 #endif
 #ifndef ADM_SIEPWD_STRING
 #define ADM_SIEPWD_STRING "SIEPWD: "
+#endif
+#ifndef ADM_NOT_INITIALIZED
+#define ADM_NOT_INITIALIZED "NS-not-initialized"
 #endif
 
 /* Initialize libadminutil.  Should be called by EVERY CGI. */

@@ -1276,6 +1276,8 @@ PR_IMPLEMENT(AdmldapInfo)
 admldapBuildInfoCbk(char* configRoot, char *(*cbk)(), int *errorcode)
 {
   char           *siePasswd = NULL;
+  char           *siedn = NULL;
+  char           *userdn = NULL;
   AdmldapHdnlPtr admInfo = NULL;
   int            ldapError = LDAP_SUCCESS;
   int            secureLDAP = 0;
@@ -1292,6 +1294,14 @@ admldapBuildInfoCbk(char* configRoot, char *(*cbk)(), int *errorcode)
   if (admldapGetSecurity((AdmldapInfo)admInfo)) {
     *errorcode = ADMUTIL_NO_SSL_SUPPORT;
     secureLDAP = 1;
+  }
+
+  /*  if userdn is initialized, override the siedn to make bind succeed */
+  ADM_GetUserDNString(errorcode, &userdn);
+  if (strcasecmp(userdn, ADM_NOT_INITIALIZED)) {
+    siedn = admldapGetSIEDN(admInfo);
+    admldapSetSIEDN(admInfo, userdn);
+    admSetCachedSIEPWD(siePasswd);
   }
 
   if (!secureLDAP) {
@@ -1375,6 +1385,12 @@ admldapBuildInfoCbk(char* configRoot, char *(*cbk)(), int *errorcode)
   if (siePasswd != NULL) {
       /* returned value from ADM_Get... should NOT be freed */
       admInfo->passwd=PL_strdup(siePasswd);
+  }
+
+  /* Reset the siedn if we changed it*/
+  if (siedn) {
+    admldapSetSIEDN(admInfo, siedn);
+    PL_strfree(siedn);
   }
 
   return (AdmldapInfo)admInfo;

@@ -103,9 +103,6 @@ ADMUTIL_Init(void)
 #endif
 */
 
-/* Yeah, I know, globals suck. */
-#define ADM_NOT_INITIALIZED "NS-not-initialized"
-
 #ifndef BIG_LINE
 #define BIG_LINE 1024
 #endif
