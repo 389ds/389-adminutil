@@ -106,6 +106,18 @@ AM_CONDITIONAL(enable_tests,test "$enable_tests" = "yes")
 
 AC_PREFIX_DEFAULT([/opt/$PACKAGE_NAME])
 
+# libtool automatically adds --rpath $libdir to each executable, and
+# there is apparently no standard way to disable this.  Also, you cannot
+# override rpath with LD_LIBRARY_PATH, so this causes problems if you have
+# and old version of nss/nspr installed in the system $libdir, but you
+# want to use a different one.  So we're disabling this rpath thing by
+# default and adding a --enable-rpath flag if you really, really want
+# to do this.
+AC_MSG_CHECKING(for --enable-rpath)
+enable_rpath=no
+AC_ARG_ENABLE(rpath, AS_HELP_STRING([--enable-rpath], [Allow libtool to add an rpath to $libdir (default: $enable_rpath)]))
+AC_MSG_RESULT($enable_rpath)
+
 m4_include(m4/nspr.m4)
 m4_include(m4/nss.m4)
 m4_include(m4/mozldap.m4)
@@ -148,6 +160,17 @@ AC_SUBST(icu_bin)
 # WINNT should be true if building on Windows system not using
 # cygnus, mingw, or the like and using cmd.exe as the shell
 AM_CONDITIONAL([WINNT], false)
+
+if test "$enable_rpath" != "yes" ; then
+   AC_MSG_NOTICE([Fixing libtool to remove automatic rpath to $libdir . . .])
+   cp -p libtool libtool.orig
+   cp -p libtool libtool.tmp
+   sed -e '/^runpath_var/ d' \
+       -e '/^hardcode_libdir_flag_spec/ d' \
+       libtool > libtool.tmp
+   cp -p libtool.tmp libtool
+   rm -f libtool.tmp
+fi
 
 AC_CONFIG_FILES([Makefile adminutil.pc])
 AC_CONFIG_FILES([lib/libadminutil/genrb_wrapper])

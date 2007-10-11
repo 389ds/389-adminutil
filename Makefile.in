@@ -88,9 +88,9 @@ am_libadminutil_la_OBJECTS =  \
 	lib/libadminutil/libadminutil_la-strlist.lo \
 	lib/libadminutil/libadminutil_la-uginfo.lo
 libadminutil_la_OBJECTS = $(am_libadminutil_la_OBJECTS)
-libadmsslutil_la_DEPENDENCIES = libadminutil.la $(am__DEPENDENCIES_1) \
+libadmsslutil_la_DEPENDENCIES = $(am__DEPENDENCIES_1) \
 	$(am__DEPENDENCIES_1) $(am__DEPENDENCIES_1) \
-	$(am__DEPENDENCIES_1) $(am__DEPENDENCIES_2)
+	$(am__DEPENDENCIES_1) $(am__DEPENDENCIES_2) libadminutil.la
 am_libadmsslutil_la_OBJECTS =  \
 	lib/libadmsslutil/libadmsslutil_la-admsslutil.lo \
 	lib/libadmsslutil/libadmsslutil_la-certmgt.lo \
@@ -417,7 +417,7 @@ libadmsslutil_la_SOURCES = lib/libadmsslutil/admsslutil.c \
 	lib/libadmsslutil/uginfossl.c
 
 libadmsslutil_la_CPPFLAGS = $(AM_CPPFLAGS) @nss_inc@ @nspr_inc@ @ldapsdk_inc@ @icu_inc@
-libadmsslutil_la_LIBADD = libadminutil.la $(NSPR_LINK) $(NSS_LINK) $(LDAPSDK_LINK) $(SASL_LINK) $(ICU_LINK)
+libadmsslutil_la_LIBADD = $(NSPR_LINK) $(NSS_LINK) $(LDAPSDK_LINK) $(SASL_LINK) $(ICU_LINK) libadminutil.la 
 libadmsslutil_la_LDFLAGS = -version-number $(subst .,:,$(PACKAGE_VERSION))
 @CXXLINK_REQUIRED_FALSE@libadmsslutil_la_LINK = $(LINK)
 @CXXLINK_REQUIRED_TRUE@libadmsslutil_la_LINK = $(CXXLINK)

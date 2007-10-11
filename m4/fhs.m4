@@ -25,6 +25,7 @@ AC_MSG_CHECKING(for --with-fhs)
 AC_ARG_WITH(fhs, [  --with-fhs   Use FHS layout],
 [
   with_fhs=yes
+  AC_MSG_RESULT(yes)
 ],
 AC_MSG_RESULT(no))
 
