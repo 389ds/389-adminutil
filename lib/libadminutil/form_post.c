@@ -140,6 +140,10 @@ form_unescape_url_escape_html(char *str)
     }
 
     for (x = 0, y = 0; x < l; x++, y++) {
+        /* first, do the url unescaping, if needed -
+           digit holds the candidate char to write
+           to the output string
+        */
         if (('%' == str[x]) && (x < (l - 2))) {
             ++x;
             digit = (str[x] >= 'A' ? 
@@ -149,27 +153,31 @@ form_unescape_url_escape_html(char *str)
             ++x;
             digit += (str[x] >= 'A' ? 
                          ((str[x] & 0xdf) - 'A') + 10 : (str[x] - '0'));
-
-            rstr[y] = digit;
         } else if (str[x] == '+')  {
-            rstr[y] = ' ';
-        } else if ('<' == str[x]) {
+            digit = ' ';
+        } else {
+            digit = str[x];
+        }
+
+        /* next, see if digit (the original or the unescaped char)
+           needs to be html encoded */
+        if ('<' == digit) {
             memcpy(&rstr[y], "&lt;", 4);
             y += 3;
-        } else if ('>' == str[x]) {
+        } else if ('>' == digit) {
             memcpy(&rstr[y], "&gt;", 4);
             y += 3;
-        } else if ('&' == str[x]) {
+        } else if ('&' == digit) {
             memcpy(&rstr[y], "&amp;", 5);
             y += 4;
-        } else if ('"' == str[x]) {
+        } else if ('"' == digit) {
             memcpy(&rstr[y], "&quot;", 6);
             y += 5;
-        } else if ('\'' == str[x]) {
+        } else if ('\'' == digit) {
             memcpy(&rstr[y], "&#39;", 5);
             y += 4;
-        } else {
-            rstr[y] = str[x];
+        } else { /* just write the char to the output string */
+            rstr[y] = digit;
         }
     }
     rstr[y] = '\0';
@@ -327,7 +335,7 @@ get_cgi_var(char *varname, char *elem_id, char *bongmsg)
     char *ans = NULL;
     char buf[BUFSIZ];
    
-    while(input[x])  {
+    while(input && input[x])  {
     /*  We want to get rid of the =, so len, len+1 */
         if((!strncmp(input[x], varname, len)) && (*(input[x]+len) == '='))  {
             if (!(ans = PL_strdup(input[x] + len + 1))) {
