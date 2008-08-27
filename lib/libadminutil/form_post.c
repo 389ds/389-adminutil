@@ -38,6 +38,33 @@ extern char *admutil_acceptLang;
 
 static char **input;
 
+/* returns the unencoded char pointed at by
+   the given string which may be url encoded
+*/
+static char
+urlchar2char(char *str, size_t *pos, size_t len)
+{
+    char thechar;
+
+    if((str[*pos] == '%') && (len > 2) && (*pos < (len - 2)))  {
+        ++(*pos);
+        thechar = (str[*pos] >= 'A' ? 
+                   ((str[*pos] & 0xdf) - 'A')+10 : (str[*pos] - '0'));
+        thechar *= 16;
+
+        ++(*pos);
+        thechar += (str[*pos] >= 'A' ? 
+                    ((str[*pos] & 0xdf) - 'A')+10 : (str[*pos] - '0'));
+    } 
+    else if(str[*pos] == '+')  {
+        thechar = ' ';
+    } else {
+        thechar = str[*pos];
+    }
+
+    return thechar;
+}
+
 #ifdef XP_WIN32
 PR_IMPLEMENT(char *)
 Get_QueryNT(void)
@@ -58,28 +85,11 @@ get_input_ptr(void)
 PR_IMPLEMENT(void)
 form_unescape(char *str) 
 {
-    register int x = 0, y = 0;
-    int l = PL_strlen(str);
-    char digit;
+    size_t x = 0, y = 0;
+    size_t l = PL_strlen(str);
 
     while(x < l)  {
-        if((str[x] == '%') && (x < (l - 2)))  {
-            ++x;
-            digit = (str[x] >= 'A' ? 
-                         ((str[x] & 0xdf) - 'A')+10 : (str[x] - '0'));
-            digit *= 16;
-
-            ++x;
-            digit += (str[x] >= 'A' ? 
-                         ((str[x] & 0xdf) - 'A')+10 : (str[x] - '0'));
-
-            str[y] = digit;
-        } 
-        else if(str[x] == '+')  {
-            str[y] = ' ';
-        } else {
-            str[y] = str[x];
-        }
+        str[y] = urlchar2char(str, &x, l);
         x++;
         y++;
     }
@@ -95,23 +105,25 @@ form_unescape(char *str)
 PR_IMPLEMENT(char *)
 form_unescape_url_escape_html(char *str) 
 {
-    register int x = 0, y = 0;
-    int l = 0;
-    char digit;
+    register size_t x = 0, y = 0;
+    size_t l = 0;
     char *rstr = NULL;
 
     if (NULL == str) {
         return NULL;
     }
 
-    /* to allocate enough space for the escaped characters */
+    /* first, form_unescape to convert hex escapes to chars */
+    form_unescape(str);
+
+    /* next, allocate enough space for the escaped entities */
     for (x = 0, y = 0; str[x] != '\0'; x++) {
         if (('<' == str[x]) || ('>' == str[x]))
-            y += 3;
-        else if (('&' == str[x]) || ('\'' == str[x]))
             y += 4;
-        else if ('"' == str[x])
+        else if (('&' == str[x]) || ('\'' == str[x]))
             y += 5;
+        else if ('"' == str[x])
+            y += 6;
     }
 
     if (0 < y) {
@@ -139,28 +151,14 @@ form_unescape_url_escape_html(char *str)
         return NULL;
     }
 
+    if (y == 0) { /* no entities to escape - just return the string copy */
+        return rstr;
+    }
+
     for (x = 0, y = 0; x < l; x++, y++) {
-        /* first, do the url unescaping, if needed -
-           digit holds the candidate char to write
-           to the output string
-        */
-        if (('%' == str[x]) && (x < (l - 2))) {
-            ++x;
-            digit = (str[x] >= 'A' ? 
-                         ((str[x] & 0xdf) - 'A') + 10 : (str[x] - '0'));
-            digit *= 16;
-
-            ++x;
-            digit += (str[x] >= 'A' ? 
-                         ((str[x] & 0xdf) - 'A') + 10 : (str[x] - '0'));
-        } else if (str[x] == '+')  {
-            digit = ' ';
-        } else {
-            digit = str[x];
-        }
-
-        /* next, see if digit (the original or the unescaped char)
-           needs to be html encoded */
+        char digit = str[x];
+        /*  see if digit (the original or the unescaped char)
+            needs to be html encoded */
         if ('<' == digit) {
             memcpy(&rstr[y], "&lt;", 4);
             y += 3;
