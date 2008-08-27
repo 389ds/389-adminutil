@@ -21,7 +21,7 @@
 /*
  * adminutil.h - prototypes for libadminutil
  *
- * $Id: admutil.h,v 1.8 2007/06/09 00:27:19 nhosoi Exp $
+ * $Id: admutil.h,v 1.9 2008/08/27 20:05:58 rmeggins Exp $
  */
 
 #ifndef __ADMUTIL_H__
@@ -186,7 +186,7 @@ PR_IMPLEMENT(char *)
 admldapGetDirectoryURL(AdmldapInfo info);
 
 PR_IMPLEMENT(int)
-admldapSetDirectoryUrl(AdmldapInfo info, const char *ldapurl);
+admldapSetDirectoryURL(AdmldapInfo info, const char *ldapurl);
 
 PR_IMPLEMENT(int)
 admldapSetSIEDN(AdmldapInfo info, const char *sieDN);
