@@ -69,22 +69,6 @@ void servssl_error(char *fmt, ...);
 char custom_file[BIG_LINE] = "";
 char retried_token[BIG_LINE] = "";
 
-/* returns true if the given path is a valid directory, false otherwise */
-static int
-is_dir_ok(const char *path)
-{
-	PRFileInfo prinfo;
-	int ret = 0;
-
-	if (path && *path &&
-		(PR_SUCCESS == PR_GetFileInfo(path, &prinfo)) &&
-		prinfo.type == PR_FILE_DIRECTORY) {
-		ret = 1;
-	}
-
-	return ret;
-}
-
 PR_IMPLEMENT(int)
 admldapBuildInfoSSL(AdmldapInfo info, int *errorcode)
 {

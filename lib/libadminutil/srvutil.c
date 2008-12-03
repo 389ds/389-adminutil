@@ -249,7 +249,7 @@ findSIEDNByID(AdmldapInfo info, const char *serverID)
   if (nl) {
     size_t len = strlen(serverID);
     AttrNameList nlptr = nl;
-    while (retval = *nlptr++) {
+    while ((retval = *nlptr++)) {
       /* nl is a list of DNs like this:
 	 cn=slapd-foo, ...
 	 cn=slapd-bar,...
