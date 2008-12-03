@@ -21,7 +21,7 @@
 /*
  * adminutil.h - prototypes for libadminutil
  *
- * $Id: admutil.h,v 1.9 2008/08/27 20:05:58 rmeggins Exp $
+ * $Id: admutil.h,v 1.10 2008/12/03 17:31:26 rmeggins Exp $
  */
 
 #ifndef __ADMUTIL_H__
@@ -423,6 +423,30 @@ PR_IMPLEMENT(void) rpt_warning(int type, const char *info, const char *details, 
 PR_IMPLEMENT(void) rpt_unknown(const char *description);
 #define WORD_WRAP_WIDTH 80
 PR_IMPLEMENT(char) *alert_wrd_wrap(char *str, int width, char *linefeed);
+
+/*
+ * If the UTF8 string "s" contains any HTML special characters, make a
+ * duplicate where the appropriate HTML "entities" have been substituted
+ * for the special chars.  For example, "<mcs@ace.com>" will be translated
+ * to "&lt;mcs@ace.com&gt;".
+ * 
+ * If "s" does not contain any special characters, it is returned and
+ *	*madecopyp is set to 0.
+ * Otherwise a malloc'd string is returned and *madecopyp is set to 1.
+ */
+PR_IMPLEMENT(char *) strdup_escape_entities(char *s, int *madecopyp);
+
+/* this will convert a string with escaped entities ("&amp;")
+   back to the original unescaped string ("&")
+   This is necessary for converting URLs and other values which would normally
+   have entities in them (e.g. search?context=foo&amp;dn=bar)
+   for use in javascript (e.g. window.href = 'search?context=foo&dn=bar')
+   since javascript must use the unescaped version
+   This converts the string in place since the entities "&amp;"
+   take up much more room than the single character represented
+   If you need to work on a copy then make a copy with strdup first.
+*/
+PR_IMPLEMENT(void) unescape_entities(char *s);
 
 /* Get internal variable info data structure */
 /* This is hack, should be removed later - YJH */

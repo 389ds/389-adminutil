@@ -82,6 +82,100 @@ get_input_ptr(void)
     return input;
 }
 
+#define ADMINUTIL_MAX_ENTITY_LEN			6	/* &quot; */
+static char	*specials = "&\"<>\'";
+static char	*entities[] = { "&amp;", "&quot;", "&lt;", "&gt;", "&#39;" };
+static int entitylen[] = { 5, 6, 4, 4, 5 };
+static int entitynum = sizeof(entities)/sizeof(entities[0]);
+
+PR_IMPLEMENT(char *)
+strdup_escape_entities( char *s, int *madecopyp )
+{
+/*
+ * If the UTF8 string "s" contains any HTML special characters, make a
+ * duplicate where the appropriate HTML "entities" have been substituted
+ * for the special chars.  For example, "<mcs@ace.com>" will be translated
+ * to "&lt;mcs@ace.com&gt;".
+ * 
+ * If "s" does not contain any special characters, it is returned and
+ *	*madecopyp is set to 0.
+ * Otherwise a malloc'd string is returned and *madecopyp is set to 1.
+ */
+    int		spcount, idx;
+    char	*p, *q, *r, *d;
+
+    spcount = 0;
+    for ( p = s; *p != '\0'; LDAP_UTF8INC( p )) {
+        if ( ((*p) & 0x80) == 0 && strchr( specials, *p ) != NULL ) {
+            ++spcount;
+        }
+    }
+
+    if ( spcount == 0 ) {
+        *madecopyp = 0;
+        return( s );
+    }
+
+    d = r = PR_Malloc( strlen( s ) + 1 + spcount * ADMINUTIL_MAX_ENTITY_LEN );
+    for ( p = s; *p != '\0'; LDAP_UTF8INC( p )) {
+        if ( ((*p) & 0x80) == 0 && ( q = strchr( specials, *p )) != NULL ) {
+            idx = ( q - specials );
+            memcpy( r, entities[ idx ], entitylen[ idx ] );
+            r += entitylen[ idx ];
+        } else {
+            r += LDAP_UTF8COPY( r, p );
+        }
+    }
+    *r = '\0';
+
+    *madecopyp = 1;
+    return( d );
+}
+
+/* this will convert a string with escaped entities ("&amp;")
+   back to the original unescaped string ("&")
+   This is necessary for converting URLs which would normally
+   have entities in them (e.g. search?context=foo&amp;dn=bar)
+   for use in javascript (e.g. window.href = 'search?context=foo&dn=bar')
+   since javascript must use the unescaped version
+   This converts the string in place since the entities "&amp;"
+   take up much more room than the single character represented
+   If you need to work on a copy then make a copy with strdup first.
+*/
+PR_IMPLEMENT(void)
+unescape_entities(char *s)
+{
+    int		idx;
+    char	*p, *r, *d;
+
+    if (!s || !*s) {
+        return;
+    }
+
+    d = r = s;
+    for ( p = s; *p != '\0'; LDAP_UTF8INC( p )) {
+        if ( ((*p) & 0x80) == 0 && ( (*p) == '&') ) {
+            for( idx = 0; idx < entitynum; ++idx ) {
+                if (!strncmp(p, entities[ idx ], entitylen[ idx ])) {
+                    break;
+                }
+            }
+            if (idx < entitynum) {
+                *r = specials[idx];
+                ++r;
+                p += entitylen[ idx ]-1; /* the 1 will be added in the for loop */
+            } else {
+                r += LDAP_UTF8COPY( r, p );
+            }
+        } else {
+            r += LDAP_UTF8COPY( r, p );
+        }
+    }
+    *r = '\0';
+
+    return;
+}
+
 PR_IMPLEMENT(void)
 form_unescape(char *str) 
 {
