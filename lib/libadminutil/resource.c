@@ -180,6 +180,12 @@ res_getstring(Resource* resource, char *key, char *locale, char *buffer, size_t 
   }
 
   bundle = ures_open(resource->path, (const char*)locale, &status);
+  if (status == U_ILLEGAL_ARGUMENT_ERROR) {
+      /* the locale string is bogus - just use the default */
+      locale = NULL;
+      status = U_ZERO_ERROR;
+      bundle = ures_open(resource->path, (const char*)locale, &status);
+  }
 
   if(U_SUCCESS(status) && bundle) {
       int32_t umsglen=0;
