@@ -20,7 +20,7 @@
 /*
  * resource.h
  *
- * $Id: resource.h,v 1.3 2007/04/04 19:37:41 rmeggins Exp $
+ * $Id: resource.h,v 1.4 2008/12/22 18:55:20 rmeggins Exp $
  */
 #ifndef _RESOURCE_H_
 #define _RESOURCE_H_
@@ -187,11 +187,11 @@ typedef struct res_RESOURCE_GLOBAL
  
 #ifdef  RESOURCE_STR
 #define BEGIN_STR(argLibraryName) \
-                          res_RESOURCE_TABLE argLibraryName[] = { 0, #argLibraryName,
+    res_RESOURCE_TABLE argLibraryName[] = { {0, #argLibraryName} ,
 #define ResDef(argToken,argID,argString) \
-                          argID, argString,
+    {argID, argString},
 #define END_STR(argLibraryName) \
-                          0, 0 };
+    {0, 0} };
 #else
 #define BEGIN_STR(argLibraryName) \
                           enum {
