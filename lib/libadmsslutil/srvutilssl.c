@@ -75,8 +75,11 @@ getServerDNListSSL(AdmldapInfo info)
 
   PR_Free(host);
   host = NULL;
-  PR_Free(siepwd);
-  siepwd = NULL;
+  if (siepwd) {
+    memset(siepwd, '\0', strlen(siepwd));
+    PR_Free(siepwd);
+    siepwd = NULL;
+  }
   if (!domainPset) goto err;
 
   nl = retrieveSIEs(domainPset, domainDN, adminName);
@@ -132,8 +135,11 @@ getInstalledServerDNListSSL(AdmldapInfo info)
   host = NULL;
   PR_Free(siedn);
   siedn = NULL;
-  PR_Free(siepwd);
-  siepwd = NULL;
+  if (siepwd) {
+    memset(siepwd, '\0', strlen(siepwd));
+    PR_Free(siepwd);
+    siepwd = NULL;
+  }
   if (!domainPset) goto err;
   resultList = retrieveISIEs(domainPset, domainDN);
   psetDelete(domainPset);

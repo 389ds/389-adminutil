@@ -82,7 +82,10 @@ getServerDNList(AdmldapInfo info)
   if (sie) PR_Free(sie);
   if (domainDN) PR_Free(domainDN);
   if (host) PR_Free(host);
-  if (siepwd) PR_Free(siepwd);
+  if (siepwd) {
+    memset(siepwd, '\0', strlen(siepwd));
+    PR_Free(siepwd);
+  }
   return nl;
 
 err:
@@ -90,7 +93,10 @@ err:
   if (sie) PR_Free(sie);
   if (domainDN) PR_Free(domainDN);
   if (host) PR_Free(host);
-  if (siepwd) PR_Free(siepwd);
+  if (siepwd) {
+    memset(siepwd, '\0', strlen(siepwd));
+    PR_Free(siepwd);
+  }
   return NULL;
 }
 
@@ -182,7 +188,10 @@ done:
   psetDelete(domainPset);
   PL_strfree(host);
   PL_strfree(sie);
-  PL_strfree(siepwd);
+  if (siepwd) {
+    memset(siepwd, '\0', strlen(siepwd));
+    PL_strfree(siepwd);
+  }
   PL_strfree(isie);
 
   return resultList;

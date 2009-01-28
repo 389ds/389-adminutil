@@ -103,7 +103,10 @@ admldapCGIbuild(AdmldapInfo ldapInfo, int* error_code)
     *error_code = ADMUTIL_LDAP_ERR;
     destroyAdmldap(ldapInfo);
     PL_strfree(binddn);
-    PL_strfree(bindpw);
+    if (bindpw) {
+      memset(bindpw, 0, strlen(bindpw));
+      PL_strfree(bindpw);
+    }
     return NULL;
   }
 
@@ -111,7 +114,11 @@ admldapCGIbuild(AdmldapInfo ldapInfo, int* error_code)
                                  binddn,
                                  bindpw);
   PL_strfree(binddn);
-  PL_strfree(bindpw);
+  if (bindpw) {
+    memset(bindpw, 0, strlen(bindpw));
+    PL_strfree(bindpw);
+    bindpw = NULL;
+  }
 
   /* authenticate to LDAP server*/
   if (ldapError  != LDAP_SUCCESS) {

@@ -123,7 +123,7 @@ admldapGetUserDirectoryInfo(LDAP *ld, char* targetDN, char** directoryURL,
     if (s && strcmp(s[0], "")) {
       char *temp = strrchr(directoryURLVals[0], '/');
       /* append failover list to url */
-	  if (NULL != temp) {
+      if (NULL != temp) {
         *temp = '\0';
         PR_snprintf(buffer, sizeof(buffer), "%s %s/%s",
                     directoryURLVals[0], s[0], temp + 1);
@@ -144,6 +144,9 @@ admldapGetUserDirectoryInfo(LDAP *ld, char* targetDN, char** directoryURL,
   }
   if (bindPasswordVals) {
     *bindPassword = PL_strdup(bindPasswordVals[0]);
+    if (bindPasswordVals[0]) {
+      memset(bindPasswordVals[0], '\0', strlen(bindPasswordVals[0]));
+    }
     ldap_value_free(bindPasswordVals);
   }
   if (directoryInfoRefVals) {
@@ -282,7 +285,11 @@ admldapSetUserDirectoryReal(LDAP *ld, char* targetDN, char* directoryURL,
     }
     if (oldDirectoryURL) PR_Free(oldDirectoryURL);
     if (oldBindDN) PR_Free(oldBindDN);
-    if (oldBindPassword) PR_Free(oldBindPassword);
+    if (oldBindPassword) {
+      memset(oldBindPassword, '\0', strlen(oldBindPassword));
+      PR_Free(oldBindPassword);
+      oldBindPassword = NULL;
+    }
     if (oldDirectoryInfoRef) PR_Free(oldDirectoryInfoRef);
   }
 
@@ -302,7 +309,11 @@ admldapSetUserDirectoryReal(LDAP *ld, char* targetDN, char* directoryURL,
           *error_code = UG_LDAP_SYSTEM_ERR;
           if (oldDirectoryURL) PR_Free(oldDirectoryURL);
           if (oldBindDN) PR_Free(oldBindDN);
-          if (oldBindPassword) PR_Free(oldBindPassword);
+          if (oldBindPassword) {
+            memset(oldBindPassword, '\0', strlen(oldBindPassword));
+            PR_Free(oldBindPassword);
+            oldBindPassword = NULL;
+          }
           if (oldDirectoryInfoRef) PR_Free(oldDirectoryInfoRef);
           return 0;
   }
@@ -449,6 +460,7 @@ admldapSetUserDirectoryReal(LDAP *ld, char* targetDN, char* directoryURL,
     oldBindDN = NULL;
   }
   if (oldBindPassword) {
+    memset(oldBindPassword, '\0', strlen(oldBindPassword));
     PR_Free(oldBindPassword);
     oldBindPassword = NULL;
   }

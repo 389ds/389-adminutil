@@ -205,11 +205,11 @@ psetCreateSSL(char* serverID, char* configRoot, char* user, char* passwd,
   userDN = admldapGetUserDN(ldapInfo, user);
   if (passwd) {
     bindPasswd = passwd;
-  } else {
-    bindPasswd = admldapGetSIEPWD(ldapInfo);
+  } else { /* passwd is NULL */
+    bindPasswd = admldapGetSIEPWD(ldapInfo); /* duplicated; need to free */
     if (!bindPasswd) {
+      ADM_GetCurrentPassword(errorcode, &bindPasswd); /* should not free */
       passwd = bindPasswd; /* not to free bindPasswd */
-      ADM_GetCurrentPassword(errorcode, &bindPasswd);
     }
   }
 
@@ -228,7 +228,12 @@ done:
   PR_Free(ldapHost);
   PR_Free(sieDN);
   PR_smprintf_free(path);
-  if (!passwd) { if (bindPasswd) PR_Free(bindPasswd); }
+  if (!passwd) {
+    if (bindPasswd) {
+      memset(bindPasswd, '\0', strlen(bindPasswd));
+      PR_Free(bindPasswd);
+    }
+  }
   return pset;
 }
 

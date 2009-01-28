@@ -96,6 +96,7 @@ admldapBuildInfoSSL(AdmldapInfo info, int *errorcode)
       char *dn = admldapGetSIEDN(info);
       ldapError = ldap_simple_bind_s(ld, dn, passwd);
       PL_strfree(dn);
+      memset(passwd, '\0', strlen(passwd));
       PL_strfree(passwd);
   } else {
       /* no password means just punt rather than do anon bind */

@@ -1434,24 +1434,23 @@ destroyAdmldap(AdmldapInfo info)
       admInfo->localAdminName = NULL;
     }
     if (admInfo->localAdminPassword) {
+      memset(admInfo->localAdminPassword, '\0', strlen(admInfo->localAdminPassword));
       PR_Free(admInfo->localAdminPassword);
       admInfo->localAdminPassword = NULL;
     }
-    if (admInfo->sieDN)
-      {
-        PR_Free(admInfo->sieDN);
-        admInfo->sieDN = NULL;
-      }
-    if (admInfo->userDN)
-      {
-        PR_Free(admInfo->userDN);
-        admInfo->userDN = NULL;
-      }
-    if (admInfo->passwd)
-      {
-        PR_Free(admInfo->passwd);
-        admInfo->passwd = NULL;
-      }
+    if (admInfo->sieDN) {
+      PR_Free(admInfo->sieDN);
+      admInfo->sieDN = NULL;
+    }
+    if (admInfo->userDN) {
+      PR_Free(admInfo->userDN);
+      admInfo->userDN = NULL;
+    }
+    if (admInfo->passwd) {
+      memset(admInfo->passwd, '\0', strlen(admInfo->passwd));
+      PR_Free(admInfo->passwd);
+      admInfo->passwd = NULL;
+    }
     if (admInfo->ldapHndl) {
       ldap_unbind(admInfo->ldapHndl);
       admInfo->ldapHndl = NULL;
@@ -1876,7 +1875,10 @@ static char *cachedSIEPWD = NULL;
 PR_IMPLEMENT(void)
 admSetCachedSIEPWD(const char *pwd)
 {
-  if (cachedSIEPWD) PR_Free(cachedSIEPWD);
+  if (cachedSIEPWD) {
+    memset(cachedSIEPWD, '\0', strlen(cachedSIEPWD));
+    PR_Free(cachedSIEPWD);
+  }
 
   cachedSIEPWD = PL_strdup(pwd);
 }

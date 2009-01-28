@@ -171,7 +171,10 @@ psetDeletePtr(PsetPtr psetp)
     if (psetp->configFile) PR_Free(psetp->configFile);
     if (psetp->sieDN) PR_Free(psetp->sieDN);
     if (psetp->binddn) PR_Free(psetp->binddn);
-    if (psetp->bindpw) PR_Free(psetp->bindpw);
+    if (psetp->bindpw) {
+      memset(psetp->bindpw, 0, strlen(psetp->bindpw));
+      PR_Free(psetp->bindpw);
+    }
   
     PR_Free(psetp);
   }
@@ -1362,11 +1365,11 @@ psetCreate(char* serverID, char* configRoot, char* user, char* passwd,
   userDN = admldapGetUserDN(ldapInfo, user);
   if (passwd) {
     bindPasswd = passwd;
-  } else {
-    bindPasswd = admldapGetSIEPWD(ldapInfo);
+  } else { /* passwd is NULL */
+    bindPasswd = admldapGetSIEPWD(ldapInfo); /* duplicated; need to free */
     if (!bindPasswd) {
+      ADM_GetCurrentPassword(errorcode, &bindPasswd); /* should not free */
       passwd = bindPasswd; /* setting this not to free bindPasswd */
-      ADM_GetCurrentPassword(errorcode, &bindPasswd);
     }
   }
 
@@ -1384,7 +1387,13 @@ done:
   PR_Free(sieDN);
   PR_smprintf_free(path);
   PR_Free(userDN);
-  if (!passwd) { if (bindPasswd) PR_Free(bindPasswd); }
+  if (!passwd) {
+    if (bindPasswd) {
+      memset(bindPasswd, '\0', strlen(bindPasswd));
+      PR_Free(bindPasswd);
+      bindPasswd = NULL;
+    }
+  }
   destroyAdmldap(ldapInfo);
   return pset;
 }
@@ -2367,7 +2376,10 @@ psetSetLDAPReferalInfo(PsetHndl pseth, char* userDN, char* passwd)
   if (pset->binddn) PR_Free(pset->binddn);
   if (userDN) pset->binddn = PL_strdup(userDN);
   else  pset->binddn = NULL;
-  if (pset->bindpw) PR_Free(pset->bindpw);
+  if (pset->bindpw) {
+    memset(pset->bindpw, 0, strlen(pset->bindpw));
+    PR_Free(pset->bindpw);
+  }
   if (passwd) pset->bindpw = PL_strdup(passwd);
   else pset->bindpw = NULL;
 
