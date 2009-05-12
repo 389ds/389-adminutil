@@ -97,7 +97,7 @@ pkgconfig_DATA= $(PACKAGE_NAME).pc
 #////////////////////////////////////////////////////////////////
 root.res: lib/libadminutil/genrb_wrapper
 	sh lib/libadminutil/genrb_wrapper -s$(srcdir)/lib/libadminutil -d. \
-	--encoding ISO_8859-1 lib$(PACKAGE_NAME).properties
+	--encoding ISO_8859-1 libadminutil.properties
 
 en.res en_US.res: root.res
 	cp $< $@
