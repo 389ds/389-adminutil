@@ -1,7 +1,7 @@
 #                                               -*- Autoconf -*-
 # Process this file with autoconf to produce a configure script.
 AC_PREREQ(2.59)
-AC_INIT([389-adminutil], [1.1.8], [http://bugzilla.redhat.com/])
+AC_INIT([389-adminutil], [1.1.9], [http://bugzilla.redhat.com/])
 AM_INIT_AUTOMAKE([1.9 foreign subdir-objects])
 AM_MAINTAINER_MODE
 AC_CANONICAL_HOST
@@ -173,6 +173,5 @@ if test "$enable_rpath" != "yes" ; then
 fi
 
 AC_CONFIG_FILES([Makefile 389-adminutil.pc])
-AC_CONFIG_FILES([lib/libadminutil/genrb_wrapper])
 
 AC_OUTPUT

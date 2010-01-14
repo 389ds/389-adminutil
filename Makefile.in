@@ -44,8 +44,7 @@ host_triplet = @host@
 @enable_tests_TRUE@	psetreadssl$(EXEEXT) psetwrite$(EXEEXT)
 DIST_COMMON = README $(am__configure_deps) \
 	$(srcdir)/389-adminutil.pc.in $(srcdir)/Makefile.am \
-	$(srcdir)/Makefile.in $(top_srcdir)/configure \
-	$(top_srcdir)/lib/libadminutil/genrb_wrapper.in NEWS compile \
+	$(srcdir)/Makefile.in $(top_srcdir)/configure NEWS compile \
 	config.guess config.sub depcomp install-sh ltmain.sh missing
 subdir = .
 ACLOCAL_M4 = $(top_srcdir)/aclocal.m4
@@ -58,7 +57,7 @@ am__configure_deps = $(am__aclocal_m4_deps) $(CONFIGURE_DEPENDENCIES) \
 am__CONFIG_DISTCLEAN_FILES = config.status config.cache config.log \
  configure.lineno configure.status.lineno
 mkinstalldirs = $(install_sh) -d
-CONFIG_CLEAN_FILES = 389-adminutil.pc lib/libadminutil/genrb_wrapper
+CONFIG_CLEAN_FILES = 389-adminutil.pc
 am__vpath_adj_setup = srcdirstrip=`echo "$(srcdir)" | sed 's|.|.|g'`;
 am__vpath_adj = case $$p in \
     $(srcdir)/*) f=`echo "$$p" | sed "s|^$$srcdirstrip/||"`;; \
@@ -212,6 +211,7 @@ EGREP = @EGREP@
 EXEEXT = @EXEEXT@
 F77 = @F77@
 FFLAGS = @FFLAGS@
+GENRB = @GENRB@
 ICU_CONFIG = @ICU_CONFIG@
 INSTALL_DATA = @INSTALL_DATA@
 INSTALL_PROGRAM = @INSTALL_PROGRAM@
@@ -459,8 +459,6 @@ $(top_srcdir)/configure: @MAINTAINER_MODE_TRUE@ $(am__configure_deps)
 $(ACLOCAL_M4): @MAINTAINER_MODE_TRUE@ $(am__aclocal_m4_deps)
 	cd $(srcdir) && $(ACLOCAL) $(ACLOCAL_AMFLAGS)
 389-adminutil.pc: $(top_builddir)/config.status $(srcdir)/389-adminutil.pc.in
-	cd $(top_builddir) && $(SHELL) ./config.status $@
-lib/libadminutil/genrb_wrapper: $(top_builddir)/config.status $(top_srcdir)/lib/libadminutil/genrb_wrapper.in
 	cd $(top_builddir) && $(SHELL) ./config.status $@
 install-libLTLIBRARIES: $(lib_LTLIBRARIES)
 	@$(NORMAL_INSTALL)
@@ -1123,7 +1121,7 @@ check-TESTS: $(TESTS)
 distdir: $(DISTFILES)
 	$(am__remove_distdir)
 	mkdir $(distdir)
-	$(mkdir_p) $(distdir)/. $(distdir)/lib/libadminutil $(distdir)/m4
+	$(mkdir_p) $(distdir)/. $(distdir)/m4
 	@srcdirstrip=`echo "$(srcdir)" | sed 's|.|.|g'`; \
 	topsrcdirstrip=`echo "$(top_srcdir)" | sed 's|.|.|g'`; \
 	list='$(DISTFILES)'; for file in $$list; do \
@@ -1370,8 +1368,8 @@ uninstall-am: uninstall-adminincDATA uninstall-admsslincDATA \
 #   Resource Strings
 #
 #////////////////////////////////////////////////////////////////
-root.res: lib/libadminutil/genrb_wrapper
-	sh lib/libadminutil/genrb_wrapper -s$(srcdir)/lib/libadminutil -d. \
+root.res:
+	sh -x lib/libadminutil/genrb_wrapper.sh "@icu_bin@" "@icu_libdir@" -s$(srcdir)/lib/libadminutil -d. \
 	--encoding ISO_8859-1 libadminutil.properties
 
 en.res en_US.res: root.res

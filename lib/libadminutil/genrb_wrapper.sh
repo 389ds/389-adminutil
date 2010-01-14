@@ -22,11 +22,13 @@
 # A wrapper for ICU utility genrb on Unix.
 # Sets LD_LIBRARY_PATH before invoking the command
 
-LD_LIBRARY_PATH=@icu_libdir@:$LD_LIBRARY_PATH
+if [ $# -lt 3 ]; then
+   echo Usage: $0 path_to_icu_bin_dir path_to_icu_lib_dir [ genrb parameters ]
+   echo        path can be in regular PATH format with paths separated by the path delimiter
+   exit 1
+fi
 
-# HP SHLIB_PATH
-SHLIB_PATH=@icu_libdir@:$SHLIB_PATH
-
-export LD_LIBRARY_PATH SHLIB_PATH
-echo @icu_bin@/genrb $@
-exec @icu_bin@/genrb $@
+icu_bin="$1" ; shift
+icu_lib="$1" ; shift
+# HP SHLIB_PATH too for old versions of HP-UX
+SHLIB_PATH=$icu_lib:$SHLIB_PATH LD_LIBRARY_PATH=$icu_lib:$LD_LIBRARY_PATH PATH=$icu_bin:$PATH exec genrb "$@"

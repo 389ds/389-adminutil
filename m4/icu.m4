@@ -101,6 +101,7 @@ if test -z "$icu_lib"; then
   fi
 fi
 
-if test ! -f "$icu_bin/genrb" ; then
-    AC_MSG_ERROR([genrb not found in $icu_bin - please specify ICU bin directory])
+AC_CHECK_PROG([GENRB], [genrb], [1], [], [$icu_bin:$PATH])
+if test -z "$GENRB" ; then
+    AC_MSG_ERROR([genrb not found in icu_bin $icu_bin or PATH $PATH - please specify ICU bin directory])
 fi

@@ -95,8 +95,8 @@ pkgconfig_DATA= $(PACKAGE_NAME).pc
 #   Resource Strings
 #
 #////////////////////////////////////////////////////////////////
-root.res: lib/libadminutil/genrb_wrapper
-	sh lib/libadminutil/genrb_wrapper -s$(srcdir)/lib/libadminutil -d. \
+root.res:
+	sh -x lib/libadminutil/genrb_wrapper.sh "@icu_bin@" "@icu_libdir@" -s$(srcdir)/lib/libadminutil -d. \
 	--encoding ISO_8859-1 libadminutil.properties
 
 en.res en_US.res: root.res
