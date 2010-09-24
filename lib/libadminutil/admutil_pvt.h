@@ -17,6 +17,13 @@
  * License along with this library; if not, write to the Free Software
  * Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
  * END COPYRIGHT BLOCK **/
+/*
+ * These interfaces are private to admutil.c - these interfaces should
+ * not be used by other files
+ * For interfaces implemented by admutil that are to be shared internally
+ * among files in adminutil, but should not be part of the public api,
+ * use admutil-int.h
+ */
 #ifndef __ADMUTIL_PVT_H__
 #define __ADMUTIL_PVT_H__
 
@@ -24,15 +31,7 @@
 #include <sys/types.h>
 #include <sys/stat.h>
 #include <libadminutil/admutil.h>
-
-/*
- * utility function for copy/free string array
- */
-PR_IMPLEMENT(char**)
-admutil_strsdup(char** orig);
-
-PR_IMPLEMENT(void)
-admutil_strsFree(char** target);
+#include "libadminutil/admutil-int.h"
 
 /*
  * utility function for compare timestamp
@@ -44,113 +43,6 @@ timecmp(char* ldapTime, time_t *cacheTime);
 /*
  * Utility for convert dn to/from attribute name
  */
-
-char*
-dn2AttrName(char* dn, char* rootDN);
-
-char*
-attrName2dn(char* attrName, char* rootDN);
-
-/*
- * List related data structure and method
- */
-typedef struct _ListNode {
-  char* name;
-  void* val;
-  int   dflag;
-  struct _ListNode *next;
-} ListNode, *ListNodePtr;
-
-ListNodePtr
-createListNode(char* name, void *val, int dflag);
-
-ListNodePtr
-listFindNode(ListNodePtr list, char* name);
-
-void*
-listGetValue(ListNodePtr list, char* name);
-
-int
-listCount(ListNodePtr list);
-
-ListNodePtr
-listCat(ListNodePtr list1, ListNodePtr list2);
-
-ListNodePtr
-listAppend(ListNodePtr list, char* name, void* val,int dflag);
-
-ListNodePtr
-listAdd(ListNodePtr list, char* name, void* val, int dflag);
-
-ListNodePtr
-listDelete(ListNodePtr list, char* name);
-
-void
-listDestroy(ListNodePtr list);
-
-/* Some utilities which use list */
-AttributeList
-nvlistConvert(ListNodePtr list);
-
-void
-nvlistDestroy(ListNodePtr list);
-
-ListNodePtr
-createUpdateList(AttributeList nvl);
-
-void
-destroyUpdateList(ListNodePtr);
-
-
-/*
- * Binary Tree related data structure and methods
- */
-typedef struct _TreeNode {
-  char* name;
-  ListNodePtr val;
-  struct _TreeNode *left, *right;
-} TreeNode, *TreeNodePtr;
-
-TreeNodePtr
-createTreeNode(char* name, char* val);
-
-int
-treeCount(TreeNodePtr root);
-
-TreeNodePtr
-treeFindNode(TreeNodePtr node, char* name);
-
-ValueType
-treeFindValue(TreeNodePtr root, char* name);
-
-char*
-treeFindValueAt(TreeNodePtr root, char* name, int index);
-
-TreeNodePtr
-treeAddNode(TreeNodePtr node, TreeNodePtr newNode);
-
-TreeNodePtr
-treeAddValue(TreeNodePtr node, char* val);
-
-TreeNodePtr
-treeAddNameValue(TreeNodePtr node, char* name, char* val);
-
-int
-treeRemoveNode(TreeNodePtr node, char* name, int* removeFlag);
-
-void
-treeRemoveTree(TreeNodePtr node);
-
-ListNodePtr
-treeBuildAttrList(char* nodeName, TreeNodePtr node);
-
-void
-treeExport(FILE *fstream, char* parentString, TreeNodePtr node);
-
-TreeNodePtr
-treeImport(FILE *fstream, int* errorcode);
-
-
 
 /*
  * AdmldapInfo Data
@@ -167,21 +59,7 @@ typedef struct _AdmldapHdnl {
   char         *sieDN;
   char         *userDN;
   char         *passwd;
-} AdmldapHdnl, *AdmldapHdnlPtr;
-
-/*
- * LDAPMod related utility functions
- */
-LDAPMod*
-createSingleValMod( char* namep, char* value, int mode);
-
-LDAPMod*
-createMod( char* namep, ValueType values, int mode);
-
-void
-deleteMod(LDAPMod* mod);
-
-void
-deleteMods(LDAPMod** mods);
+  int          secure;
+} AdmldapHdnl;
 
 #endif  /* __ADMUTIL_PVT_H__ */

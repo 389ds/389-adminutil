@@ -23,9 +23,9 @@
 #include <stdlib.h>
 #include <ctype.h>
 #include <ldap.h>
-#include <ldap_ssl.h>
 #include "libadminutil/distadm.h"
 #include "libadmsslutil/admsslutil.h"
+#include "libadminutil/admutil-int.h"
 
 #ifdef XP_WIN32
 #define strcasecmp stricmp
@@ -93,9 +93,9 @@ admldapCGIbuild(AdmldapInfo ldapInfo, int* error_code)
 
   host = admldapGetHost(ldapInfo);
   if (admldapGetSecurity(ldapInfo))
-    ld = ldapssl_init(host, admldapGetPort(ldapInfo), 1);
+    ld = admutil_ldap_init(ldapInfo, NULL, host, admldapGetPort(ldapInfo), 1, 0, NULL);
   else
-    ld = ldap_init(host, admldapGetPort(ldapInfo));
+    ld = admutil_ldap_init(ldapInfo, NULL, host, admldapGetPort(ldapInfo), 1, 0, NULL);
   PL_strfree(host);
   host = NULL;
 
@@ -110,9 +110,7 @@ admldapCGIbuild(AdmldapInfo ldapInfo, int* error_code)
     return NULL;
   }
 
-  ldapError = ldap_simple_bind_s(ld,
-                                 binddn,
-                                 bindpw);
+  ldapError = admutil_ldap_bind(ld, binddn, bindpw, LDAP_SASL_SIMPLE, NULL, NULL, NULL, NULL);
   PL_strfree(binddn);
   if (bindpw) {
     memset(bindpw, 0, strlen(bindpw));
@@ -123,14 +121,14 @@ admldapCGIbuild(AdmldapInfo ldapInfo, int* error_code)
   /* authenticate to LDAP server*/
   if (ldapError  != LDAP_SUCCESS) {
 #ifdef LDAP_DEBUG
-    ldap_perror(ld, "ldap_simple_bind_s");
+    fprintf(stderr, "ldap_simple_bind_s: [%s] error %d:%s\n", binddn, ldapError, ldap_err2string(ldapError));
 #endif
     switch (ldapError) {
     case LDAP_INAPPROPRIATE_AUTH:
     case LDAP_INVALID_CREDENTIALS:
     case LDAP_INSUFFICIENT_ACCESS:
       /* authenticate failed: Should not continue */
-      ldap_unbind(ld);
+      ldap_unbind_ext(ld, NULL, NULL);
       *error_code = ADMUTIL_LDAP_ERR;
       destroyAdmldap(ldapInfo);
       return NULL;
@@ -138,13 +136,13 @@ admldapCGIbuild(AdmldapInfo ldapInfo, int* error_code)
     case LDAP_ALIAS_PROBLEM:
     case LDAP_INVALID_DN_SYNTAX:
       /* Not a good user DN */
-      ldap_unbind(ld);
+      ldap_unbind_ext(ld, NULL, NULL);
       *error_code = ADMUTIL_LDAP_ERR;
       destroyAdmldap(ldapInfo);
       return NULL;
       break;
     default:
-      ldap_unbind(ld);
+      ldap_unbind_ext(ld, NULL, NULL);
       *error_code = ADMUTIL_LDAP_ERR;
       destroyAdmldap(ldapInfo);
       return NULL;
@@ -204,3 +202,10 @@ admldapSetDomainUserDirectoryCGI(AdmldapInfo ldapInfo,
 
   return status;
 }
+
+/*
+  emacs settings
+  Local Variables:
+  c-basic-offset: 2
+  End:
+*/

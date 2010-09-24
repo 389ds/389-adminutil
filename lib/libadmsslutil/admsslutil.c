@@ -22,7 +22,6 @@
 #include <libgen.h>
 #endif
 #include "ldap.h"
-#include "ldap_ssl.h"
 #include "libadmsslutil/psetcssl.h"
 #include "libadmsslutil/admsslutil.h"
 #include "cert.h"
@@ -33,6 +32,7 @@
 #include "secpwd_pvt.h"
 #include "prprf.h"
 #include "sslproto.h"
+#include "libadminutil/admutil-int.h"
 
 #include "errno.h"
 #include "secport.h"
@@ -81,9 +81,9 @@ admldapBuildInfoSSL(AdmldapInfo info, int *errorcode)
 
   host = admldapGetHost(info);
   if (admldapGetSecurity(info))
-    ld = ldapssl_init(host, admldapGetPort(info), 1);
+    ld = admutil_ldap_init(info, NULL, host, admldapGetPort(info), 1, 0, NULL);
   else
-    ld = ldap_init(host, admldapGetPort(info));
+    ld = admutil_ldap_init(info, NULL, host, admldapGetPort(info), 0, 0, NULL);
   PL_strfree(host);
 
   if (!ld) {
@@ -94,7 +94,12 @@ admldapBuildInfoSSL(AdmldapInfo info, int *errorcode)
   passwd = admldapGetSIEPWD(info);
   if (passwd) {
       char *dn = admldapGetSIEDN(info);
-      ldapError = ldap_simple_bind_s(ld, dn, passwd);
+      ldapError = admutil_ldap_bind(ld, dn, passwd, LDAP_SASL_SIMPLE, NULL, NULL, NULL, NULL);
+      if (ldapError != LDAP_SUCCESS) {
+#ifdef LDAP_DEBUG
+        fprintf(stderr, "admutil_ldap_bind: [%s] error [%d:%s]\n", dn, ldapError, ldap_err2string(ldapError));
+#endif
+      }
       PL_strfree(dn);
       memset(passwd, '\0', strlen(passwd));
       PL_strfree(passwd);
@@ -106,27 +111,24 @@ admldapBuildInfoSSL(AdmldapInfo info, int *errorcode)
   }
   /* authenticate to LDAP server*/
   if (ldapError != LDAP_SUCCESS) {
-#ifdef LDAP_DEBUG
-    ldap_perror(ld, "ldap_simple_bind_s");
-#endif
     switch (ldapError) {
     case LDAP_INAPPROPRIATE_AUTH:
     case LDAP_INVALID_CREDENTIALS:
     case LDAP_INSUFFICIENT_ACCESS:
       /* authenticate failed: Should not continue */
-      ldap_unbind(ld);
+      ldap_unbind_ext(ld, NULL, NULL);
       *errorcode = ADMUTIL_LDAP_ERR;
       return 0;
     case LDAP_NO_SUCH_OBJECT:
     case LDAP_ALIAS_PROBLEM:
     case LDAP_INVALID_DN_SYNTAX:
       /* Not a good user DN */
-      ldap_unbind(ld);
+      ldap_unbind_ext(ld, NULL, NULL);
       *errorcode = ADMUTIL_LDAP_ERR;
       return 0;
       break;
     default:
-      ldap_unbind(ld);
+      ldap_unbind_ext(ld, NULL, NULL);
       *errorcode = ADMUTIL_LDAP_ERR;
       return 0;
     }
@@ -277,102 +279,6 @@ void servssl_warn(char *fmt, ...)
 #endif
 }
 
-/* ----------------------- Multiple cipher support ------------------------ */
-
-#ifdef NET_SSL
-
-typedef struct {
-    char *name;
-    int num;
-} cipherstruct;
-
-static cipherstruct _conf_ciphers[] = {
-    {"rc4", SSL_EN_RC4_128_WITH_MD5},
-    {"rc4export", SSL_EN_RC4_128_EXPORT40_WITH_MD5},
-    {"rc2", SSL_EN_RC2_128_CBC_WITH_MD5},
-    {"rc2export", SSL_EN_RC2_128_CBC_EXPORT40_WITH_MD5},
-    {"idea", SSL_EN_IDEA_128_CBC_WITH_MD5},
-    {"des", SSL_EN_DES_64_CBC_WITH_MD5},
-    {"desede3", SSL_EN_DES_192_EDE3_CBC_WITH_MD5},
-    {"rsa_rc4_128_md5", SSL_RSA_WITH_RC4_128_MD5},
-    {"rsa_3des_sha", SSL_RSA_WITH_3DES_EDE_CBC_SHA},
-    {"rsa_des_sha", SSL_RSA_WITH_DES_CBC_SHA},
-    {"rsa_rc4_40_md5", SSL_RSA_EXPORT_WITH_RC4_40_MD5},
-    {"rsa_rc2_40_md5", SSL_RSA_EXPORT_WITH_RC2_CBC_40_MD5},
-    {"tls_rsa_export1024_with_des_cbc_sha", TLS_RSA_EXPORT1024_WITH_DES_CBC_SHA},
-    {"tls_rsa_export1024_with_rc4_56_sha", TLS_RSA_EXPORT1024_WITH_RC4_56_SHA},
-    {"rsa_null_md5", SSL_RSA_WITH_NULL_MD5},
-    {"fortezza", SSL_FORTEZZA_DMS_WITH_FORTEZZA_CBC_SHA},
-    {"fortezza_rc4_128_sha", SSL_FORTEZZA_DMS_WITH_RC4_128_SHA},
-    {"fortezza_null", SSL_FORTEZZA_DMS_WITH_NULL_SHA},
-    {"rsa_fips_des_sha", SSL_RSA_FIPS_WITH_DES_CBC_SHA},
-    {"rsa_fips_3des_sha", SSL_RSA_FIPS_WITH_3DES_EDE_CBC_SHA},
-    {NULL, 0}
-};
-
-void _conf_setallciphers(int active)
-{
-    register int x;
-
-    /* MLM - change: Because null_md5 is NOT encrypted at all, force
-     *       them to activate it by name. */
-    for(x = 0; _conf_ciphers[x].name; x++)  {
-        if(active && !strcmp(_conf_ciphers[x].name, "rsa_null_md5"))  {
-            continue;
-        }
-#ifdef NET_SSL
-        SSL_CipherPrefSetDefault(_conf_ciphers[x].num, active ? PR_TRUE : PR_FALSE);
-#endif
-    }
-}
-
-char *_conf_setciphers(char *ciphers)
-{
-    char *t, err[ADMSSL_BUF_LEN];
-    int x, active;
-
-    /* Default is to activate all of them */
-    if(!ciphers) {
-        _conf_setallciphers(1);
-        return NULL;
-    }
-    _conf_setallciphers(0);
-
-    t = ciphers;
-    while(t) {
-        while((*ciphers) && (isspace(*ciphers))) ++ciphers;
-
-        switch(*ciphers++) {
-          case '+':
-            active = 1; break;
-          case '-':
-            active = 0; break;
-          default:
-            return(PL_strdup("invalid ciphers: format is +cipher1,-cipher2..."));
-        }
-        if( (t = strchr(ciphers, ',')) )
-            *t++ = '\0';
-
-        if(!strcmp(ciphers, "all"))
-            _conf_setallciphers(active);
-        else {
-            for(x = 0; _conf_ciphers[x].name; x++) {
-                if(!strcmp(ciphers, _conf_ciphers[x].name)) {
-                  SSL_CipherPrefSetDefault(_conf_ciphers[x].num, active ? PR_TRUE : PR_FALSE);
-                    break;
-                }
-            }
-            if(!_conf_ciphers[x].name) {
-                PR_snprintf(err, sizeof(err), "unknown cipher %s", ciphers);
-                return PL_strdup(err);
-            }
-        }
-        if(t)
-            ciphers = t;
-    }
-    return NULL;
-}
-
 
 /*
  * SSLPLCY_Install
@@ -386,8 +292,6 @@ SSLPLCY_Install(void)
   return (s==SECSuccess)?PR_SUCCESS:PR_FAILURE;
 }
 
-
-#endif /* NET_SSL */
 
 /*
  * Modify "security" in adm.conf and DS
@@ -580,3 +484,10 @@ SSLSocket_init(PRFileDesc *req_socket, const char *configdir, const char *securi
 
     return ssl_socket;
 }
+
+/*
+  emacs settings
+  Local Variables:
+  c-basic-offset: 2
+  End:
+*/

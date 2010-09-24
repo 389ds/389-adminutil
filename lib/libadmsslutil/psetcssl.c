@@ -24,10 +24,10 @@
 #include <stdlib.h>
 #include <ctype.h>
 #include "ldap.h"
-#include "ldap_ssl.h"
 #include "libadminutil/distadm.h"
 #include "libadmsslutil/psetcssl.h"
 #include "libadmsslutil/srvutilssl.h"
+#include "libadminutil/admutil-int.h"
 
 #ifdef XP_WIN32
 #define strcasecmp stricmp
@@ -79,7 +79,7 @@ find_file_in_paths(
 }
 
 PR_IMPLEMENT(PsetHndl)
-psetRealLDAPImportSSL(PsetHndl pseth, char* ldapHost, int ldapPort,
+psetRealLDAPImportSSL(AdmldapInfo ldapInfo, PsetHndl pseth, char* ldapHost, int ldapPort,
                       int secure, char* sieDN, char* userDN, char* passwd, 
                       char* configFile, char* filter, int* errorcode)
 {
@@ -98,11 +98,11 @@ psetRealLDAPImportSSL(PsetHndl pseth, char* ldapHost, int ldapPort,
     ADM_GetCurrentPassword(errorcode, &passwd);
   }
   if (NULL != passwd) { /* if passwd is not given, let's use cache data */
-    if (secure) ld = ldapssl_init(ldapHost, ldapPort, 1);
-    else  ld = ldap_init(ldapHost, ldapPort);
+    if (secure) ld = admutil_ldap_init(ldapInfo, NULL, ldapHost, ldapPort, 1, 0, NULL);
+    else  ld = admutil_ldap_init(ldapInfo, NULL, ldapHost, ldapPort, 0, 0, NULL);
   
     /* authenticate to LDAP server*/
-    if ((ldapError = ldap_simple_bind_s(ld, userDN, passwd))
+    if ((ldapError = admutil_ldap_bind(ld, userDN, passwd, LDAP_SASL_SIMPLE, NULL, NULL, NULL, NULL))
         != LDAP_SUCCESS ) {
       switch (ldapError) {
       case LDAP_INAPPROPRIATE_AUTH:
@@ -110,18 +110,18 @@ psetRealLDAPImportSSL(PsetHndl pseth, char* ldapHost, int ldapPort,
       case LDAP_INSUFFICIENT_ACCESS:
         /* authenticate failed: Should not continue */
         /* ldap_perror( pset->ld, "ldap_simple_bind_s" );  */
-        ldap_unbind(ld);
+        ldap_unbind_ext(ld, NULL, NULL);
         *errorcode = PSET_AUTH_FAIL;
         return NULL;
       case LDAP_NO_SUCH_OBJECT:
       case LDAP_ALIAS_PROBLEM:
       case LDAP_INVALID_DN_SYNTAX:
         /* Not a good DN */
-        ldap_unbind(ld);
+        ldap_unbind_ext(ld, NULL, NULL);
         *errorcode = PSET_ENTRY_NOT_EXIST;
         return NULL;
       default:
-        ldap_unbind(ld);
+        ldap_unbind_ext(ld, NULL, NULL);
         unbindF = 0;
         ld = NULL;
       }
@@ -141,11 +141,11 @@ psetRealLDAPImportSSL(PsetHndl pseth, char* ldapHost, int ldapPort,
 
 
 PR_IMPLEMENT(PsetHndl)
-psetRealCreateSSL(char* ldapHost, int ldapPort, int secure, char* sieDN, 
+psetRealCreateSSL(AdmldapInfo ldapInfo, char* ldapHost, int ldapPort, int secure, char* sieDN, 
                   char* userDN, char* passwd, char* configFile, 
                   int* errorcode)
 {
-  return psetRealLDAPImportSSL(NULL, ldapHost, ldapPort, secure, sieDN,
+  return psetRealLDAPImportSSL(ldapInfo, NULL, ldapHost, ldapPort, secure, sieDN,
                                userDN, passwd, configFile, NULL, errorcode);
 }
 
@@ -220,7 +220,7 @@ psetCreateSSL(char* serverID, char* configRoot, char* user, char* passwd,
       *errorcode = PSET_ENV_ERR;
   }
 
-  pset = psetRealCreateSSL(ldapHost, ldapPort, secure, sieDN, userDN,
+  pset = psetRealCreateSSL(ldapInfo, ldapHost, ldapPort, secure, sieDN, userDN,
                            bindPasswd, path, errorcode);
 done:
   destroyAdmldap(ldapInfo);
@@ -237,4 +237,9 @@ done:
   return pset;
 }
 
-
+/*
+  emacs settings
+  Local Variables:
+  c-basic-offset: 2
+  End:
+*/

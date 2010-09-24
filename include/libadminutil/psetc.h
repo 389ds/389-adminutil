@@ -88,7 +88,7 @@ psetCreate(char* serverID, char* configRoot, char* userDN, char* passwd,
 	   int* errorcode);
 
 PR_IMPLEMENT(PsetHndl)
-psetRealCreate(char* ldapHost, int ldapPort, char* sieDN, char* userDN,
+psetRealCreate(AdmldapInfo ldapInfo, char* ldapHost, int ldapPort, char* sieDN, char* userDN,
 	       char* passwd, char* cacheFile, int* errorcode);
 
 PR_IMPLEMENT(PsetHndl)
@@ -104,7 +104,7 @@ PR_IMPLEMENT(PsetHndl)
 psetFileCreate(char* configFile, char* filter, int* errorcode);
 
 PR_IMPLEMENT(PsetHndl)
-psetRealLDAPImport(PsetHndl pset, char* ldapHost, int ldapPort, char* sieDN, char* userDN,
+psetRealLDAPImport(AdmldapInfo ldapInfo, PsetHndl pset, char* ldapHost, int ldapPort, char* sieDN, char* userDN,
 	       char* passwd, char* cacheFile, char* filter, int* errorcode);
 
 PR_IMPLEMENT(PsetHndl)

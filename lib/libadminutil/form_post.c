@@ -28,6 +28,34 @@
 #include <string.h>
 #include "libadminutil/admutil.h"
 #include "dbtadmutil.h"
+#if defined(USE_OPENLDAP)
+#include <unicode/utf8.h>
+static char *
+my_ldap_utf8inc(char *s) {
+    int utf8index = 0;
+    UChar32 utf8char = 0;
+    U8_NEXT_UNSAFE(s,utf8index,utf8char);
+    return s + utf8index;
+}
+
+static int
+my_ldap_utf8copy(char *d, const char *s) {
+    int utf8index = 0;
+    UChar32 utf8char = 0;
+
+    U8_GET_UNSAFE(s,0,utf8char);
+    U8_APPEND_UNSAFE(d,utf8index,utf8char);
+    return utf8index;
+}
+
+#ifndef LDAP_UTF8INC
+#define LDAP_UTF8INC(s) ((0x80 & *(unsigned char*)(s)) ? s = my_ldap_utf8inc(s) : ++s) 
+#endif
+#ifndef LDAP_UTF8COPY
+#define LDAP_UTF8COPY(d,s) ((0x80 & *(unsigned char*)(s)) ? my_ldap_utf8copy(d,s) : ((*(d) = *(s)), 1)) 
+#endif
+
+#endif /* USE_OPENLDAP */
 
 extern Resource *admutil_i18nResource;
 extern char *admutil_acceptLang;

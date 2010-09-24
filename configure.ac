@@ -1,7 +1,7 @@
 #                                               -*- Autoconf -*-
 # Process this file with autoconf to produce a configure script.
 AC_PREREQ(2.59)
-AC_INIT([389-adminutil], [1.1.10], [http://bugzilla.redhat.com/])
+AC_INIT([389-adminutil], [1.1.11], [http://bugzilla.redhat.com/])
 AM_INIT_AUTOMAKE([1.9 foreign subdir-objects])
 AM_MAINTAINER_MODE
 AC_CANONICAL_HOST
@@ -120,6 +120,7 @@ AC_MSG_RESULT($enable_rpath)
 
 m4_include(m4/nspr.m4)
 m4_include(m4/nss.m4)
+m4_include(m4/openldap.m4)
 m4_include(m4/mozldap.m4)
 if test "$enable_tests" = "yes" ; then
 m4_include(m4/sasl.m4)
@@ -150,6 +151,10 @@ AC_SUBST(nss_libdir)
 AC_SUBST(ldapsdk_inc)
 AC_SUBST(ldapsdk_lib)
 AC_SUBST(ldapsdk_libdir)
+AC_SUBST(openldap_inc)
+AC_SUBST(openldap_lib)
+AC_SUBST(openldap_libdir)
+AC_SUBST(ol_libver)
 AC_SUBST(sasl_inc)
 AC_SUBST(sasl_lib)
 AC_SUBST(icu_inc)
@@ -157,6 +162,7 @@ AC_SUBST(icu_lib)
 AC_SUBST(icu_libdir)
 AC_SUBST(icu_bin)
 
+AM_CONDITIONAL(OPENLDAP,test "$with_openldap" = "yes")
 # WINNT should be true if building on Windows system not using
 # cygnus, mingw, or the like and using cmd.exe as the shell
 AM_CONDITIONAL([WINNT], false)

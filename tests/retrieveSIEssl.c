@@ -46,7 +46,6 @@ main(int ac, char **av)
     int siecnt = 0;
     char *host = NULL;
     char *siedn = NULL;
-    char *siepwd = NULL;
     char buf[BUFSIZ];
     char *userdn;
     char *passwd;
@@ -116,7 +115,7 @@ main(int ac, char **av)
         }
         /* Create Pset for each individual server */
         rval = 0;
-        pset = psetRealCreateSSL(host,
+        pset = psetRealCreateSSL(ldapInfo, host,
                                  admldapGetPort(ldapInfo),
                                  admldapGetSecurity(ldapInfo),
                                  *p,
@@ -180,5 +179,6 @@ done:
     destroyAdmldap(ldapInfo);
     SSL_ClearSessionCache();
     NSS_Shutdown();
+    PR_Cleanup();
     exit(rval);
 }

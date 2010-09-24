@@ -64,7 +64,7 @@ getServerDNListSSL(AdmldapInfo info)
   /* Use domainDN to create a pset */
   host = admldapGetHost(info);
   siepwd = admldapGetSIEPWD(info);
-  domainPset = psetRealCreateSSL(host,
+  domainPset = psetRealCreateSSL(info, host,
                                  admldapGetPort(info),
                                  admldapGetSecurity(info),
                                  domainDN,
@@ -123,7 +123,7 @@ getInstalledServerDNListSSL(AdmldapInfo info)
   host = admldapGetHost(info);
   siedn = admldapGetSIEDN(info);
   siepwd = admldapGetSIEPWD(info);
-  domainPset = psetRealCreateSSL(host,
+  domainPset = psetRealCreateSSL(info, host,
                                  admldapGetPort(info),
                                  admldapGetSecurity(info),
                                  domainDN,

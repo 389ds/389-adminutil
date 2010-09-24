@@ -24,7 +24,8 @@
 #include <sys/types.h>
 #include <sys/stat.h>
 #include <libadminutil/psetc.h>
-#include "admutil_pvt.h"
+#include "libadminutil/admutil.h"
+#include "libadminutil/admutil-int.h"
 
 /*
  * PsetNode related data structure and methods
@@ -130,6 +131,8 @@ typedef struct _Pset {
 
   /* real info */
   PsetNodePtr   info;
+
+  AdmldapInfo   admInfo;
 
 } Pset, *PsetPtr;
 

@@ -122,8 +122,6 @@ PR_IMPLEMENT(int)
 admutil_getline(FILE *fstream, int maxlen, int lineno, char* buf);
 
 /* Utility function to get ldap Information  */
-PR_IMPLEMENT(int)
-admutil_uuencode(unsigned char *src, unsigned char *dst, int srclen);
 
 typedef void* AdmldapInfo;
 

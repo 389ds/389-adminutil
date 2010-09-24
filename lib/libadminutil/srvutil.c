@@ -20,7 +20,7 @@
 
 #include <string.h> 
 #include <libadminutil/srvutil.h>
-#include "admutil_pvt.h"
+#include "libadminutil/admutil-int.h"
 
 #ifdef XP_WIN32
 #define strcasecmp stricmp
@@ -65,7 +65,7 @@ getServerDNList(AdmldapInfo info)
   /* Use domainDN to create a pset */
   host = admldapGetHost(info);
   siepwd = admldapGetSIEPWD(info);
-  domainPset = psetRealCreate(host,
+  domainPset = psetRealCreate(info, host,
 			      admldapGetPort(info),
 			      domainDN,
 			      sie,
@@ -172,7 +172,7 @@ getInstalledServerDNList(AdmldapInfo info)
   host = admldapGetHost(info);
   sie = admldapGetSIEDN(info);
   siepwd = admldapGetSIEPWD(info);
-  domainPset = psetRealCreate(host,
+  domainPset = psetRealCreate(info, host,
 			      admldapGetPort(info),
 			      domainDN,
 			      sie,

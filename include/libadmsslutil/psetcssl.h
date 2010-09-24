@@ -37,12 +37,12 @@ psetCreateSSL(char* serverID, char* configRoot, char* userDN, char* passwd,
 	      int* errorcode);
 
 PR_IMPLEMENT(PsetHndl)
-psetRealCreateSSL(char* ldapHost, int ldapPort, int secure, char* sieDN,
+psetRealCreateSSL(AdmldapInfo ldapInfo, char* ldapHost, int ldapPort, int secure, char* sieDN,
 		  char* userDN, char* passwd, char* configFile,
 		  int* errorcode);
 
 PR_IMPLEMENT(PsetHndl)
-psetRealLDAPImportSSL(PsetHndl pseth, char* ldapHost, int ldapPort,
+psetRealLDAPImportSSL(AdmldapInfo ldapInfo, PsetHndl pseth, char* ldapHost, int ldapPort,
 		      int secure, char* sieDN, char* userDN, char* passwd, 
 		      char* configFile, char* filter, int* errorcode);
 #ifdef __cplusplus
