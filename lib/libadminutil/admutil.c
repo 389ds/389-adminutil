@@ -26,8 +26,12 @@
 #include "admutil_pvt.h"
 #include "libadminutil/admutil-int.h"
 #include "libadminutil/distadm.h"
+#include <ssl.h>
 #if defined(USE_OPENLDAP)
 #include <lber.h>
+#else
+#include <ldappr.h>
+#include <ldap_ssl.h>
 #endif
 #ifdef XP_WIN32
 #define strcasecmp stricmp
