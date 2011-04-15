@@ -255,6 +255,7 @@ void servssl_error(char *fmt, ...)
 
     va_start(args, fmt);
     PR_vsnprintf(errstr, sizeof(errstr), fmt, args);
+    va_eng(args);
 #ifdef XP_UNIX
     fprintf(stderr, "%s\n", errstr);
 #else  /* XP_WIN32 */
@@ -271,6 +272,7 @@ void servssl_warn(char *fmt, ...)
 
     va_start(args, fmt);
     PR_vsnprintf(warnstr, sizeof(warnstr), fmt, args);
+    va_eng(args);
 #ifdef XP_UNIX
     fprintf(stderr, "%s\n", warnstr);
 #else  /* XP_WIN32 */
