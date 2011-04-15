@@ -1187,7 +1187,6 @@ psetRootModAttrList(PsetRootPtr psetRoot, int mode, AttributeList nvl)
   PsetNodePtr   target;
   ListNodePtr   updateList = NULL, attrList, nodePtr, attrPtr;
   int           nodeFlag;
-  int           partial = 0;
   ValueType     val;
 
   updateList = createUpdateList(nvl);
@@ -1199,8 +1198,7 @@ psetRootModAttrList(PsetRootPtr psetRoot, int mode, AttributeList nvl)
         (pset->configFile) && 
         !(pset->fileRW)) {
       destroyUpdateList(updateList);
-      if (partial) return PSET_PARTIAL_OP;
-      else return PSET_LOCAL_MODE;
+      return PSET_LOCAL_MODE;
     }
 
     if (target && nodeFlag) {
@@ -1217,8 +1215,7 @@ psetRootModAttrList(PsetRootPtr psetRoot, int mode, AttributeList nvl)
           if (!val) {
             /* Arrtibute does not exist */
             destroyUpdateList(updateList);
-            if (partial) return PSET_PARTIAL_OP;
-            else return PSET_ATTR_NOT_EXIST;
+            return PSET_ATTR_NOT_EXIST;
           }
           else deleteValue (val);
           break;
@@ -1227,8 +1224,7 @@ psetRootModAttrList(PsetRootPtr psetRoot, int mode, AttributeList nvl)
             /* Attribute already exist */
             deleteValue (val);
             destroyUpdateList(updateList);
-            if (partial) return PSET_PARTIAL_OP;
-            else return PSET_ATTR_EXIST;
+            return PSET_ATTR_EXIST;
           }
           break;
         default:
@@ -1279,8 +1275,7 @@ psetRootModAttrList(PsetRootPtr psetRoot, int mode, AttributeList nvl)
       errorcode = PSET_NOT_ENTRY;
       destroyUpdateList(updateList);
       if (errorcode) {
-        if (partial) return PSET_PARTIAL_OP;
-        else return errorcode;
+        return errorcode;
       }
     }
     nodePtr=nodePtr->next;
