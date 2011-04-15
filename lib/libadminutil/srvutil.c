@@ -38,6 +38,8 @@ getServerDNList(AdmldapInfo info)
   AttrNameList  nl;
 
   isie = admldapGetISIEDN(info);
+  if (!isie) goto err;
+
   /*
    * ISIE sample:
    * isie: cn=<NAME> Administration Server, cn=Server Group, cn=myhost.example.com, ou=example.com, o=NetscapeRoot
@@ -157,6 +159,7 @@ getInstalledServerDNList(AdmldapInfo info)
   int           errorCode = 0;
 
   isie = admldapGetISIEDN(info);
+  if (!isie) goto done;
 
   domainDN=strchr(isie, ',');
   if (!domainDN) goto done;
