@@ -75,9 +75,14 @@ static SECStatus cmgShowCrlRow(CERTSignedCrl *crl)
     }
 
     datestr = DER_UTCTimeToAscii(&crl->crl.nextUpdate);
+    if (!datestr) {
+        return SECFailure;
+    }
 /*    validity = SEC_CheckCrlTimes(&crl->crl, time(NULL)); */
 
     printf("%s;%s\n", nn, datestr);
+
+    PORT_Free(datestr);
 
     return SECSuccess;
 }
@@ -105,20 +110,25 @@ cmgShowCrls(CERTCertDBHandle *handle, int list_type)
 PR_IMPLEMENT(char *)
 cmgHTMLCrlInfo(CERTSignedCrl *crl)
 {
-    char *issuer;
-    char *notBefore, *notAfter;
+    char *issuer = NULL;
+    char *notBefore = NULL;
+    char *notAfter = NULL;
 
 #define NCHARPERLINE 50
 #define NLINES 20
-    char * outputBuffer;
+    char *outputBuffer = NULL;
     
     if (!crl) {
-        return(0);
+        goto bail;
     }
 
     issuer = CERT_FormatName(&crl->crl.name);
     notBefore = (char *)DER_UTCTimeToAscii(&crl->crl.lastUpdate);
     notAfter = (char *)DER_UTCTimeToAscii(&crl->crl.nextUpdate);
+
+    if (!issuer || !notBefore || !notAfter) {
+        goto bail;
+    }
 
     /* reformat dates */
     notBefore[10] = ',';
@@ -133,6 +143,7 @@ cmgHTMLCrlInfo(CERTSignedCrl *crl)
     outputBuffer = PR_smprintf("ISSUER=%s\nNOTBEFORE=%s\nNOTAFTER=%s\n",
                                issuer, notBefore, notAfter);
     
+bail:
     if ( issuer ) {
         PORT_Free(issuer);
     }
