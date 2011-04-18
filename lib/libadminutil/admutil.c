@@ -1251,21 +1251,24 @@ admldapBuildInfoOnly(char* configRoot, int *errorcode)
     /* EOF */
   default:
     password = strchr(buf, ':');
-    *password++ = '\0';
-    while (*password) {
-      if (*password == ' ') password++;
-      else break;
-    }
+    if (password) {
+      *password++ = '\0';
+      while (*password) {
+        if (*password == ' ') password++;
+        else break;
+      }
     
-    name = buf;
-    if (*password) {
-      *errorcode =  ADMUTIL_OP_OK;
-      admInfo->admpwFilePath = path; /* hand off memory */
-      path = NULL;
-      admInfo->localAdminName = PL_strdup(name);
-      admInfo->localAdminPassword = PL_strdup(password);
-    }
-    else {
+      name = buf;
+      if (*password) {
+        *errorcode =  ADMUTIL_OP_OK;
+        admInfo->admpwFilePath = path; /* hand off memory */
+        path = NULL;
+        admInfo->localAdminName = PL_strdup(name);
+        admInfo->localAdminPassword = PL_strdup(password);
+      } else {
+        *errorcode =  ADMUTIL_OP_FAIL;
+      }
+    } else {
       *errorcode =  ADMUTIL_OP_FAIL;
     }
   }
