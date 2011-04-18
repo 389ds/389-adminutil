@@ -757,6 +757,10 @@ psetNodeFileExport(PsetNodePtr nodePtr, LDAP *ld, FILE *fstream)
             valBuf = (char *)PR_Realloc(valBuf, valLen + 1); /*+1 for ending '\0'*/
             prevValLen = valLen;
           }
+          if (!valBuf) {
+            errorCode = PSET_SYSTEM_ERR;
+            goto bail;
+          }
           PR_snprintf(valBuf, valLen + 1, "%s", valList[i]);
           sptr = valBuf;
           while ((cptr = strchr(sptr, '\n'))) {
@@ -770,6 +774,7 @@ psetNodeFileExport(PsetNodePtr nodePtr, LDAP *ld, FILE *fstream)
       }
       listPtr = listPtr->next;
     }
+bail:
     nvlistDestroy(resultList);
   }
 
