@@ -530,9 +530,11 @@ listDelete(ListNodePtr list, char* name) {
   /* Not implemented */
   ListNodePtr   node, nextptr;
 
-  if (!list) return NULL;
+  if (!list || !name) {
+    goto done;
+  }
 
-  if (!strcasecmp(list->name, name)) {
+  if (list->name && !strcasecmp(list->name, name)) {
     nextptr = list->next;
     if (list->name) PR_Free(list->name);
     if (list->dflag) deleteValue ((ValueType)list->val);
@@ -542,7 +544,7 @@ listDelete(ListNodePtr list, char* name) {
 
   node = list;
   while (node->next) {
-    if (!strcasecmp(node->next->name, name)) {
+    if (node->next->name && !strcasecmp(node->next->name, name)) {
       nextptr = node->next->next;
       if (node->next->name) PR_Free (node->next->name);
       if (node->next->dflag) deleteValue ((ValueType)node->next->val);
@@ -552,6 +554,8 @@ listDelete(ListNodePtr list, char* name) {
     }
     node = node->next;
   }
+
+done:
   return list;
 }
 
