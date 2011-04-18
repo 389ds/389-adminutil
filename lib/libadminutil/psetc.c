@@ -822,11 +822,10 @@ psetLDAPRefresh(PsetPtr pset)
     nodeName = dn2AttrName(dn, pset->sieDN);
     ldap_memfree(dn);
 
-    if (nodeName[0] == '\0') {
+    if (!nodeName || (nodeName[0] == '\0')) {
       psetNodeSetLDAP(pset->info, result);
       pset->info->attrLDAP = e;
-    }
-    else {
+    } else {
       target = psetNodeFindNode(pset->info, pset->ld, nodeName, &nodeFlag,
                                 &errorCode);
       if (target) {
@@ -909,12 +908,14 @@ psetFileImportP(PsetPtr pset)
     case 1:
       /* EOF, out of here */
       if (namebuf[0] != '\0') {
-        if (nodeName[0] == '\0') target = pset->info;
-        else if (lastPsetNode && !strcasecmp(nodeName, lastPsetNode->attrName))
+        if (!nodeName || (nodeName[0] == '\0')) {
+          target = pset->info;
+        } else if (lastPsetNode && !strcasecmp(nodeName, lastPsetNode->attrName)) {
           /* Is the last node? -> strcasecmp node name */
           target = lastPsetNode;
-        else   /* No, Locate and build node -> psetnodeBuildNodes  */
+        } else {  /* No, Locate and build node -> psetnodeBuildNodes  */
           target = psetNodeBuildNodes(pset->info, nodeName, &errorCode);
+        }
 
         /* psetNodeAddNameValue  */
         if (target) {
@@ -958,12 +959,14 @@ psetFileImportP(PsetPtr pset)
       }
       else {      
         if (namebuf[0] != '\0') {
-          if (nodeName[0] == '\0') target = pset->info;
-          else if (lastPsetNode && !strcasecmp(nodeName, lastPsetNode->attrName))
+          if (!nodeName || (nodeName[0] == '\0')) {
+            target = pset->info;
+          } else if (lastPsetNode && !strcasecmp(nodeName, lastPsetNode->attrName)) {
             /* Is the last node? -> strcasecmp node name */
             target = lastPsetNode;
-          else   /* No, Locate and build node -> psetnodeBuildNodes  */
+          } else {  /* No, Locate and build node -> psetnodeBuildNodes  */
             target = psetNodeBuildNodes(pset->info, nodeName, &errorCode);
+          }
 
           /* psetNodeAddNameValue  */
           if (target) {
