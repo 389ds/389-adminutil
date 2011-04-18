@@ -1204,7 +1204,7 @@ psetRootModAttrList(PsetRootPtr psetRoot, int mode, AttributeList nvl)
       return PSET_LOCAL_MODE;
     }
 
-    if (target && nodeFlag) {
+    if (target && nodeFlag && pset) {
       attrList = (ListNodePtr)nodePtr->val;
 
       /* Check the existence of the attribute */
@@ -1283,7 +1283,9 @@ psetRootModAttrList(PsetRootPtr psetRoot, int mode, AttributeList nvl)
     }
     nodePtr=nodePtr->next;
   }
-  psetFileExportP(pset);
+  if (pset) {
+    psetFileExportP(pset);
+  }
   destroyUpdateList(updateList);
   return errorcode;
 }
