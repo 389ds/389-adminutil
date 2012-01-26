@@ -166,11 +166,13 @@ static int initNSS(const char *securitydir, AdmldapInfo info)
 	 The pin file should contain the pin for the token
 	 We just use adm.conf as the custom file.
   */
-  custom_file_copy = admldapGetConfigFileName(info);
-  PR_snprintf(custom_file, sizeof(custom_file), custom_file_copy);
-  PL_strfree(custom_file_copy);
-  /* set password function */
-  PK11_SetPasswordFunc(getPassword_cb);
+  if (info) {
+    custom_file_copy = admldapGetConfigFileName(info);
+    PR_snprintf(custom_file, sizeof(custom_file), custom_file_copy);
+    PL_strfree(custom_file_copy);
+    /* set password function */
+    PK11_SetPasswordFunc(getPassword_cb);
+  }
 
   /* enable all default ciphers */
   if (SSL_OptionSetDefault(SSL_ENABLE_SSL2, PR_FALSE)) {
