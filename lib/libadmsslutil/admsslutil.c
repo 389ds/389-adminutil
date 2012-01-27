@@ -197,7 +197,7 @@ ADMSSL_InitSimple(char* configdir, char *securitydir, int force)
   admLdapInfo = admldapBuildInfo(configdir, &error);
   if (!admLdapInfo && !force) return -1;
 
-  if (force || admldapGetSecurity(admLdapInfo)) {
+  if (force || (admLdapInfo && admldapGetSecurity(admLdapInfo))) {
       error = ADMSSL_Init(admLdapInfo, securitydir, force);
   } else {
       error = 0;
@@ -218,11 +218,11 @@ ADMSSL_Init(AdmldapInfo info, char *securitydir, int force)
 
   if (force) {
     secure = 1;
-  } else {
+  } else if (info) {
     secure = admldapGetSecurity(info);
   }
 
-  if (!secure) {
+  if (!secure && info) {
     admldapGetLocalUserDirectory(info,
                                  &dirURL, 
                                  &bindDN, 
