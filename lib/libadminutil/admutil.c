@@ -2305,12 +2305,6 @@ admutil_ldap_init(
 #endif /* !USE_OPENLDAP */
 
 #if defined(USE_OPENLDAP)
-      if ((rc = ldap_set_option(ld, LDAP_OPT_X_TLS_NEWCTX, &optval))) {
-#ifdef DEBUG
-		fprintf(stderr, "admutil_ldap_init: "
-                        "failed: unable to create new TLS context\n");
-#endif
-      }
       if ((rc = ldap_set_option(ld, LDAP_OPT_X_TLS_REQUIRE_CERT, &ssl_strength))) {
 #ifdef DEBUG
 		fprint(stderr, "admutil_ldap_init: "
@@ -2335,6 +2329,12 @@ admutil_ldap_init(
 #endif
       }
 #endif /* LDAP_OPT_X_TLS_PROTOCOL_MIN */
+      if ((rc = ldap_set_option(ld, LDAP_OPT_X_TLS_NEWCTX, &optval))) {
+#ifdef DEBUG
+		fprintf(stderr, "admutil_ldap_init: "
+                        "failed: unable to create new TLS context\n");
+#endif
+      }
 #else  /* !USE_OPENLDAP */
       if ((rc = ldapssl_set_strength(myld, ssl_strength)) ||
           (rc = ldapssl_set_option(myld, SSL_ENABLE_SSL2, PR_FALSE)) ||
