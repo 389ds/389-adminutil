@@ -2413,6 +2413,7 @@ admutil_ldap_bind(
 )
 {
   int rc = LDAP_SUCCESS;
+  int err = LDAP_SUCCESS;
   int secure = 0;
   struct berval bvcreds = {0, NULL};
   LDAPMessage *result = NULL;
@@ -2519,10 +2520,21 @@ admutil_ldap_bind(
       }
       /* if we got here, we were able to read success result */
       /* Get the controls sent by the server if requested */
-      if (returnedctrls) {
-        if ((rc = ldap_parse_result(ld, result, &rc, NULL, NULL,
-                                    NULL, returnedctrls,
-                                    0)) != LDAP_SUCCESS) {
+      if ((rc = ldap_parse_result(ld, result, &err, NULL, NULL,
+                                  NULL, returnedctrls,
+                                  0)) != LDAP_SUCCESS) {
+#ifdef DEBUG
+          fprintf(stderr, "admutil_ldap_bind: "
+                          "Error: could not parse bind result:"
+                          " mech [%s]: error %d (%s)\n",
+                          mech ? mech : "SIMPLE",
+                          rc, ldap_err2string(rc));
+#endif
+          goto done;
+      }
+
+      if(err){
+          rc = err;
 #ifdef DEBUG
           fprintf(stderr, "admutil_ldap_bind: "
                           "Error: could not bind id "
@@ -2532,8 +2544,7 @@ admutil_ldap_bind(
                           rc, ldap_err2string(rc));
 #endif
           goto done;
-		}
-      }
+      } 
 
       /* parse the bind result and get the ldap error code */
       if ((rc = ldap_parse_sasl_bind_result(ld, result, &servercredp,
