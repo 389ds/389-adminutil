@@ -113,10 +113,9 @@ admldapBuildInfoSSL(AdmldapInfo info, int *errorcode)
     case LDAP_INAPPROPRIATE_AUTH:
     case LDAP_INVALID_CREDENTIALS:
     case LDAP_INSUFFICIENT_ACCESS:
+    case LDAP_UNWILLING_TO_PERFORM:
       /* authenticate failed: Should not continue */
-      ldap_unbind(ld);
-      *errorcode = ADMUTIL_LDAP_ERR;
-      return 0;
+      break;
     case LDAP_NO_SUCH_OBJECT:
     case LDAP_ALIAS_PROBLEM:
     case LDAP_INVALID_DN_SYNTAX:
