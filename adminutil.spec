@@ -7,7 +7,7 @@
 Summary:          Utility library for directory server administration
 Name:             adminutil
 Version:          1.1.8
-Release:          1%{?dist}
+Release:          3%{?dist}
 License:          LGPLv2
 URL:              http://directory.fedoraproject.org/wiki/AdminUtil
 Group:            Development/Libraries
@@ -84,6 +84,11 @@ that use %{name}.
 %{_includedir}/libadmsslutil
 
 %changelog
+* Wed Jan 30 2013 Mark Reynolds <mareynol@redhat.com> - 1.1.8-3
+- Errata Candiate 14430
+- Bump version to 1.1.8.3
+- Bug 856089 - Console logins fail intermittently
+
 * Tue Mar 31 2009 Rich Megginson <rmeggins@redhat.com> - 1.1.8-1
 - this is the 1.1.8 release
 
