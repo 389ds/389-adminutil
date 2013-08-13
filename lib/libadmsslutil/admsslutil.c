@@ -106,6 +106,7 @@ admldapBuildInfoSSL(AdmldapInfo info, int *errorcode)
   } else {
       /* no password means just punt rather than do anon bind */
       /* this mimics the same logic in admldapBuildInfoCbk() */
+      ldap_unbind_ext(ld, NULL, NULL);
       *errorcode = ADMUTIL_LDAP_ERR;
       return 1; /* have to return true here to mimic admldapBuildInfoCbk() */
   }
