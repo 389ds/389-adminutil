@@ -1,2 +1,8 @@
 autom4te.cache
 *~
+.autotools
+.cproject
+.externalToolBuilders
+.project
+.settings
+*.patch
