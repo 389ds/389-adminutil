@@ -37,20 +37,6 @@
 #define strcasecmp stricmp
 #define strncasecmp _strnicmp
 #endif
-
-#ifdef XP_UNIX
-/*
- * Version information for the 'ident' and 'what commands
- *
- * NOTE: the first component of the concatenated rcsid string
- * must not end in a '$' to prevent rcs keyword substitution.
- */
-static char rcsid[] = "$Header: AdminUtil " ADMSDK_PRODUCT  
-        "  " ADMSDK_BUILDNUM " $";
-static char sccsid[] = "@(#)AdminUtil " ADMSDK_PRODUCT  
-		"  " ADMSDK_BUILDNUM;
-#endif /* XP_UNIX */
-
  
 /* Max size for a pathname */
 #ifndef PATH_MAX
@@ -2286,17 +2272,19 @@ admutil_ldap_init(
 #if defined(USE_OPENLDAP)
       char *certdir = admldapGetSecurityDir(info);
       int optval = 0;
+#else
+      LDAP *myld = NULL;
 #endif /* !USE_OPENLDAP */
       int ssl_strength = 0;
-      LDAP *myld = NULL;
 
+#if !defined(USE_OPENLDAP)
       /* we can only use the set functions below with a real
          LDAP* if it has already gone through ldapssl_init -
          so, use NULL if using starttls */
       if (secure == 1) {
 		myld = ld;
       }
-
+#endif
 		/* verify certificate only */
 #if defined(USE_OPENLDAP)
       ssl_strength = LDAP_OPT_X_TLS_NEVER;
@@ -2414,55 +2402,12 @@ admutil_ldap_bind(
 {
   int rc = LDAP_SUCCESS;
   int err = LDAP_SUCCESS;
-  int secure = 0;
   struct berval bvcreds = {0, NULL};
   LDAPMessage *result = NULL;
   struct berval *servercredp = NULL;
-#if defined(USE_OPENLDAP)
-  /* openldap doesn't have a SSL/TLS yes/no flag - so grab the
-     ldapurl, parse it, and see if it is a secure one */
-  char *ldapurl = NULL;
 
-  ldap_get_option(ld, LDAP_OPT_URI, &ldapurl);
-  if (ldapurl && !PL_strncasecmp(ldapurl, "ldaps", 5)) {
-    secure = 1;
-  }
-  PL_strfree(ldapurl);
-  ldapurl = NULL;
-#else /* !USE_OPENLDAP */
-  ldap_get_option(ld, LDAP_OPT_SSL, &secure);
-#endif
-
-#ifdef EXTERNAL_AUTH_SUPPORTED
-  if (secure && mech && !strcmp(mech, LDAP_SASL_EXTERNAL)) {
-	/* SSL connections will use the server's security context
-	   and cert for client auth */
-	rc = slapd_SSL_client_auth(ld);
-
-	if (rc != 0) {
-#ifdef DEBUG
-      fprintf(stderr, "admutil_ldap_bind: "
-                      "Error: could not configure the server for cert "
-                      "auth - error %d - make sure the server is "
-                      "correctly configured for SSL/TLS\n", rc);
-#endif
-      goto done;
-	} else {
-#ifdef DEBUG
-      fprintf(stderr, "admutil_ldap_bind: "
-                      "Set up conn to use client auth\n");
-#endif
-    }
-	bvcreds.bv_val = NULL; /* ignore username and passed in creds */
-	bvcreds.bv_len = 0; /* for external auth */
-	bindid = NULL;
-  } else { /* other type of auth */
-#endif /* EXTERNAL_AUTH_SUPPORTED */
-	bvcreds.bv_val = (char *)creds;
-	bvcreds.bv_len = creds ? strlen(creds) : 0;
-#ifdef EXTERNAL_AUTH_SUPPORTED
-  }
-#endif /* EXTERNAL_AUTH_SUPPORTED */
+  bvcreds.bv_val = (char *)creds;
+  bvcreds.bv_len = creds ? strlen(creds) : 0;
 
   /* The connection has been set up - now do the actual bind, depending on
      the mechanism and arguments */

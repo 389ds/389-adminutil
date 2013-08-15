@@ -54,8 +54,8 @@ AcceptLangList(const char* AcceptLanguage,
   char* cPtr;
   char* cPtr1;
   char* cPtr2;
-  int i;
-  int j;
+  size_t i;
+  size_t j;
   size_t countLang = 0;
   
   input = strdup(AcceptLanguage);
@@ -145,7 +145,7 @@ static int
 langIsInList(const char *lang, size_t listsize, ACCEPT_LANGUAGE_LIST accll)
 {
 	int retval = 0;
-	int ii;
+	size_t ii;
 
 	for (ii = 0; !retval && (ii < listsize); ++ii) {
 		if (!strcmp(lang, accll[ii])) {
