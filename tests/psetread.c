@@ -27,6 +27,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "libadminutil/admutil.h"
+#include "libadminutil/distadm.h"
 #include "libadminutil/srvutil.h"
 
 static void
@@ -44,12 +45,16 @@ dump_pset_node(PsetHndl pset, char *nodeName)
     }
 
     iter = nodeAttrs;
-    while (attrPtr = *iter++) {
+    while ((attrPtr = *iter++)) {
         char *p = NULL;
         int ii = 0;
-        for (p = attrPtr->attrVal[0]; attrPtr->attrVal && attrPtr->attrVal[ii];
+        if (!attrPtr->attrVal) {
+          fprintf(stderr, "%s: no values\n", attrPtr->attrName);
+          continue;
+        }
+        for (p = attrPtr->attrVal[0]; attrPtr->attrVal && p;
              p = attrPtr->attrVal[++ii]) {
-            fprintf(stderr, "%s: %s\n", attrPtr->attrName, attrPtr->attrVal[ii]);
+            fprintf(stderr, "%s: %s\n", attrPtr->attrName, p);
         }            
     }
 
@@ -59,14 +64,24 @@ localdone:
     return;
 }
 
+int
 main(int ac, char **av)
 {
     int _ai=ADMUTIL_Init();
+    AttrNameList nameList = NULL;
+    AdmldapInfo ldapInfo = NULL;
     PsetHndl pset = NULL;
     char *configdir = NULL;
     int rval = 0;
     char buf[BUFSIZ];
+    char fname[BUFSIZ];
+    char *host;
+    char *userdn;
+    char *passwd;
+    char **p;
+    int ii = 0;
 
+    (void)_ai;
     if (ac > 1) {
         configdir = strdup(*(av+1));
     }
@@ -79,16 +94,66 @@ main(int ac, char **av)
         fprintf(stdout, "%s: configdir: %s\n", *av, configdir);
     }
 
-    pset = psetCreate("slapd-localhost", configdir, NULL, NULL, &rval);
-    fprintf(stderr, "pset operation returned [%d: %s]\n", rval, psetErrorString(rval, NULL, buf, sizeof(buf), NULL));
-    if (!pset || (rval && (rval != PSET_LOCAL_OPEN_FAIL))) { /* no local file for slapd - OK */
+    /*
+     * get the LDAP information from admin server config info
+     */
+    ldapInfo = admldapBuildInfo(configdir, &rval);
+    if (NULL == ldapInfo) {
+        fprintf(stderr, "ERROR: empty ldapInfo\n");
+        rval = 1;
         goto done;
     }
 
-    dump_pset_node(pset, "");
-    dump_pset_node(pset, "configuration");
+    if (ADM_GetUserDNString(&rval, &userdn) || !userdn) {
+        fprintf(stderr, "ERROR: could not get current userdn %d\n", rval);
+        goto done;
+    }
+    /* override - cannot use siedn any more for auth */
+    admldapSetSIEDN(ldapInfo, userdn);
 
-    psetDelete(pset);
+    if (ADM_GetCurrentPassword(&rval, &passwd)) {
+      fprintf(stderr, "ERROR: could not get current password %d\n", rval);
+      goto done;
+    }
+
+    host = admldapGetHost(ldapInfo);
+    /*
+     * get servers' DNs belonging to the Admin Server
+     */
+    nameList = getServerDNList(ldapInfo);
+    for (p = nameList; p && *p; p++) {
+      PR_snprintf(fname, sizeof(fname), "%s/%d.1.pset", configdir, ii);
+      pset = psetRealCreate(ldapInfo, host, admldapGetPort(ldapInfo),
+                            *p, userdn, passwd, fname, &rval);
+      fprintf(stderr, "pset operation returned [%d: %s]\n", rval, psetErrorString(rval, NULL, buf, sizeof(buf), NULL));
+      if (!pset || rval) {
+        deleteAttrNameList(nameList);
+        PL_strfree(host);
+        goto done;
+      }
+
+      dump_pset_node(pset, "");
+      dump_pset_node(pset, "configuration");
+
+      psetDelete(pset);
+
+      PR_snprintf(fname, sizeof(fname), "%s/%d.2.pset", configdir, ii);
+      pset = psetRealCreate(ldapInfo, host, admldapGetPort(ldapInfo),
+                            "cn=config", userdn, passwd, fname, &rval);
+      fprintf(stderr, "pset operation returned [%d: %s]\n", rval, psetErrorString(rval, NULL, buf, sizeof(buf), NULL));
+      if (!pset || rval) {
+        deleteAttrNameList(nameList);
+        PL_strfree(host);
+        goto done;
+      }
+
+      dump_pset_node(pset, "");
+      dump_pset_node(pset, "configuration");
+
+      psetDelete(pset);
+      ++ii;
+    }
+    PL_strfree(host);
     pset = psetCreate(NULL, configdir, NULL, NULL, &rval); /* admin-serv */
     fprintf(stderr, "pset operation returned [%d: %s]\n", rval, psetErrorString(rval, NULL, buf, sizeof(buf), NULL));
     if (!pset || (rval && (rval != PSET_LOCAL_OPEN_FAIL))) { /* no local file for slapd - OK */

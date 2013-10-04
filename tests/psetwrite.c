@@ -28,6 +28,7 @@
 #include <string.h>
 #include "libadminutil/psetc.h"
 #include "libadminutil/admutil.h"
+#include "libadminutil/distadm.h"
 #include "libadminutil/srvutil.h"
 
 static void
@@ -45,12 +46,12 @@ dump_pset_node(PsetHndl pset, char *nodeName)
     }
 
     iter = nodeAttrs;
-    while (attrPtr = *iter++) {
+    while ((attrPtr = *iter++)) {
         char *p = NULL;
         int ii = 0;
         for (p = attrPtr->attrVal[0]; attrPtr->attrVal && attrPtr->attrVal[ii];
              p = attrPtr->attrVal[++ii]) {
-            fprintf(stderr, "%s: %s\n", attrPtr->attrName, attrPtr->attrVal[ii]);
+            fprintf(stderr, "%s: %s\n", attrPtr->attrName, p);
         }            
     }
 
@@ -67,7 +68,7 @@ main(int ac, char **av)
     PsetHndl pset = NULL;
     char *configdir = NULL;
     int rval = 0;
-    AttributeList updateList = NULL, addList = NULL;
+    AttributeList updateList = NULL;
     char *attrs[] = {
         "configuration.nsAdminCacheLifetime",
         "configuration.nsAdminAccessHosts",
@@ -89,6 +90,7 @@ main(int ac, char **av)
     ValueType ocList = NULL;
     char buf[BUFSIZ];
 
+    (void)_ai;
     if (ac > 1) {
         configdir = strdup(*(av+1));
     }

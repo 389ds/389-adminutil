@@ -50,6 +50,7 @@ main(int ac, char **av)
     char *userdn;
     char *passwd;
 
+    (void)_ai;
     if (ac > 1) {
         configdir = strdup(*(av+1));
     }

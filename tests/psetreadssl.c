@@ -56,7 +56,7 @@ dump_pset_node(PsetHndl pset, char *nodeName)
         if (attrPtr->attrVal) {
             for (p = attrPtr->attrVal[0]; attrPtr->attrVal && attrPtr->attrVal[ii];
                  p = attrPtr->attrVal[++ii]) {
-                fprintf(stderr, "%s: %s\n", attrPtr->attrName, attrPtr->attrVal[ii]);
+                fprintf(stderr, "%s: %s\n", attrPtr->attrName, p);
             }
         }
     }
@@ -77,6 +77,7 @@ main(int ac, char **av)
     int rval = 0;
     char buf[BUFSIZ];
 
+    (void)_ai;
     if (ac > 1) {
         configdir = strdup(*(av+1));
     }

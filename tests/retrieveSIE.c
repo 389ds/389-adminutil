@@ -27,19 +27,22 @@
 #include <stdlib.h>
 #include <string.h>
 #include "libadminutil/admutil.h"
+#include "libadminutil/distadm.h"
 #include "libadminutil/srvutil.h"
 
+int
 main(int ac, char **av)
 {
     int _ai=ADMUTIL_Init();
     AdmldapInfo ldapInfo = NULL;
     AttrNameList nameList = NULL;
     char *configdir = NULL;
-    int len = 0;
+    char *userdn;
     int rval = 0;
     char **p;
     int siecnt = 0;
 
+    (void)_ai;
     if (ac > 1) {
         configdir = strdup(*(av+1));
     }
@@ -60,6 +63,13 @@ main(int ac, char **av)
         rval = 1;
         goto done;
     }
+
+    if (ADM_GetUserDNString(&rval, &userdn) || !userdn) {
+        fprintf(stderr, "ERROR: could not get current userdn %d\n", rval);
+        goto done;
+    }
+    /* override - cannot use siedn any more for auth */
+    admldapSetSIEDN(ldapInfo, userdn);
 
     /*
      * get servers' DNs belonging to the Admin Server
