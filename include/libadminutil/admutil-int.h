@@ -187,4 +187,7 @@ int admutil_ldap_bind(
     int *msgidp /* pass in non-NULL for async handling */
 );
 
+char **admldap_ldap_explode( const char *dn, const int notypes, const int nametype );
+char **admldap_ldap_explode_dn( const char *dn, const int notypes );
+char **admldap_ldap_explode_rdn( const char *rdn, const int notypes );
 #endif  /* __ADMUTIL_INT_H__ */
