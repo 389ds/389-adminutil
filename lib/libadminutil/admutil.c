@@ -2829,16 +2829,6 @@ mozldap_ldap_explode_rdn( const char *rdn, const int notypes )
 #endif /* USE_OPENLDAP */
 
 char **
-admldap_ldap_explode( const char *dn, const int notypes, const int nametype )
-{
-#if defined(USE_OPENLDAP)
-  return mozldap_ldap_explode(dn, notypes, nametype);
-#else
-  return ldap_explode(dn, notypes, nametype);
-#endif
-}
-
-char **
 admldap_ldap_explode_dn( const char *dn, const int notypes )
 {
 #if defined(USE_OPENLDAP)
