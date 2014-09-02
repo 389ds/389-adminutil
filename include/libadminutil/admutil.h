@@ -214,6 +214,12 @@ PR_IMPLEMENT(char*)
 admldapGetLdapStart(AdmldapInfo info);
 
 PR_IMPLEMENT(char*)
+admldapGetAuthPasswd(AdmldapInfo info);
+
+PR_IMPLEMENT(char*)
+admldapGetAuthDN(AdmldapInfo info);
+
+PR_IMPLEMENT(char*)
 admldapGetConfigFileName(AdmldapInfo info);
 
 PR_IMPLEMENT(char*)

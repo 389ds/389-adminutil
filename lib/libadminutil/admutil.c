@@ -1258,6 +1258,10 @@ admldapBuildInfoOnly(char* configRoot, int *errorcode)
     return NULL;
   }
 
+  /* Get the console authentication DN and password - if it is set */
+  admInfo->authDN = treeFindValueAt(admInfo->configInfo, "authdn", 0);
+  admInfo->authPasswd = treeFindValueAt(admInfo->configInfo, "authpw", 0);
+
   if (admutil_ldap_url_parse(admInfo->serverDirectoryURL, &ldapInfo, 0, &admInfo->secure)) {
     *errorcode = ADMUTIL_SYSTEM_ERR;
     destroyAdmldap((AdmldapInfo)admInfo);
@@ -1785,6 +1789,22 @@ admldapGetLdapStart(AdmldapInfo info)
   ldapstart = treeFindValueAt(admInfo->configInfo, "ldapStart", 0);
   return ldapstart;
 
+}
+
+PR_IMPLEMENT(char*)
+admldapGetAuthDN(AdmldapInfo info)
+{
+  AdmldapHdnlPtr admInfo = (AdmldapHdnlPtr)info;
+
+  return admInfo->authDN;
+}
+
+PR_IMPLEMENT(char*)
+admldapGetAuthPasswd(AdmldapInfo info)
+{
+  AdmldapHdnlPtr admInfo = (AdmldapHdnlPtr)info;
+
+  return admInfo->authPasswd;
 }
 
 PR_IMPLEMENT(char*)
