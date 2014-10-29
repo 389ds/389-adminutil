@@ -150,6 +150,12 @@ admldapBuildInfo(char* configRoot, int *errorcode);
 PR_IMPLEMENT(void)
 destroyAdmldap(AdmldapInfo info);
 
+PR_IMPLEMENT(int)
+admldapGetSSLMin(AdmldapInfo info);
+
+PR_IMPLEMENT(int)
+admldapGetSSLMax(AdmldapInfo info);
+
 PR_IMPLEMENT(char*)
 admldapGetHost(AdmldapInfo info);
 

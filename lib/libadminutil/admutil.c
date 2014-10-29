@@ -69,6 +69,8 @@
 #include "libadminutil/admutil-int.h"
 #include "libadminutil/distadm.h"
 #include <ssl.h>
+#include "sslproto.h"
+#include "nss.h"
 #if defined(USE_OPENLDAP)
 #include <lber.h>
 #else
@@ -1525,6 +1527,54 @@ destroyAdmldap(AdmldapInfo info)
     }
     PR_Free(admInfo);
   }
+}
+
+static int
+getSSLVersion(char *version)
+{
+    if(version == NULL){
+	    return 0;
+    }
+
+    if (!strcasecmp(version, "ssl3")){
+        return SSL_LIBRARY_VERSION_3_0;
+    } else if (!strcasecmp(version, "tls1.0")){
+        return SSL_LIBRARY_VERSION_TLS_1_0;
+    } else if (!strcasecmp(version, "tls1.1")){
+        return SSL_LIBRARY_VERSION_TLS_1_1;
+    } else if (!strcasecmp(version, "tls1.2")){
+        return SSL_LIBRARY_VERSION_TLS_1_2;
+    } else if (!strcasecmp(version, "tls1.3")){
+        return SSL_LIBRARY_VERSION_TLS_1_3;
+    } else {
+        return 0;
+    }
+}
+
+PR_IMPLEMENT(int)
+admldapGetSSLMin(AdmldapInfo info)
+{
+    AdmldapHdnlPtr admInfo = (AdmldapHdnlPtr)info;
+    int version = getSSLVersion(treeFindValueAt(admInfo->configInfo, "sslVersionMin", 0));
+
+    if(!version){
+        return SSL_LIBRARY_VERSION_TLS_1_1;
+    } else {
+        return version;
+    }
+}
+
+PR_IMPLEMENT(int)
+admldapGetSSLMax(AdmldapInfo info)
+{
+    AdmldapHdnlPtr admInfo = (AdmldapHdnlPtr)info;
+    int version = getSSLVersion(treeFindValueAt(admInfo->configInfo, "sslVersionMax", 0));
+
+    if(!version){
+        return SSL_LIBRARY_VERSION_TLS_1_2;
+    } else {
+        return version;
+    }
 }
 
 PR_IMPLEMENT(char*)

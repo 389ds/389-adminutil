@@ -131,6 +131,8 @@ static int initNSS(const char *securitydir, AdmldapInfo info)
   char *custom_file_copy = NULL;
   PRUint32 flags = 0;
   char *db_name;
+  SSLVersionRange range;
+  SSLProtocolVariant variant;
 
   /* PKSC11 module must be configured before NSS is initialized */
   db_name = PL_strdup("internal (software)              ");
@@ -165,6 +167,11 @@ static int initNSS(const char *securitydir, AdmldapInfo info)
   if (SSL_OptionSetDefault(SSL_ENABLE_SSL2, PR_FALSE)) {
       return -1;
   }
+
+  range.min = admldapGetSSLMin(info);
+  range.max = admldapGetSSLMax(info);
+  variant = ssl_variant_stream;
+  SSL_VersionRangeSetDefault(variant, &range);
 
   /* set export policy */
   if(SSLPLCY_Install() != PR_SUCCESS) {
