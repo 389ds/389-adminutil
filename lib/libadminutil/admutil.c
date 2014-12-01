@@ -63,6 +63,7 @@
 #include <time.h>
 #include <string.h>
 #include <stdlib.h>
+#include <errno.h>
 #include <ctype.h>
 #include "version.h"
 #include "admutil_pvt.h"
@@ -1529,37 +1530,63 @@ destroyAdmldap(AdmldapInfo info)
   }
 }
 
+/*
+ * Take a version string: ssl3, tls1.2, ..., tls2.1, etc,
+ * and return the NSS version number.
+ */
 static int
 getSSLVersion(char *version)
 {
-    if(version == NULL){
-	    return 0;
-    }
-
-    if (!strcasecmp(version, "ssl3")){
-        return SSL_LIBRARY_VERSION_3_0;
-    } else if (!strcasecmp(version, "tls1.0")){
-        return SSL_LIBRARY_VERSION_TLS_1_0;
-    } else if (!strcasecmp(version, "tls1.1")){
-        return SSL_LIBRARY_VERSION_TLS_1_1;
-    } else if (!strcasecmp(version, "tls1.2")){
-        return SSL_LIBRARY_VERSION_TLS_1_2;
-    } else if (!strcasecmp(version, "tls1.3")){
-        return SSL_LIBRARY_VERSION_TLS_1_3;
-    } else {
+    if( version == NULL ){
         return 0;
+    }
+	if( !strcasecmp(version, "ssl3") ){
+        return SSL_LIBRARY_VERSION_3_0;
+    } else {
+        char *copy = strdup(version);
+        char *iter = NULL;
+        char *comp;
+        char *endp = NULL;
+        PRUint16 major, minor, ssl_version = 0;
+
+        if( strncasecmp(version,"tls",3) == 0 ){
+            char *m = copy  + 3;
+            if((comp = strtok_r(m, ".", &iter))) {
+                major = strtol(comp, &endp, 10);
+                if( major > 0 ){
+                    major = (major + 2) << 8;
+                    if (( comp = strtok_r(NULL, ".", &iter) )){
+                        minor = strtol(comp, &endp, 10);
+                        if( minor >= 0 && errno != ERANGE ){
+                            minor = (minor & 0xff);
+                            ssl_version = major + minor;
+                            if( (ssl_version & SSL_LIBRARY_VERSION_3_0) == SSL_LIBRARY_VERSION_3_0 ){
+                                ssl_version++;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        PL_strfree(copy);
+        return ssl_version;
     }
 }
 
 PR_IMPLEMENT(int)
 admldapGetSSLMin(AdmldapInfo info)
 {
+    SSLVersionRange range;
     AdmldapHdnlPtr admInfo = (AdmldapHdnlPtr)info;
     int version = getSSLVersion(treeFindValueAt(admInfo->configInfo, "sslVersionMin", 0));
 
     if(!version){
-        return SSL_LIBRARY_VERSION_TLS_1_1;
+        return SSL_LIBRARY_VERSION_TLS_1_0;
     } else {
+        SSL_VersionRangeGetSupported(ssl_variant_stream, &range);
+        if (version < range.min){
+            version = range.min;
+        }
         return version;
     }
 }
@@ -1567,12 +1594,18 @@ admldapGetSSLMin(AdmldapInfo info)
 PR_IMPLEMENT(int)
 admldapGetSSLMax(AdmldapInfo info)
 {
+    SSLVersionRange range;
     AdmldapHdnlPtr admInfo = (AdmldapHdnlPtr)info;
     int version = getSSLVersion(treeFindValueAt(admInfo->configInfo, "sslVersionMax", 0));
 
+    SSL_VersionRangeGetSupported(ssl_variant_stream, &range);
     if(!version){
-        return SSL_LIBRARY_VERSION_TLS_1_2;
+        return range.max;
     } else {
+        SSL_VersionRangeGetSupported(ssl_variant_stream, &range);
+        if (version > range.max){
+            version = range.max;
+        }
         return version;
     }
 }
