@@ -198,7 +198,7 @@ psetNodeLDAPDestroy(PsetNodePtr target, LDAP *ld)
     }
   }
   
-  if (target->attrName && target->attrName != '\0') PR_Free(target->attrName);
+  if (target->attrName && *(target->attrName) != '\0') PR_Free(target->attrName);
   if (target->ldapHolder) ldap_msgfree(target->ldapHolder);
   if (target->attrFile) treeRemoveTree(target->attrFile);
 
